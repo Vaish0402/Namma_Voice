@@ -1,7 +1,8 @@
 import os
+from contextlib import asynccontextmanager
 from typing import Optional
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -10,8 +11,25 @@ from pydantic import BaseModel
 from nammavoice.departments import BENGALURU_DEPARTMENTS
 from nammavoice.extractor import extract_complaint_fields
 from nammavoice.followup import ComplaintDraft, LanguageCode, evaluate_draft
+from nammavoice.storage import (
+    ConfirmedComplaint,
+    get_complaint_by_id,
+    init_db,
+    list_complaints,
+    save_complaint,
+)
 
-app = FastAPI(title="NammaVoice — Bengaluru Civic Voice Assistant")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(
+    title="NammaVoice — Bengaluru Civic Voice Assistant",
+    lifespan=lifespan,
+)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
@@ -28,6 +46,11 @@ class ExtractRequest(BaseModel):
     language: LanguageCode = "en"
 
 
+class UnderstandRequest(BaseModel):
+    text: str
+    lang: str = "en-IN"
+
+
 class AnalyzeRequest(BaseModel):
     transcript: str = ""
     language: LanguageCode = "en"
@@ -37,9 +60,9 @@ class AnalyzeRequest(BaseModel):
     manual_landmark: Optional[str] = None
     manual_area: Optional[str] = None
 
-class UnderstandRequest(BaseModel):
-    text: str
-    lang: str = "en-IN"
+
+class ConfirmRequest(BaseModel):
+    draft: ComplaintDraft
 
 
 def has_ai_key() -> bool:
@@ -75,6 +98,11 @@ async def get_config():
 async def extract_endpoint(payload: ExtractRequest):
     locale = LOCALE_MAP.get(payload.language, "en-IN")
     return extract_complaint_fields(payload.transcript, lang=locale)
+
+
+@app.post("/api/understand")
+async def understand_endpoint(payload: UnderstandRequest):
+    return extract_complaint_fields(payload.text, lang=payload.lang)
 
 
 @app.post("/api/analyze", response_model=ComplaintDraft)
@@ -119,9 +147,33 @@ async def analyze_complaint(payload: AnalyzeRequest):
 
     return evaluate_draft(draft)
 
-@app.post("/api/understand")
-async def understand_endpoint(payload: UnderstandRequest):
-    return extract_complaint_fields(payload.text, lang=payload.lang)
+
+@app.post("/api/complaints/confirm", response_model=ConfirmedComplaint)
+async def confirm_complaint(payload: ConfirmRequest):
+    evaluated = evaluate_draft(payload.draft.model_copy(deep=True))
+    if not evaluated.is_complete:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "message": "Complaint draft is incomplete.",
+                "missing_fields": evaluated.missing_fields,
+                "followup_question": evaluated.followup_question,
+            },
+        )
+    return save_complaint(evaluated)
+
+
+@app.get("/api/complaints", response_model=list[ConfirmedComplaint])
+async def get_recent_complaints(limit: int = 10):
+    return list_complaints(limit=limit)
+
+
+@app.get("/api/complaints/{reference_id}", response_model=ConfirmedComplaint)
+async def track_complaint(reference_id: str):
+    record = get_complaint_by_id(reference_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Complaint reference ID not found.")
+    return record
 
 
 @app.get("/api/departments")

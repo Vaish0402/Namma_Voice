@@ -18,7 +18,7 @@
           AI key not set, using basic mode
         {% endif %}
       </span>
-      <span class="uppercase tracking-wider">Step 2 • Routing &amp; Follow-Up</span>
+      <span class="uppercase tracking-wider">Step 3 • Confirmation &amp; Tracking</span>
     </div>
 
     <!-- Header & Language Switcher -->
@@ -120,11 +120,58 @@
       </div>
     </section>
 
-    <!-- Bengaluru Department Card -->
+    <!-- Bengaluru Department & Confirmation Action -->
+    <section class="bg-white rounded-xl shadow-sm p-5 mb-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Assigned Bengaluru Agency</p>
+          <p id="dept-name" class="text-base font-semibold text-slate-900 mt-1">—</p>
+          <p id="dept-meta" class="text-xs text-slate-600 mt-1">Helpline: —</p>
+        </div>
+        <button type="button" id="btn-confirm" disabled
+          class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-sm font-semibold">
+          ✅ Confirm &amp; Submit Complaint
+        </button>
+      </div>
+    </section>
+
+    <!-- Confirmed Receipt Banner -->
+    <section id="receipt-box" class="hidden mb-4 p-5 rounded-xl border border-emerald-300 bg-emerald-50 shadow-sm">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wide text-emerald-800">Complaint Registered</span>
+        <button type="button" id="btn-copy-ref"
+          class="text-xs px-2.5 py-1 rounded bg-emerald-700 text-white hover:bg-emerald-800">
+          Copy Reference ID
+        </button>
+      </div>
+      <p id="receipt-ref" class="text-lg font-mono font-bold text-emerald-950 mt-1"></p>
+      <p id="receipt-msg" class="text-sm text-emerald-900 mt-1"></p>
+    </section>
+
+    <!-- Track & Recent Complaints -->
     <section class="bg-white rounded-xl shadow-sm p-5">
-      <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Assigned Bengaluru Agency</p>
-      <p id="dept-name" class="text-base font-semibold text-slate-900 mt-1">—</p>
-      <p id="dept-meta" class="text-xs text-slate-600 mt-1">Helpline: —</p>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500">Track or View Recent Complaints</h2>
+        <button type="button" id="btn-refresh-list" class="text-xs text-indigo-600 hover:underline">
+          Refresh
+        </button>
+      </div>
+
+      <div class="flex gap-2 mb-4">
+        <input type="text" id="track-input"
+          placeholder="Enter Reference ID (e.g., NV-BLR-BWSSB-20261128-XXXX)"
+          class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-mono" />
+        <button type="button" id="btn-track"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium">
+          Track ID
+        </button>
+      </div>
+
+      <div id="track-result" class="hidden mb-3 p-3 rounded-lg bg-slate-50 border text-xs"></div>
+
+      <ul id="recent-list" class="divide-y divide-slate-200 text-sm">
+        <li class="py-2 text-xs text-slate-500">No complaints registered yet.</li>
+      </ul>
     </section>
   </main>
 
