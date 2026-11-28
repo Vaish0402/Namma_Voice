@@ -1,290 +1,1175 @@
-let currentDraft = null;
-let gpsCoords = { latitude: null, longitude: null };
-let lastConfirmedRef = "";
+// NammaVoice: voice conversation loop.
+// speak -> listen -> analyze -> (ask follow-up, max 2) -> read card aloud -> yes/no -> submit.
 
-const UI_STRINGS = {
+const LOCALE = { en: "en-IN", kn: "kn-IN", hi: "hi-IN" };
+const MAX_QUESTIONS = 2;
+const MAX_RETRIES = 2;
+
+const YES_WORDS = new Set([
+  "yes", "yeah", "yep", "yup", "ok", "okay", "sure", "correct", "right", "submit",
+  "haan", "han", "haa", "ha", "ji", "jee", "theek", "thik", "sahi",
+  "houdu", "haudu", "howdu", "sari", "sariyagide",
+  "हाँ", "हां", "जी", "ठीक", "सही", "ಹೌದು", "ಸರಿ",
+]);
+const NO_WORDS = new Set([
+  "no", "nope", "nahi", "nahin", "wrong", "cancel",
+  "illa", "ila", "beda", "bedi",
+  "नहीं", "नही", "गलत", "ಇಲ್ಲ", "ಬೇಡ", "ತಪ್ಪು",
+]);
+
+// Demo scripts follow the language the user picked (Kannada keeps the code-mixed sentence).
+const DEMO_SCRIPTS = {
+  en: ["Water is leaking on my street", "near the bus stop", "yes"],
+  kn: ["Namma street alli neeru leak aagthide", "bus stop hattira", "houdu"],
+  hi: ["मेरी गली में पानी लीक हो रहा है", "बस स्टॉप के पास", "हाँ"],
+};
+
+const T = {
   en: {
-    subtitle: "Speak or type a Bengaluru civic issue in Kannada, Hindi, or English",
-    micBtn: "🎙️ Start Speaking",
-    ready: "Ready to listen.",
+    subtitle: "Speak your Bengaluru civic problem in Kannada, Hindi or English",
+    micIdle: "Tap to speak",
+    micListening: "Listening…",
+    gps: "Use my location",
+    reset: "Start over",
+    yes: "Yes, submit",
+    no: "No",
+    greet: "Namaskara! Tell me your problem.",
+    noisy: "Sorry, I could not hear you well. Please say it again.",
+    retry: "Sorry, I did not catch that. Please try again.",
+    giveUp: "I am having trouble hearing. Please try Demo mode.",
+    tooMany: "I could not get all the details. Please start over.",
+    yesNo: "Please say yes or no.",
+    tapButton: "Please tap the green button to submit.",
+    restart: "Okay, let us start again. What is the problem?",
+    gpsOk: "Got your location.",
+    gpsFail: "I could not get your location. Please say a landmark.",
+    noMic: "Voice is not available in this browser. Please use Chrome, or tap Demo mode.",
+    submitted: "Done. Your complaint is registered. Your reference number is on the screen.",
+    submitFail: "Sorry, I could not submit. Please start over.",
+    urgency: { low: "Low", medium: "Medium", high: "High" },
+    heard: "You said:",
+    cardTitle: "Complaint card",
+    said: "You said",
+    changeCategory: "Change problem",
+    changeLocation: "Change location",
+    typeLink: "Can't speak? Correct by typing",
+    typeApply: "Apply correction",
+    askCategory: "What is the correct problem?",
+    askLocation: "What is the correct location?",
+    hello: "Namaskara 👋",
+    demo: "Demo mode",
+    tagline: "Speak. Report. Resolve.",
+    badgeBasic: "Basic mode",
+    badgeAi: "AI mode",
+    lblProblem: "Problem",
+    lblUrgency: "Urgency",
+    lblLocation: "Location",
+    lblGoesTo: "Goes to",
+    lblPlaceholder: "(placeholder data)",
+    registered: "Complaint registered",
+    keepAsIs: "Keep as is",
+    editProblem: "Problem",
+    editLocation: "Location / landmark",
+    gpsPlace: "GPS location",
+    placeholderTag: "(placeholder)",
+    categories: { water_leak: "Water leak", pothole: "Pothole", garbage: "Garbage", sewage: "Sewage", streetlight: "Streetlight", power_outage: "Power cut", drainage: "Drain", traffic_signal: "Traffic signal" },
+    statuses: { REGISTERED: "Registered", ACKNOWLEDGED: "Acknowledged", IN_PROGRESS: "In progress", RESOLVED: "Resolved" },
+    pageHeading: "What's the problem near you?",
+    howTitle: "How it works",
+    howSteps: [["Speak", " your problem in Kannada, Hindi or English"], ["We understand", " and pick the category and location"], ["It is routed", " to the right civic department"]],
+    commonTitle: "Common issues",
+    tiles: {
+      roads: { label: "Roads", say: "Pothole on my road" },
+      garbage: { label: "Garbage", say: "Garbage not collected" },
+      water: { label: "Water", say: "Water is leaking" },
+      lights: { label: "Lights", say: "Streetlight not working" },
+      drains: { label: "Drains", say: "Drain is overflowing" },
+      other: { label: "Something else", say: null },
+    },
+    lastTitle: "Your last report",
+    nothingYet: "Nothing yet. Tap the mic to report an issue.",
+    viewHistory: "View history",
+    footer: "Made for Bengaluru",
+    reportFirst: "Report your first issue",
+    close: "Close",
+    noVoice: "No voice installed for this language, showing text only.",
+    sample: "Sample data",
+    timelineTitle: "Progress",
+    micProcessing: "Processing…",
+    placeholder: "Your words will appear here…",
+    tryLabel: "Try saying:",
+    chips: ["Pothole on my road", "Garbage not collected", "Streetlight not working", "Water is leaking"],
+    tabHome: "Home",
+    tabHistory: "History",
+    historyTitle: "Past complaints",
+    refresh: "Refresh",
+    noHistory: "No complaints yet. Speak one from the Home tab.",
   },
   kn: {
-    subtitle: "ಬೆಂಗಳೂರಿನ ನಾಗರಿಕ ಸಮಸ್ಯೆಯನ್ನು ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೇಳಿ",
-    micBtn: "🎙️ ಮಾತನಾಡಲು ಪ್ರಾರಂಭಿಸಿ",
-    ready: "ಕೇಳಲು ಸಿದ್ಧವಾಗಿದೆ.",
+    subtitle: "ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೇಳಿ",
+    micIdle: "ಮಾತನಾಡಲು ಒತ್ತಿ",
+    micListening: "ಕೇಳುತ್ತಿದ್ದೇನೆ…",
+    gps: "ನನ್ನ ಸ್ಥಳ",
+    reset: "ಮತ್ತೆ ಶುರು",
+    yes: "ಹೌದು, ಸಲ್ಲಿಸಿ",
+    no: "ಇಲ್ಲ",
+    greet: "ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ.",
+    noisy: "ಕ್ಷಮಿಸಿ, ಸರಿಯಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.",
+    retry: "ಕ್ಷಮಿಸಿ, ಅರ್ಥವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    giveUp: "ಕೇಳಿಸಲು ತೊಂದರೆ ಆಗುತ್ತಿದೆ. ಡೆಮೊ ಮೋಡ್ ಬಳಸಿ.",
+    tooMany: "ಎಲ್ಲಾ ವಿವರ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಶುರು ಮಾಡಿ.",
+    yesNo: "ದಯವಿಟ್ಟು ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.",
+    tapButton: "ಸಲ್ಲಿಸಲು ಹಸಿರು ಬಟನ್ ಒತ್ತಿ.",
+    restart: "ಸರಿ, ಮತ್ತೆ ಶುರು ಮಾಡೋಣ. ಏನು ಸಮಸ್ಯೆ?",
+    gpsOk: "ನಿಮ್ಮ ಸ್ಥಳ ಸಿಕ್ಕಿತು.",
+    gpsFail: "ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಹತ್ತಿರದ ಗುರುತು ಹೇಳಿ.",
+    noMic: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇಲ್ಲ. Chrome ಬಳಸಿ ಅಥವಾ ಡೆಮೊ ಮೋಡ್ ಒತ್ತಿ.",
+    submitted: "ಆಯಿತು. ನಿಮ್ಮ ದೂರು ನೋಂದಾಯಿಸಲಾಗಿದೆ. ಸಂಖ್ಯೆ ಪರದೆಯಲ್ಲಿದೆ.",
+    submitFail: "ಕ್ಷಮಿಸಿ, ಸಲ್ಲಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಶುರು ಮಾಡಿ.",
+    urgency: { low: "ಕಡಿಮೆ", medium: "ಮಧ್ಯಮ", high: "ಹೆಚ್ಚು" },
+    heard: "ನೀವು ಹೇಳಿದ್ದು:",
+    cardTitle: "ದೂರು ಕಾರ್ಡ್",
+    said: "ನೀವು ಹೇಳಿದ್ದು",
+    changeCategory: "ಸಮಸ್ಯೆ ಬದಲಿಸಿ",
+    changeLocation: "ಸ್ಥಳ ಬದಲಿಸಿ",
+    typeLink: "ಮಾತನಾಡಲಾಗುತ್ತಿಲ್ಲವೇ? ಟೈಪ್ ಮಾಡಿ ಸರಿಪಡಿಸಿ",
+    typeApply: "ಸರಿಪಡಿಸಿ",
+    askCategory: "ಸರಿಯಾದ ಸಮಸ್ಯೆ ಏನು?",
+    askLocation: "ಸರಿಯಾದ ಸ್ಥಳ ಯಾವುದು?",
+    hello: "ನಮಸ್ಕಾರ 👋",
+    demo: "ಡೆಮೊ ಮೋಡ್",
+    tagline: "ಮಾತನಾಡಿ. ದೂರು ನೀಡಿ. ಪರಿಹರಿಸಿ.",
+    badgeBasic: "ಮೂಲ ಮೋಡ್",
+    badgeAi: "AI ಮೋಡ್",
+    lblProblem: "ಸಮಸ್ಯೆ",
+    lblUrgency: "ತುರ್ತು",
+    lblLocation: "ಸ್ಥಳ",
+    lblGoesTo: "ಇವರಿಗೆ ಹೋಗುತ್ತದೆ",
+    lblPlaceholder: "(ಮಾದರಿ ಮಾಹಿತಿ)",
+    registered: "ದೂರು ನೋಂದಾಯಿಸಲಾಗಿದೆ",
+    keepAsIs: "ಹಾಗೆಯೇ ಇರಲಿ",
+    editProblem: "ಸಮಸ್ಯೆ",
+    editLocation: "ಸ್ಥಳ / ಗುರುತು",
+    gpsPlace: "GPS ಸ್ಥಳ",
+    placeholderTag: "(ಮಾದರಿ)",
+    categories: { water_leak: "ನೀರಿನ ಸೋರಿಕೆ", pothole: "ರಸ್ತೆ ಗುಂಡಿ", garbage: "ಕಸದ ಸಮಸ್ಯೆ", sewage: "ಚರಂಡಿ ಸಮಸ್ಯೆ", streetlight: "ಬೀದಿ ದೀಪ", power_outage: "ವಿದ್ಯುತ್ ಕಡಿತ", drainage: "ಚರಂಡಿ", traffic_signal: "ಸಿಗ್ನಲ್" },
+    statuses: { REGISTERED: "ನೋಂದಾಯಿಸಲಾಗಿದೆ", ACKNOWLEDGED: "ಸ್ವೀಕರಿಸಲಾಗಿದೆ", IN_PROGRESS: "ಪ್ರಗತಿಯಲ್ಲಿದೆ", RESOLVED: "ಪರಿಹರಿಸಲಾಗಿದೆ" },
+    pageHeading: "ನಿಮ್ಮ ಹತ್ತಿರ ಏನು ಸಮಸ್ಯೆ?",
+    howTitle: "ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
+    howSteps: [["ಹೇಳಿ", " ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ"], ["ನಾವು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತೇವೆ", " ವಿಭಾಗ ಮತ್ತು ಸ್ಥಳ ಗುರುತಿಸುತ್ತೇವೆ"], ["ಕಳುಹಿಸಲಾಗುತ್ತದೆ", " ಸರಿಯಾದ ನಾಗರಿಕ ಇಲಾಖೆಗೆ"]],
+    commonTitle: "ಸಾಮಾನ್ಯ ಸಮಸ್ಯೆಗಳು",
+    tiles: {
+      roads: { label: "ರಸ್ತೆ", say: "ರಸ್ತೆಯಲ್ಲಿ ಗುಂಡಿ ಇದೆ" },
+      garbage: { label: "ಕಸ", say: "ಕಸ ತೆಗೆದಿಲ್ಲ" },
+      water: { label: "ನೀರು", say: "ನೀರು ಸೋರುತ್ತಿದೆ" },
+      lights: { label: "ದೀಪ", say: "ಬೀದಿ ದೀಪ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ" },
+      drains: { label: "ಚರಂಡಿ", say: "ಚರಂಡಿ ತುಂಬಿ ಹರಿಯುತ್ತಿದೆ" },
+      other: { label: "ಬೇರೆ", say: null },
+    },
+    lastTitle: "ನಿಮ್ಮ ಕೊನೆಯ ದೂರು",
+    nothingYet: "ಇನ್ನೂ ಇಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ದೂರು ನೀಡಿ.",
+    viewHistory: "ಇತಿಹಾಸ ನೋಡಿ",
+    footer: "ಬೆಂಗಳೂರಿಗಾಗಿ ತಯಾರಿಸಲಾಗಿದೆ",
+    reportFirst: "ನಿಮ್ಮ ಮೊದಲ ದೂರು ನೀಡಿ",
+    close: "ಮುಚ್ಚಿ",
+    noVoice: "ಈ ಭಾಷೆಯ ಧ್ವನಿ ಇಲ್ಲ, ಪಠ್ಯ ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+    sample: "ಮಾದರಿ ಮಾಹಿತಿ",
+    timelineTitle: "ಪ್ರಗತಿ",
+    micProcessing: "ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇನೆ…",
+    placeholder: "ನೀವು ಹೇಳಿದ್ದು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ…",
+    tryLabel: "ಹೀಗೆ ಹೇಳಿ ನೋಡಿ:",
+    chips: ["ರಸ್ತೆಯಲ್ಲಿ ಗುಂಡಿ ಇದೆ", "ಕಸ ತೆಗೆದಿಲ್ಲ", "ಬೀದಿ ದೀಪ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ", "ನೀರು ಸೋರುತ್ತಿದೆ"],
+    tabHome: "ಮುಖ್ಯ",
+    tabHistory: "ಇತಿಹಾಸ",
+    historyTitle: "ಹಿಂದಿನ ದೂರುಗಳು",
+    refresh: "ರಿಫ್ರೆಶ್",
+    noHistory: "ಇನ್ನೂ ದೂರುಗಳಿಲ್ಲ. ಮುಖ್ಯ ಪುಟದಲ್ಲಿ ಮಾತನಾಡಿ.",
   },
   hi: {
-    subtitle: "बेंगलुरु की नागरिक समस्या कन्नड़, हिंदी या अंग्रेज़ी में बोलें या लिखें",
-    micBtn: "🎙️ बोलना शुरू करें",
-    ready: "सुनने के लिए तैयार।",
+    subtitle: "अपनी समस्या कन्नड़, हिंदी या अंग्रेज़ी में बोलिए",
+    micIdle: "बोलने के लिए दबाएं",
+    micListening: "सुन रहा हूँ…",
+    gps: "मेरी लोकेशन",
+    reset: "फिर से शुरू",
+    yes: "हाँ, जमा करें",
+    no: "नहीं",
+    greet: "नमस्ते! अपनी समस्या बताइए।",
+    noisy: "माफ़ कीजिए, ठीक से सुनाई नहीं दिया। फिर से बोलिए।",
+    retry: "माफ़ कीजिए, समझ नहीं आया। फिर कोशिश कीजिए।",
+    giveUp: "सुनने में दिक्कत हो रही है। डेमो मोड आज़माइए।",
+    tooMany: "पूरी जानकारी नहीं मिली। फिर से शुरू कीजिए।",
+    yesNo: "कृपया हाँ या नहीं बोलिए।",
+    tapButton: "जमा करने के लिए हरा बटन दबाइए।",
+    restart: "ठीक है, फिर से शुरू करते हैं। क्या समस्या है?",
+    gpsOk: "आपकी लोकेशन मिल गई।",
+    gpsFail: "लोकेशन नहीं मिली। कोई लैंडमार्क बताइए।",
+    noMic: "इस ब्राउज़र में आवाज़ नहीं चलती। Chrome इस्तेमाल करें या डेमो मोड दबाएं।",
+    submitted: "हो गया। आपकी शिकायत दर्ज हो गई। नंबर स्क्रीन पर है।",
+    submitFail: "माफ़ कीजिए, जमा नहीं हो सका। फिर से शुरू कीजिए।",
+    urgency: { low: "कम", medium: "मध्यम", high: "ज़्यादा" },
+    heard: "आपने कहा:",
+    cardTitle: "शिकायत कार्ड",
+    said: "आपने कहा",
+    changeCategory: "समस्या बदलें",
+    changeLocation: "जगह बदलें",
+    typeLink: "बोल नहीं सकते? टाइप करके सुधारें",
+    typeApply: "सुधार लागू करें",
+    askCategory: "सही समस्या क्या है?",
+    askLocation: "सही जगह कौन-सी है?",
+    hello: "नमस्ते 👋",
+    demo: "डेमो मोड",
+    tagline: "बोलिए. शिकायत कीजिए. समाधान पाइए.",
+    badgeBasic: "बेसिक मोड",
+    badgeAi: "AI मोड",
+    lblProblem: "समस्या",
+    lblUrgency: "गंभीरता",
+    lblLocation: "जगह",
+    lblGoesTo: "इन्हें जाएगी",
+    lblPlaceholder: "(नमूना डेटा)",
+    registered: "शिकायत दर्ज हो गई",
+    keepAsIs: "जैसा है वैसा रहने दें",
+    editProblem: "समस्या",
+    editLocation: "जगह / लैंडमार्क",
+    gpsPlace: "GPS लोकेशन",
+    placeholderTag: "(नमूना)",
+    categories: { water_leak: "पानी का रिसाव", pothole: "सड़क का गड्ढा", garbage: "कचरे की समस्या", sewage: "सीवर की समस्या", streetlight: "स्ट्रीट लाइट", power_outage: "बिजली कटौती", drainage: "नाली", traffic_signal: "सिग्नल" },
+    statuses: { REGISTERED: "दर्ज", ACKNOWLEDGED: "स्वीकार किया", IN_PROGRESS: "प्रगति में", RESOLVED: "हल हुआ" },
+    pageHeading: "आपके पास क्या समस्या है?",
+    howTitle: "यह कैसे काम करता है",
+    howSteps: [["बोलिए", " अपनी समस्या कन्नड़, हिंदी या अंग्रेज़ी में"], ["हम समझते हैं", " और श्रेणी व जगह चुनते हैं"], ["भेजी जाती है", " सही नागरिक विभाग को"]],
+    commonTitle: "आम समस्याएँ",
+    tiles: {
+      roads: { label: "सड़क", say: "सड़क पर गड्ढा है" },
+      garbage: { label: "कचरा", say: "कचरा नहीं उठा" },
+      water: { label: "पानी", say: "पानी लीक हो रहा है" },
+      lights: { label: "बत्ती", say: "स्ट्रीट लाइट खराब है" },
+      drains: { label: "नाली", say: "नाली भर गई है" },
+      other: { label: "कुछ और", say: null },
+    },
+    lastTitle: "आपकी पिछली शिकायत",
+    nothingYet: "अभी कुछ नहीं। माइक दबाकर शिकायत करें।",
+    viewHistory: "इतिहास देखें",
+    footer: "बेंगलुरु के लिए बनाया गया",
+    reportFirst: "अपनी पहली शिकायत दर्ज करें",
+    close: "बंद करें",
+    noVoice: "इस भाषा की आवाज़ उपलब्ध नहीं, सिर्फ़ टेक्स्ट दिख रहा है।",
+    sample: "नमूना डेटा",
+    timelineTitle: "प्रगति",
+    micProcessing: "समझ रहा हूँ…",
+    placeholder: "आपके शब्द यहाँ दिखेंगे…",
+    tryLabel: "ऐसे बोलकर देखें:",
+    chips: ["सड़क पर गड्ढा है", "कचरा नहीं उठा", "स्ट्रीट लाइट खराब है", "पानी लीक हो रहा है"],
+    tabHome: "होम",
+    tabHistory: "इतिहास",
+    historyTitle: "पिछली शिकायतें",
+    refresh: "रिफ्रेश",
+    noHistory: "अभी कोई शिकायत नहीं। होम टैब पर बोलकर दर्ज करें।",
   },
 };
 
-const langSelect = document.getElementById("lang-select");
-const transcriptInput = document.getElementById("transcript-input");
-const micStatus = document.getElementById("mic-status");
-const confirmBtn = document.getElementById("btn-confirm");
+const state = {
+  lang: "kn",
+  session: 0, // bumped to cancel any running conversation
+  phase: "idle", // idle | collecting | confirming
+  draft: null,
+  gps: { latitude: null, longitude: null },
+  questions: 0,
+  retries: 0,
+  pending: null, // field the last follow-up asked about
+  demoQueue: null,
+  recognition: null,
+  confirmMisses: 0,
+  processing: false,
+  historyItems: null,
+  selectedRef: null,
+  assistantText: "",
+};
 
-langSelect.addEventListener("change", () => {
-  const lang = langSelect.value;
-  const copy = UI_STRINGS[lang] || UI_STRINGS.en;
-  document.getElementById("subtitle-text").textContent = copy.subtitle;
-  document.getElementById("btn-mic").textContent = copy.micBtn;
-  micStatus.textContent = copy.ready;
-});
+const $ = (id) => document.getElementById(id);
+const t = () => T[state.lang];
 
-function speakConfirmation(text, lang) {
-  if (!("speechSynthesis" in window)) return;
-  const utter = new SpeechSynthesisUtterance(text);
-  const localeMap = { en: "en-IN", kn: "kn-IN", hi: "hi-IN" };
-  utter.lang = localeMap[lang] || "en-IN";
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utter);
+// ---------- UI helpers ----------
+
+function setAssistant(text) {
+  state.assistantText = text || "";
+  const line = $("assistant-line");
+  line.textContent = state.assistantText;
+  line.classList.toggle("hidden", !state.assistantText);
+  $("assistant-placeholder").textContent = t().placeholder;
+  $("assistant-placeholder").classList.toggle("hidden", !!state.assistantText);
 }
 
-async function analyzeTranscript(transcript, extra = {}) {
-  const lang = langSelect.value || "en";
+function setHeard(text) {
+  $("heard-line").textContent = text ? `${t().heard} “${text}”` : "";
+}
+
+function setMic(listening) {
+  state.listening = listening;
+  const label = listening
+    ? t().micListening
+    : state.processing
+      ? t().micProcessing
+      : t().micIdle;
+  $("mic-label").textContent = label;
+  $("btn-mic").setAttribute("aria-pressed", listening ? "true" : "false");
+  $("btn-mic").setAttribute("aria-label", label);
+  $("mic-wrap").classList.toggle("listening", listening);
+  $("mic-wrap").classList.toggle("processing", !listening && state.processing);
+  $("wave").classList.toggle("hidden", !listening);
+}
+
+function setProcessing(on) {
+  state.processing = on;
+  setMic(!!state.listening);
+}
+
+const TILE_ICONS = {
+  roads: '<path d="M8 3 5 21"/><path d="M16 3l3 18"/><path d="M12 5v2"/><path d="M12 11v2"/><path d="M12 17v2"/>',
+  garbage: '<path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  water: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  lights: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  drains: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+  other: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+};
+
+// Common-issue tiles: tapping one starts the conversation as if the user had said it.
+function renderTiles() {
+  const box = $("tiles");
+  box.replaceChildren();
+  Object.keys(TILE_ICONS).forEach((key) => {
+    const info = t().tiles[key];
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "tile";
+    tile.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${TILE_ICONS[key]}</svg>`;
+    tile.appendChild(el("span", "", info.label));
+    tile.addEventListener("click", () => {
+      showTab("home");
+      state.demoQueue = info.say ? [info.say] : null; // follow-ups still use the mic
+      startConversation();
+    });
+    box.appendChild(tile);
+  });
+}
+
+function renderHow() {
+  $("how-title").textContent = t().howTitle;
+  const list = $("how-steps");
+  list.replaceChildren();
+  t().howSteps.forEach(([bold, rest]) => {
+    const li = document.createElement("li");
+    const span = document.createElement("span");
+    span.appendChild(el("b", "", bold));
+    span.appendChild(document.createTextNode(rest));
+    li.appendChild(span);
+    list.appendChild(li);
+  });
+}
+
+function renderLast() {
+  $("last-title").textContent = t().lastTitle;
+  const body = $("last-body");
+  body.replaceChildren();
+  const latest = state.historyItems && state.historyItems.find((i) => !i.is_sample);
+  if (!latest) {
+    body.appendChild(el("p", "text-base muted leading-snug", t().nothingYet));
+    return;
+  }
+  const row = el("div", "flex items-center justify-between gap-3");
+  const left = el("div", "flex items-center gap-3 min-w-0");
+  left.appendChild(
+    el("div", "hist-icon w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center text-xl",
+      CATEGORY_ICON[latest.category] || "📋")
+  );
+  const text = el("div", "min-w-0");
+  text.appendChild(el("p", "text-lg font-bold truncate", categoryName(latest.category)));
+  text.appendChild(el("p", "text-sm muted truncate", formatDate(latest.created_at)));
+  left.appendChild(text);
+  row.appendChild(left);
+  row.appendChild(el("span", `st shrink-0 ${STATUS_CLASS[latest.status] || ""}`, t().statuses[latest.status] || latest.status));
+  body.appendChild(row);
+  const link = el("button", "mt-3 text-base underline underline-offset-4 brand-text font-semibold", t().viewHistory);
+  link.type = "button";
+  link.addEventListener("click", () => {
+    state.selectedRef = latest.reference_id;
+    showTab("history");
+  });
+  body.appendChild(link);
+}
+
+function categoryName(cat) {
+  return (t().categories && t().categories[cat]) || String(cat || "").replace(/_/g, " ");
+}
+
+function applyLanguage(lang) {
+  state.lang = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    const active = btn.dataset.lang === lang;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  $("subtitle-text").textContent = t().subtitle;
+  $("gps-label").textContent = t().gps;
+  $("reset-label").textContent = t().reset;
+  $("demo-label").textContent = t().demo;
+  $("hero-greeting").textContent = t().hello;
+  $("yes-label").textContent = t().yes;
+  $("no-label").textContent = t().no;
+  $("card-title").textContent = t().cardTitle;
+  $("said-label").textContent = t().said;
+  setAssistant(state.assistantText);
+  $("tab-home-label").textContent = t().tabHome;
+  $("tab-history-label").textContent = t().tabHistory;
+  $("history-title").textContent = t().historyTitle;
+  $("refresh-label").textContent = t().refresh;
+  $("change-category-label").textContent = t().changeCategory;
+  $("change-location-label").textContent = t().changeLocation;
+  $("type-link-label").textContent = t().typeLink;
+  $("type-apply-label").textContent = t().typeApply;
+  $("tagline").textContent = t().tagline;
+  $("top-tab-home-label").textContent = t().tabHome;
+  $("top-tab-history-label").textContent = t().tabHistory;
+  $("page-heading").textContent = t().pageHeading;
+  $("page-sub").textContent = t().subtitle;
+  $("common-title").textContent = t().commonTitle;
+  $("footer-text").textContent = t().footer;
+  $("history-empty-text").textContent = t().noHistory;
+  $("report-first-label").textContent = t().reportFirst;
+  renderHow();
+  renderTiles();
+  renderLast();
+  $("mode-badge").textContent = $("mode-badge").dataset.ai === "1" ? t().badgeAi : t().badgeBasic;
+  $("lbl-problem").textContent = t().lblProblem;
+  $("lbl-urgency").textContent = t().lblUrgency;
+  $("lbl-location").textContent = t().lblLocation;
+  $("lbl-goesto").textContent = t().lblGoesTo;
+  $("lbl-placeholder").textContent = t().lblPlaceholder;
+  $("receipt-title").textContent = t().registered;
+  $("lbl-edit-category").textContent = t().editProblem;
+  $("lbl-edit-location").textContent = t().editLocation;
+  Array.from($("edit-category").options).forEach((opt) => {
+    opt.textContent = opt.value ? categoryName(opt.value) : t().keepAsIs;
+  });
+  setMic(state.recognition !== null);
+  // Re-render anything already on screen in the new language.
+  if (state.draft && !$("card").classList.contains("hidden")) renderDraft(state.draft);
+  if (state.historyItems) renderHistory();
+}
+
+function renderDraft(draft) {
+  $("card").classList.remove("hidden");
+  $("field-transcript").textContent = draft.transcript ? `“${draft.transcript}”` : "—";
+  $("field-category").textContent = draft.category ? categoryName(draft.category) : "—";
+  const loc = draft.location || {};
+  const parts = [];
+  if (loc.landmark) parts.push(loc.landmark);
+  if (loc.area) parts.push(loc.area);
+  if (loc.latitude !== null && loc.longitude !== null && loc.latitude !== undefined) {
+    parts.push(`GPS (${loc.latitude.toFixed(4)}, ${loc.longitude.toFixed(4)})`);
+  }
+  $("field-location").textContent = parts.length ? parts.join(" • ") : "—";
+  $("field-dept").textContent = draft.department
+    ? `${draft.department.agency_name} — ${draft.department.department}`
+    : "—";
+  $("field-severity").textContent = draft.severity
+    ? t().urgency[draft.severity] || draft.severity
+    : "—";
+  const reviewing = state.phase === "confirming";
+  $("confirm-row").classList.toggle("hidden", !reviewing);
+  $("review-row").classList.toggle("hidden", !reviewing);
+  if (!reviewing) $("type-panel").classList.add("hidden");
+}
+
+function resetUi() {
+  $("card").classList.add("hidden");
+  $("confirm-row").classList.add("hidden");
+  $("review-row").classList.add("hidden");
+  $("type-panel").classList.add("hidden");
+  $("receipt-box").classList.add("hidden");
+  setAssistant("");
+  setHeard("");
+  $("mic-status").textContent = "";
+  setMic(false);
+}
+
+// ---------- Speech output ----------
+
+let voicesCache = [];
+
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+  voicesCache = window.speechSynthesis.getVoices();
+}
+
+if ("speechSynthesis" in window) {
+  loadVoices();
+  window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+}
+
+// Voices load asynchronously in Chrome; wait briefly instead of guessing.
+function voicesReady() {
+  if (voicesCache.length || !("speechSynthesis" in window)) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      loadVoices();
+      resolve();
+    };
+    window.speechSynthesis.addEventListener("voiceschanged", done, { once: true });
+    setTimeout(done, 1500);
+  });
+}
+
+function findVoice(locale) {
+  const norm = (l) => (l || "").replace("_", "-").toLowerCase();
+  const want = locale.toLowerCase();
+  const base = want.split("-")[0];
+  return (
+    voicesCache.find((v) => norm(v.lang) === want) ||
+    voicesCache.find((v) => norm(v.lang).split("-")[0] === base) ||
+    null
+  );
+}
+
+function speak(text) {
+  return new Promise(async (resolve) => {
+    if (!text || !("speechSynthesis" in window)) {
+      resolve();
+      return;
+    }
+    await voicesReady();
+    const locale = LOCALE[state.lang];
+    const voice = findVoice(locale);
+
+    // No voice for this language on this device: do not let the browser read it in
+    // another language. Show the text (already on screen) and say so, once per page.
+    if (!voice) {
+      console.info(`NammaVoice: no ${locale} voice. Available:`, voicesCache.map((v) => v.lang));
+      $("mic-status").textContent = t().noVoice;
+      setTimeout(resolve, Math.min(2500, 600 + text.length * 25));
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.voice = voice;
+    utter.lang = voice.lang;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    // Some browsers never fire onend.
+    const timer = setTimeout(finish, Math.max(4000, text.length * 110));
+    utter.onend = finish;
+    utter.onerror = finish;
+    window.speechSynthesis.speak(utter);
+  });
+}
+
+function say(text) {
+  setAssistant(text);
+  return speak(text);
+}
+
+// ---------- Speech input ----------
+
+function delay(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+// Resolves with the transcript, or null on silence / error.
+function listen() {
+  if (state.demoQueue && state.demoQueue.length) {
+    setMic(true);
+    return delay(1200).then(() => {
+      setMic(false);
+      return state.demoQueue.shift();
+    });
+  }
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    $("mic-status").textContent = t().noMic;
+    return Promise.resolve(null);
+  }
+
+  return new Promise((resolve) => {
+    const rec = new SpeechRecognition();
+    rec.lang = LOCALE[state.lang];
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    let settled = false;
+    const settle = (value) => {
+      if (settled) return;
+      settled = true;
+      if (state.recognition === rec) state.recognition = null;
+      setMic(false);
+      resolve(value);
+    };
+    rec.onresult = (e) => settle(e.results[0][0].transcript);
+    rec.onerror = () => settle(null);
+    rec.onend = () => settle(null);
+    state.recognition = rec;
+    setMic(true);
+    try {
+      rec.start();
+    } catch {
+      settle(null);
+    }
+  });
+}
+
+function parseYesNo(text) {
+  const words = text.toLowerCase().split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+  const yes = words.some((w) => YES_WORDS.has(w));
+  const no = words.some((w) => NO_WORDS.has(w));
+  if (yes && !no) return "yes";
+  if (no && !yes) return "no";
+  return "unclear";
+}
+
+// ---------- Backend ----------
+
+async function analyze(transcript, answerFor, extra = {}) {
+  setProcessing(true);
+  try {
+    return await analyzeRequest(transcript, answerFor, extra);
+  } finally {
+    setProcessing(false);
+  }
+}
+
+async function analyzeRequest(transcript, answerFor, extra) {
   const res = await fetch("/api/analyze", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       transcript,
-      language: lang,
-      existing_draft: currentDraft,
-      latitude: gpsCoords.latitude,
-      longitude: gpsCoords.longitude,
+      language: state.lang,
+      existing_draft: state.draft,
+      latitude: state.gps.latitude,
+      longitude: state.gps.longitude,
+      answer_for: answerFor || null,
       ...extra,
     }),
   });
-  currentDraft = await res.json();
-  renderDraft(currentDraft);
+  if (!res.ok) throw new Error("analyze failed");
+  return res.json();
 }
 
-function formatLocation(loc) {
-  if (!loc) return "—";
-  const parts = [];
-  if (loc.landmark) parts.push(loc.landmark);
-  if (loc.area) parts.push(loc.area);
-  if (loc.latitude !== null && loc.longitude !== null) {
-    parts.push(`GPS (${loc.latitude.toFixed(4)}, ${loc.longitude.toFixed(4)})`);
+async function submitComplaint() {
+  const draft = state.draft;
+  if (!draft || !draft.is_complete) return;
+  stopConversation();
+  state.phase = "idle";
+  try {
+    const res = await fetch("/api/complaints/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ draft }),
+    });
+    if (!res.ok) throw new Error("confirm failed");
+    const confirmed = await res.json();
+    $("confirm-row").classList.add("hidden");
+    $("review-row").classList.add("hidden");
+    $("receipt-ref").textContent = confirmed.reference_id;
+    $("receipt-msg").textContent = confirmed.confirmation_message;
+    $("receipt-box").classList.remove("hidden");
+    loadRecentComplaints();
+    state.draft = null;
+    await say(t().submitted);
+  } catch {
+    await say(t().submitFail);
   }
-  return parts.length ? parts.join(" • ") : "Missing";
 }
 
-function renderDraft(draft) {
-  document.getElementById("field-category").textContent = draft.category || "Unknown";
-  document.getElementById("field-severity").textContent = draft.severity || "Unknown";
-  document.getElementById("field-location").textContent = formatLocation(draft.location);
+// ---------- Conversation ----------
 
-  const badge = document.getElementById("status-badge");
+function stopConversation() {
+  state.session += 1;
+  if (state.recognition) {
+    try { state.recognition.abort(); } catch { /* ignore */ }
+    state.recognition = null;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  setMic(false);
+}
+
+// Looks at the latest draft and says the right thing next.
+// Returns "continue" to keep listening, or "stop" to end the loop.
+async function respond(draft, session) {
+  if (session !== state.session) return "stop";
+
   if (draft.is_noisy) {
-    badge.textContent = "Noisy / unclear input";
-    badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800";
-  } else if (draft.is_complete) {
-    badge.textContent = "Ready to submit";
-    badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
-  } else {
-    badge.textContent = `Missing: ${draft.missing_fields.join(", ")}`;
-    badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+    state.draft = null;
+    state.retries += 1;
+    if (state.retries > MAX_RETRIES) {
+      state.phase = "idle";
+      await say(t().giveUp);
+      return "stop";
+    }
+    await say(t().noisy);
+    return "continue";
   }
 
-  confirmBtn.disabled = !draft.is_complete;
+  state.draft = draft;
+  state.retries = 0;
 
-  const followupBox = document.getElementById("followup-box");
-  const followupText = document.getElementById("followup-text");
-  if (draft.followup_question) {
-    followupText.textContent = draft.followup_question;
-    followupBox.classList.remove("hidden");
-  } else {
-    followupBox.classList.add("hidden");
+  if (draft.is_complete) {
+    state.phase = "confirming";
+    state.confirmMisses = 0;
+    renderDraft(draft);
+    await say(draft.spoken_summary || "");
+    return "continue";
   }
 
-  if (draft.department) {
-    document.getElementById("dept-name").textContent =
-      `${draft.department.agency_name} — ${draft.department.department}`;
-    document.getElementById("dept-meta").textContent =
-      `Helpline: ${draft.department.helpline} | Portal: ${draft.department.portal} | SLA: ${draft.department.sla_hours}h`;
+  state.phase = "collecting";
+  renderDraft(draft);
+  if (state.questions >= MAX_QUESTIONS) {
+    state.phase = "idle";
+    await say(t().tooMany);
+    return "stop";
+  }
+  state.questions += 1;
+  state.pending = draft.missing_fields[0] || null;
+  await say(draft.followup_question || t().retry);
+  return "continue";
+}
+
+async function runLoop(session) {
+  while (session === state.session) {
+    const text = await listen();
+    if (session !== state.session) return;
+
+    if (text === null) {
+      state.retries += 1;
+      if (state.retries > MAX_RETRIES) {
+        state.phase = "idle";
+        await say(t().giveUp);
+        return;
+      }
+      await say(t().retry);
+      continue;
+    }
+    state.retries = 0;
+    setHeard(text);
+
+    if (state.phase === "confirming") {
+      const answer = parseYesNo(text);
+      if (answer === "yes") {
+        await submitComplaint();
+        return;
+      }
+      if (answer === "no") {
+        beginFresh();
+        await say(t().restart);
+        continue;
+      }
+      state.confirmMisses += 1;
+      if (state.confirmMisses >= 2) {
+        await say(t().tapButton);
+        return; // green button still works
+      }
+      await say(t().yesNo);
+      continue;
+    }
+
+    let draft;
+    try {
+      draft = await analyze(text, state.pending);
+    } catch {
+      await say(t().retry);
+      continue;
+    }
+    if ((await respond(draft, session)) === "stop") return;
   }
 }
 
-confirmBtn.addEventListener("click", async () => {
-  if (!currentDraft || !currentDraft.is_complete) return;
-  confirmBtn.disabled = true;
+function beginFresh() {
+  state.phase = "collecting";
+  state.draft = null;
+  state.questions = 0;
+  state.retries = 0;
+  state.pending = null;
+  state.confirmMisses = 0;
+  $("card").classList.add("hidden");
+  $("confirm-row").classList.add("hidden");
+  $("review-row").classList.add("hidden");
+}
 
-  const res = await fetch("/api/complaints/confirm", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ draft: currentDraft }),
+async function startConversation() {
+  stopConversation();
+  resetUi();
+  beginFresh();
+  const session = state.session;
+  await say(t().greet);
+  if (session !== state.session) return;
+  runLoop(session);
+}
+
+// ---------- Review corrections ----------
+
+// Voice correction of one field from the review card.
+async function correctByVoice(field) {
+  stopConversation();
+  const session = state.session;
+  state.questions = 0;
+  state.retries = 0;
+  state.demoQueue = null;
+  await say(field === "location" ? t().askLocation : t().askCategory);
+  if (session !== state.session) return;
+
+  const text = await listen();
+  if (session !== state.session) return;
+  if (text === null) {
+    await say(t().retry);
+    runLoop(session); // still in the confirming phase, so yes/no keeps working
+    return;
+  }
+  setHeard(text);
+  if (field === "location") state.gps = { latitude: null, longitude: null };
+  try {
+    const draft = await analyze(text, field, { correcting: field });
+    if ((await respond(draft, session)) === "continue") runLoop(session);
+  } catch {
+    await say(t().retry);
+    runLoop(session);
+  }
+}
+
+// Typed correction: hidden fallback for people who cannot use voice right now.
+async function applyTypedCorrection() {
+  const category = $("edit-category").value;
+  const location = $("edit-location").value.trim();
+  if (!category && !location) return;
+
+  stopConversation();
+  const session = state.session;
+  state.questions = 0;
+  state.retries = 0;
+  const extra = {};
+  if (category) extra.manual_category = category;
+  if (location) {
+    extra.manual_landmark = location;
+    extra.correcting = "location";
+    state.gps = { latitude: null, longitude: null };
+  }
+  try {
+    const draft = await analyze("", null, extra);
+    $("edit-category").value = "";
+    $("edit-location").value = "";
+    $("type-panel").classList.add("hidden");
+    if ((await respond(draft, session)) === "continue") runLoop(session);
+  } catch {
+    await say(t().retry);
+    runLoop(session);
+  }
+}
+
+// ---------- Recent complaints (read-only) ----------
+
+const CATEGORY_ICON = {
+  water_leak: "💧", pothole: "🕳️", garbage: "🗑️", sewage: "🚰",
+  streetlight: "💡", power_outage: "⚡", drainage: "🌊", traffic_signal: "🚦",
+};
+const STATUS_CLASS = {
+  REGISTERED: "st-registered",
+  ACKNOWLEDGED: "st-acknowledged",
+  IN_PROGRESS: "st-in_progress",
+  RESOLVED: "st-resolved",
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString(LOCALE[state.lang], {
+    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+  });
+}
+
+const isDesktop = () => window.matchMedia("(min-width: 960px)").matches;
+
+const STATUS_FLOW = ["REGISTERED", "ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED"];
+
+// Compact 4-segment progress bar for list cards.
+function progressBar(item) {
+  const reached = Math.max(0, STATUS_FLOW.indexOf(item.status));
+  const bar = el("div", "prog mt-3");
+  bar.setAttribute("role", "img");
+  bar.setAttribute("aria-label", t().statuses[item.status] || item.status);
+  STATUS_FLOW.forEach((_, i) => bar.appendChild(el("span", `seg${i <= reached ? " done" : ""}`)));
+  return bar;
+}
+
+// Step-by-step timeline for the detail pane.
+function timelineEl(item) {
+  const wrap = el("div", "mb-5");
+  wrap.appendChild(el("p", "text-sm font-bold muted mb-3 uppercase tracking-wide", t().timelineTitle));
+  const reached = Math.max(0, STATUS_FLOW.indexOf(item.status));
+  const when = {};
+  (item.timeline || []).forEach((e) => { when[e.status] = e.at; });
+  const list = el("ol", "tl");
+  STATUS_FLOW.forEach((status, i) => {
+    const state = i < reached ? "done" : i === reached ? "current" : "todo";
+    const li = el("li", `tl-step ${state}`);
+    const dot = el("span", "tl-dot");
+    if (state === "done") dot.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    li.appendChild(dot);
+    const text = el("div", "");
+    text.appendChild(el("p", "tl-label", t().statuses[status] || status));
+    text.appendChild(el("p", "tl-date", when[status] ? formatDate(when[status]) : "—"));
+    li.appendChild(text);
+    list.appendChild(li);
+  });
+  wrap.appendChild(list);
+  return wrap;
+}
+
+function sampleTag() {
+  return el("span", "tag-sample", t().sample);
+}
+
+function historyCard(item) {
+  const selected = item.reference_id === state.selectedRef;
+  const card = el("li", `card hist-item p-5 fade-in${selected ? " selected" : ""}`);
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+  card.setAttribute("aria-pressed", selected ? "true" : "false");
+  const select = () => {
+    state.selectedRef = item.reference_id;
+    renderHistory();
+    if (!isDesktop()) $("detail-pane").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  card.addEventListener("click", select);
+  card.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(); }
   });
 
-  if (!res.ok) {
-    confirmBtn.disabled = false;
-    micStatus.textContent = "Could not confirm complaint. Check missing details.";
-    return;
-  }
+  const top = el("div", "flex items-start justify-between gap-3");
+  const left = el("div", "flex items-center gap-3 min-w-0");
+  left.appendChild(
+    el("div", "hist-icon w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center text-2xl",
+      CATEGORY_ICON[item.category] || "📋")
+  );
+  const titles = el("div", "min-w-0");
+  titles.appendChild(el("p", "text-xl font-bold truncate", categoryName(item.category)));
+  const dateRow = el("div", "flex items-center gap-2");
+  dateRow.appendChild(el("p", "text-base muted", formatDate(item.created_at)));
+  if (item.is_sample) dateRow.appendChild(sampleTag());
+  titles.appendChild(dateRow);
+  left.appendChild(titles);
+  top.appendChild(left);
+  top.appendChild(el("span", `st shrink-0 ${STATUS_CLASS[item.status] || ""}`, t().statuses[item.status] || item.status));
+  card.appendChild(top);
+  card.appendChild(progressBar(item));
 
-  const confirmed = await res.json();
-  lastConfirmedRef = confirmed.reference_id;
-  document.getElementById("receipt-ref").textContent = confirmed.reference_id;
-  document.getElementById("receipt-msg").textContent = confirmed.confirmation_message;
-  document.getElementById("receipt-box").classList.remove("hidden");
-
-  const badge = document.getElementById("status-badge");
-  badge.textContent = "Submitted";
-  badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800";
-
-  speakConfirmation(confirmed.confirmation_message, confirmed.language);
-  loadRecentComplaints();
-});
-
-document.getElementById("btn-copy-ref").addEventListener("click", async () => {
-  if (!lastConfirmedRef) return;
-  await navigator.clipboard.writeText(lastConfirmedRef);
-  document.getElementById("btn-copy-ref").textContent = "Copied!";
-  setTimeout(() => {
-    document.getElementById("btn-copy-ref").textContent = "Copy Reference ID";
-  }, 1500);
-});
-
-async function loadRecentComplaints() {
-  const res = await fetch("/api/complaints?limit=5");
-  if (!res.ok) return;
-  const items = await res.json();
-  const list = document.getElementById("recent-list");
-  if (!items.length) {
-    list.innerHTML = `<li class="py-2 text-xs text-slate-500">No complaints registered yet.</li>`;
-    return;
-  }
-  list.innerHTML = items
-    .map(
-      (item) => `
-      <li class="py-2.5 flex items-center justify-between gap-2">
-        <div>
-          <p class="font-mono text-xs font-semibold text-slate-900">${item.reference_id}</p>
-          <p class="text-xs text-slate-600">${item.category} • ${item.department.agency_code} (${item.department.helpline})</p>
-        </div>
-        <span class="text-xs px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">${item.status}</span>
-      </li>`
-    )
-    .join("");
+  card.appendChild(el("p", "mt-3 text-lg truncate", `📍 ${placeText(item)}`));
+  card.appendChild(el("p", "mt-2 text-sm font-mono muted break-all", item.reference_id));
+  return card;
 }
 
-document.getElementById("btn-track").addEventListener("click", async () => {
-  const ref = document.getElementById("track-input").value.trim();
-  const box = document.getElementById("track-result");
-  if (!ref) return;
-  const res = await fetch(`/api/complaints/${encodeURIComponent(ref)}`);
-  box.classList.remove("hidden");
-  if (!res.ok) {
-    box.textContent = `No complaint found for reference ID "${ref}".`;
-    box.className = "mb-3 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800";
+function placeText(item) {
+  const loc = item.location || {};
+  return [loc.landmark, loc.area].filter(Boolean).join(", ") ||
+    (loc.latitude !== null && loc.latitude !== undefined ? t().gpsPlace : "—");
+}
+
+function detailRow(label, value) {
+  const row = el("div", "");
+  row.appendChild(el("p", "text-sm muted", label));
+  row.appendChild(el("p", "text-lg font-semibold", value));
+  return row;
+}
+
+function renderDetail(item) {
+  const pane = $("detail-pane");
+  pane.replaceChildren();
+  if (!item) {
+    pane.classList.add("hidden");
     return;
   }
-  const item = await res.json();
-  box.className = "mb-3 p-3 rounded-lg bg-slate-50 border text-xs text-slate-800";
-  box.innerHTML = `<strong>${item.reference_id}</strong> — Status: <strong>${item.status}</strong><br/>
-    Issue: ${item.category} (${item.severity}) • Agency: ${item.department.agency_name} (Helpline: ${item.department.helpline})`;
-});
+  pane.classList.remove("hidden");
 
-document.getElementById("btn-refresh-list").addEventListener("click", loadRecentComplaints);
+  const head = el("div", "flex items-start justify-between gap-3 mb-4");
+  const left = el("div", "flex items-center gap-3 min-w-0");
+  left.appendChild(el("div", "hist-icon w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center text-3xl", CATEGORY_ICON[item.category] || "📋"));
+  const titles = el("div", "min-w-0");
+  titles.appendChild(el("p", "text-2xl font-extrabold truncate", categoryName(item.category)));
+  const dateRow = el("div", "flex items-center gap-2");
+  dateRow.appendChild(el("p", "text-base muted", formatDate(item.created_at)));
+  if (item.is_sample) dateRow.appendChild(sampleTag());
+  titles.appendChild(dateRow);
+  left.appendChild(titles);
+  head.appendChild(left);
+  head.appendChild(el("span", `st shrink-0 ${STATUS_CLASS[item.status] || ""}`, t().statuses[item.status] || item.status));
+  pane.appendChild(head);
+  pane.appendChild(timelineEl(item));
 
-document.getElementById("btn-send").addEventListener("click", () => {
-  const text = transcriptInput.value.trim();
-  if (!text) return;
-  analyzeTranscript(text);
-  transcriptInput.value = "";
-});
+  const grid = el("div", "grid gap-4");
+  const said = el("div", "p-3 rounded-2xl border");
+  said.style.background = "var(--bg)";
+  said.appendChild(el("p", "text-sm muted", t().said));
+  said.appendChild(el("p", "text-lg italic", item.transcript ? `“${item.transcript}”` : "—"));
+  grid.appendChild(said);
+  grid.appendChild(detailRow(t().lblLocation, placeText(item)));
+  grid.appendChild(detailRow(`${t().lblGoesTo} ${t().lblPlaceholder}`, item.department.agency_name));
+  grid.appendChild(detailRow(t().lblUrgency, t().urgency[item.severity] || item.severity));
+  grid.appendChild(el("p", "text-sm font-mono muted break-all", item.reference_id));
+  pane.appendChild(grid);
 
-transcriptInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    document.getElementById("btn-send").click();
+  const loc = item.location || {};
+  if (loc.latitude !== null && loc.latitude !== undefined && loc.longitude !== null && loc.longitude !== undefined) {
+    const lat = loc.latitude, lon = loc.longitude;
+    const frame = document.createElement("iframe");
+    frame.className = "map-frame mt-4";
+    frame.loading = "lazy";
+    frame.title = t().lblLocation;
+    frame.src =
+      "https://www.openstreetmap.org/export/embed.html?bbox=" +
+      `${lon - 0.004}%2C${lat - 0.003}%2C${lon + 0.004}%2C${lat + 0.003}` +
+      `&layer=mapnik&marker=${lat}%2C${lon}`;
+    pane.appendChild(frame);
   }
+
+  const close = el("button", "close-mobile mt-4 btn-outline !h-12 w-full", t().close);
+  close.type = "button";
+  close.addEventListener("click", () => {
+    state.selectedRef = null;
+    renderHistory();
+  });
+  pane.appendChild(close);
+}
+
+function renderHistory() {
+  const items = state.historyItems || [];
+  $("history-empty").classList.toggle("hidden", items.length > 0);
+  $("history-grid").classList.toggle("hidden", items.length === 0);
+  renderLast();
+  if (!items.length) return;
+
+  if (state.selectedRef && !items.some((i) => i.reference_id === state.selectedRef)) {
+    state.selectedRef = null;
+  }
+  if (!state.selectedRef && isDesktop()) state.selectedRef = items[0].reference_id;
+
+  const list = $("recent-list");
+  list.replaceChildren();
+  items.forEach((item) => list.appendChild(historyCard(item)));
+  renderDetail(items.find((i) => i.reference_id === state.selectedRef));
+}
+
+async function loadRecentComplaints() {
+  const res = await fetch("/api/complaints?limit=30");
+  if (!res.ok) return;
+  state.historyItems = await res.json();
+  renderHistory();
+}
+
+// ---------- Tabs ----------
+
+function showTab(name) {
+  $("view-home").classList.toggle("hidden", name !== "home");
+  $("view-history").classList.toggle("hidden", name !== "history");
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.tab === name);
+  });
+  if (name === "history") loadRecentComplaints();
+  window.scrollTo({ top: 0 });
+}
+
+// ---------- Events ----------
+
+document.querySelectorAll(".lang-btn").forEach((btn) => {
+  btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
 });
 
-document.getElementById("btn-demo").addEventListener("click", () => {
-  currentDraft = null;
-  document.getElementById("receipt-box").classList.add("hidden");
-  const sample = "Namma street alli neeru leak aagthide, bus stop hattira";
-  transcriptInput.value = sample;
-  analyzeTranscript(sample);
+$("btn-mic").addEventListener("click", () => {
+  if (state.recognition) {
+    // Currently listening: tap again to stop.
+    stopConversation();
+    state.phase = "idle";
+    return;
+  }
+  state.demoQueue = null;
+  startConversation();
 });
 
-document.getElementById("btn-noisy").addEventListener("click", () => {
-  currentDraft = null;
-  document.getElementById("receipt-box").classList.add("hidden");
-  const noisy = "uhh... [static] ... hmm ...";
-  transcriptInput.value = noisy;
-  analyzeTranscript(noisy);
+$("btn-demo").addEventListener("click", () => {
+  state.demoQueue = [...DEMO_SCRIPTS[state.lang]];
+  startConversation();
 });
 
-document.getElementById("btn-reset").addEventListener("click", () => {
-  currentDraft = null;
-  gpsCoords = { latitude: null, longitude: null };
-  transcriptInput.value = "";
-  document.getElementById("input-landmark").value = "";
-  document.getElementById("field-category").textContent = "—";
-  document.getElementById("field-severity").textContent = "—";
-  document.getElementById("field-location").textContent = "—";
-  document.getElementById("dept-name").textContent = "—";
-  document.getElementById("dept-meta").textContent = "Helpline: —";
-  document.getElementById("followup-box").classList.add("hidden");
-  document.getElementById("receipt-box").classList.add("hidden");
-  confirmBtn.disabled = true;
-  const badge = document.getElementById("status-badge");
-  badge.textContent = "Waiting for input";
-  badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700";
+$("btn-reset").addEventListener("click", () => {
+  stopConversation();
+  state.demoQueue = null;
+  state.gps = { latitude: null, longitude: null };
+  state.phase = "idle";
+  state.draft = null;
+  resetUi();
 });
 
-document.getElementById("btn-gps").addEventListener("click", () => {
+// Big green button = "yes".
+$("btn-confirm").addEventListener("click", () => submitComplaint());
+
+// Big "No" button = same as saying no.
+$("btn-no").addEventListener("click", async () => {
+  stopConversation();
+  beginFresh();
+  const session = state.session;
+  await say(t().restart);
+  if (session === state.session) runLoop(session);
+});
+
+$("btn-gps").addEventListener("click", () => {
   if (!navigator.geolocation) {
-    micStatus.textContent = "Geolocation not supported in this browser.";
+    $("mic-status").textContent = t().gpsFail;
     return;
   }
-  micStatus.textContent = "Fetching GPS coordinates...";
+  stopConversation();
+  const session = state.session;
   navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      gpsCoords.latitude = pos.coords.latitude;
-      gpsCoords.longitude = pos.coords.longitude;
-      micStatus.textContent = "GPS location attached.";
-      analyzeTranscript("");
+    async (pos) => {
+      if (session !== state.session) return;
+      state.gps = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+      if (state.phase === "idle") beginFresh();
+      speak(t().gpsOk);
+      try {
+        const draft = await analyze("", state.pending);
+        if ((await respond(draft, session)) === "continue") runLoop(session);
+      } catch {
+        await say(t().retry);
+      }
     },
-    () => {
-      micStatus.textContent = "GPS permission denied. Please type a landmark instead.";
+    async () => {
+      if (session !== state.session) return;
+      await say(t().gpsFail);
+      runLoop(session);
     }
   );
 });
 
-document.getElementById("btn-apply-location").addEventListener("click", () => {
-  const landmark = document.getElementById("input-landmark").value.trim();
-  if (!landmark) return;
-  analyzeTranscript("", { manual_landmark: landmark });
+$("btn-change-category").addEventListener("click", () => correctByVoice("category"));
+$("btn-change-location").addEventListener("click", () => correctByVoice("location"));
+$("btn-type-toggle").addEventListener("click", () => {
+  $("type-panel").classList.toggle("hidden");
+});
+$("btn-type-apply").addEventListener("click", applyTypedCorrection);
+
+$("btn-refresh-list").addEventListener("click", loadRecentComplaints);
+$("btn-report-first").addEventListener("click", () => showTab("home"));
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => showTab(btn.dataset.tab));
 });
 
-document.getElementById("btn-mic").addEventListener("click", () => {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRecognition) {
-    micStatus.textContent = "Speech recognition unavailable in this browser. Type your complaint instead.";
-    return;
-  }
-  const recognition = new SpeechRecognition();
-  const localeMap = { en: "en-IN", kn: "kn-IN", hi: "hi-IN" };
-  recognition.lang = localeMap[langSelect.value] || "en-IN";
-  recognition.interimResults = false;
-
-  micStatus.textContent = "Listening...";
-  recognition.start();
-
-  recognition.onresult = (event) => {
-    const spoken = event.results[0][0].transcript;
-    transcriptInput.value = spoken;
-    micStatus.textContent = `Heard: "${spoken}"`;
-    analyzeTranscript(spoken);
-  };
-
-  recognition.onerror = (event) => {
-    micStatus.textContent = `Mic error (${event.error}). Try typing or Demo mode.`;
-  };
-});
-
-// Load any existing complaints on page load
+applyLanguage("kn");
 loadRecentComplaints();

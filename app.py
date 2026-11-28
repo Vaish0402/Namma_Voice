@@ -10,7 +10,13 @@ from pydantic import BaseModel
 
 from nammavoice.departments import BENGALURU_DEPARTMENTS
 from nammavoice.extractor import extract_complaint_fields
-from nammavoice.followup import ComplaintDraft, LanguageCode, evaluate_draft
+from nammavoice.followup import (
+    SPOKEN_CATEGORY,
+    ComplaintDraft,
+    LanguageCode,
+    LocationData,
+    evaluate_draft,
+)
 from nammavoice.storage import (
     ConfirmedComplaint,
     get_complaint_by_id,
@@ -59,6 +65,12 @@ class AnalyzeRequest(BaseModel):
     longitude: Optional[float] = None
     manual_landmark: Optional[str] = None
     manual_area: Optional[str] = None
+    # Which follow-up the user is answering by voice: "category" or "location"
+    answer_for: Optional[str] = None
+    # Review step: replace this field ("category" or "location") instead of only filling gaps
+    correcting: Optional[str] = None
+    # Typed correction fallback: a category key such as "water_leak"
+    manual_category: Optional[str] = None
 
 
 class ConfirmRequest(BaseModel):
@@ -122,13 +134,44 @@ async def analyze_complaint(payload: AnalyzeRequest):
             language=payload.language,
         )
 
-    draft.is_noisy = bool(extracted.get("is_noisy", False))
+    if payload.correcting == "location":
+        draft.location = LocationData()
+    elif payload.correcting == "category":
+        draft.category = None
 
-    if extracted.get("category") and extracted["category"] != "unknown":
+    # Noise: nothing usable was understood from a first utterance.
+    draft.is_noisy = bool(
+        cleaned
+        and not payload.answer_for
+        and not payload.existing_draft
+        and extracted.get("category") in (None, "unknown")
+        and not extracted.get("landmark")
+    )
+
+    # A location answer ("MG Road") must not change an already known category.
+    keep_category = payload.answer_for == "location" and bool(draft.category)
+    if (
+        extracted.get("category")
+        and extracted["category"] != "unknown"
+        and not keep_category
+    ):
         draft.category = extracted["category"]
+
+    if payload.manual_category in SPOKEN_CATEGORY:
+        draft.category = payload.manual_category
 
     if extracted.get("landmark") and not draft.location.landmark:
         draft.location.landmark = extracted["landmark"]
+        draft.location.source = "voice"
+
+    # A short spoken answer to "Where is it?" is taken as the landmark itself.
+    if (
+        payload.answer_for == "location"
+        and cleaned
+        and not draft.location.landmark
+        and not draft.location.has_valid_location()
+    ):
+        draft.location.landmark = cleaned.strip(" ,.-")
         draft.location.source = "voice"
 
     if payload.manual_landmark and payload.manual_landmark.strip():

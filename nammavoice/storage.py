@@ -1,18 +1,28 @@
 import os
 import secrets
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from nammavoice.departments import DepartmentInfo, lookup_department
 from nammavoice.followup import ComplaintDraft, LanguageCode, LocationData
 
 
+STATUS_FLOW = ["REGISTERED", "ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED"]
+
+
+class StatusEvent(BaseModel):
+    status: str
+    at: str
+
+
 class ConfirmedComplaint(BaseModel):
     reference_id: str
+    is_sample: bool = False
+    timeline: list[StatusEvent] = Field(default_factory=list)
     status: str = "REGISTERED"
     created_at: str
     transcript: str
@@ -46,6 +56,67 @@ def _connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
     return conn
 
 
+# Mock data so the History screen and status timeline work in a demo.
+# Three samples in different states; the garbage one has had no reply for 8 days
+# (a candidate for the 7-day follow-up flow).
+SAMPLE_COMPLAINTS = [
+    {
+        "n": 1, "category": "pothole", "severity": "high", "language": "en",
+        "transcript": "Big pothole near Indiranagar metro station, it is dangerous",
+        "landmark": "Indiranagar metro station", "created_days": 12,
+        "events": [("REGISTERED", 12), ("ACKNOWLEDGED", 11), ("IN_PROGRESS", 8), ("RESOLVED", 5)],
+    },
+    {
+        "n": 2, "category": "water_leak", "severity": "medium", "language": "hi",
+        "transcript": "Jayanagar bus stop ke paas pani leak ho raha hai",
+        "landmark": "Jayanagar 4th Block bus stop", "created_days": 5,
+        "events": [("REGISTERED", 5), ("ACKNOWLEDGED", 4), ("IN_PROGRESS", 2)],
+    },
+    {
+        "n": 3, "category": "garbage", "severity": "medium", "language": "kn",
+        "transcript": "Namma street alli kasa tumbide, Koramangala park hattira",
+        "landmark": "Koramangala park", "created_days": 8,
+        "events": [("REGISTERED", 8)],
+    },
+]
+
+
+def _seed_samples(conn: sqlite3.Connection) -> None:
+    if os.getenv("NAMMAVOICE_SEED", "1") == "0":
+        return
+    already = conn.execute("SELECT COUNT(*) FROM complaints WHERE is_sample = 1").fetchone()[0]
+    if already:
+        return
+    now = datetime.now(timezone.utc)
+    for sample in SAMPLE_COMPLAINTS:
+        dept = lookup_department(sample["category"])
+        created = now - timedelta(days=sample["created_days"])
+        ref_id = (
+            f"NV-BLR-{dept.agency_code.split('_')[0].upper()}-"
+            f"{created.strftime('%Y%m%d')}-SMP{sample['n']}"
+        )
+        final_status = sample["events"][-1][0]
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO complaints (
+                reference_id, status, created_at, transcript, language,
+                category, severity, landmark, area, latitude, longitude,
+                location_source, agency_code, helpline, is_sample
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, 'voice', ?, ?, 1)
+            """,
+            (
+                ref_id, final_status, created.isoformat(), sample["transcript"],
+                sample["language"], sample["category"], sample["severity"],
+                sample["landmark"], dept.agency_code, dept.helpline,
+            ),
+        )
+        for status, days_ago in sample["events"]:
+            conn.execute(
+                "INSERT INTO status_history (reference_id, status, changed_at) VALUES (?, ?, ?)",
+                (ref_id, status, (now - timedelta(days=days_ago)).isoformat()),
+            )
+
+
 def init_db(db_path: Optional[Path] = None) -> None:
     with _connect(db_path) as conn:
         conn.execute(
@@ -64,10 +135,34 @@ def init_db(db_path: Optional[Path] = None) -> None:
                 longitude REAL,
                 location_source TEXT NOT NULL,
                 agency_code TEXT NOT NULL,
-                helpline TEXT NOT NULL
+                helpline TEXT NOT NULL,
+                is_sample INTEGER NOT NULL DEFAULT 0
             )
             """
         )
+        # Databases created before the timeline feature lack the is_sample column.
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(complaints)")}
+        if "is_sample" not in columns:
+            conn.execute("ALTER TABLE complaints ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0")
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS status_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                reference_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                changed_at TEXT NOT NULL
+            )
+            """
+        )
+        # Older complaints get a "registered" event so every timeline has a start.
+        conn.execute(
+            """
+            INSERT INTO status_history (reference_id, status, changed_at)
+            SELECT c.reference_id, 'REGISTERED', c.created_at FROM complaints c
+            WHERE NOT EXISTS (SELECT 1 FROM status_history h WHERE h.reference_id = c.reference_id)
+            """
+        )
+        _seed_samples(conn)
         conn.commit()
 
 
@@ -128,10 +223,15 @@ def save_complaint(
                 dept.helpline,
             ),
         )
+        conn.execute(
+            "INSERT INTO status_history (reference_id, status, changed_at) VALUES (?, 'REGISTERED', ?)",
+            (ref_id, created_at),
+        )
         conn.commit()
 
     return ConfirmedComplaint(
         reference_id=ref_id,
+        timeline=[StatusEvent(status="REGISTERED", at=created_at)],
         status="REGISTERED",
         created_at=created_at,
         transcript=draft.transcript,
@@ -144,7 +244,22 @@ def save_complaint(
     )
 
 
-def _row_to_complaint(row: sqlite3.Row) -> ConfirmedComplaint:
+def _timelines(conn: sqlite3.Connection, ref_ids: list[str]) -> dict[str, list[StatusEvent]]:
+    if not ref_ids:
+        return {}
+    marks = ",".join("?" for _ in ref_ids)
+    rows = conn.execute(
+        f"SELECT reference_id, status, changed_at FROM status_history "
+        f"WHERE reference_id IN ({marks}) ORDER BY changed_at, id",
+        ref_ids,
+    ).fetchall()
+    out: dict[str, list[StatusEvent]] = {}
+    for r in rows:
+        out.setdefault(r["reference_id"], []).append(StatusEvent(status=r["status"], at=r["changed_at"]))
+    return out
+
+
+def _row_to_complaint(row: sqlite3.Row, timeline: Optional[list[StatusEvent]] = None) -> ConfirmedComplaint:
     dept = lookup_department(row["category"])
     lang: LanguageCode = row["language"] if row["language"] in ("en", "kn", "hi") else "en"
     loc = LocationData(
@@ -156,6 +271,8 @@ def _row_to_complaint(row: sqlite3.Row) -> ConfirmedComplaint:
     )
     return ConfirmedComplaint(
         reference_id=row["reference_id"],
+        is_sample=bool(row["is_sample"]),
+        timeline=timeline or [],
         status=row["status"],
         created_at=row["created_at"],
         transcript=row["transcript"],
@@ -177,7 +294,10 @@ def get_complaint_by_id(
             "SELECT * FROM complaints WHERE UPPER(reference_id) = UPPER(?)",
             (reference_id.strip(),),
         ).fetchone()
-    return _row_to_complaint(row) if row else None
+        if not row:
+            return None
+        timeline = _timelines(conn, [row["reference_id"]]).get(row["reference_id"], [])
+    return _row_to_complaint(row, timeline)
 
 
 def list_complaints(
@@ -189,4 +309,5 @@ def list_complaints(
             "SELECT * FROM complaints ORDER BY created_at DESC LIMIT ?",
             (limit,),
         ).fetchall()
-    return [_row_to_complaint(r) for r in rows]
+        timelines = _timelines(conn, [r["reference_id"] for r in rows])
+    return [_row_to_complaint(r, timelines.get(r["reference_id"], [])) for r in rows]

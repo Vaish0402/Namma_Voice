@@ -4,176 +4,450 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NammaVoice — Bengaluru Civic Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* "Garden City" palette: ~60% neutral, ~30% brand, ~10% accent */
+    :root {
+      --brand: #0F5B4D;
+      --brand-dark: #0A3F35;
+      --brand-tint: #E3F1ED;
+      --accent: #F5A524;
+      --bg: #F7F5EF;
+      --surface: #FFFFFF;
+      --ink: #17231F;
+      --muted: #62706A;
+      --line: #E3E7E4;
+      --danger: #D64545;
+    }
+    body {
+      font-family: "Plus Jakarta Sans", "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, sans-serif;
+      background: radial-gradient(60% 50% at 50% 0%, #E3F1ED 0%, var(--bg) 70%) no-repeat, var(--bg);
+      background-attachment: fixed;
+      color: var(--ink);
+    }
+
+    /* One shared container so header, content, footer and nav line up */
+    .shell { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .muted { color: var(--muted); }
+    .brand-text { color: var(--brand); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.75rem; box-shadow: 0 10px 40px rgba(15, 91, 77, 0.10); }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; box-shadow: 0 6px 24px rgba(15, 91, 77, .06); }
+    .panel h2 { font-size: 15px; color: var(--muted); font-weight: 700; margin: 0 0 12px; letter-spacing: .02em; height: 22px; line-height: 22px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+    .icon { width: 1.5rem; height: 1.5rem; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-sm { width: 1.25rem; height: 1.25rem; }
+
+    /* ---------- Page layout ---------- */
+    .layout { display: grid; gap: 24px; grid-template-columns: 1fr; margin-top: 24px; max-width: 560px; margin-inline: auto; }
+    .side { display: grid; gap: 16px; align-content: start; }
+    .page-intro { display: none; }
+    .top-tabs { display: none; }
+    .bottom-nav { display: block; }
+
+    /* ---------- Header (mobile: stacked; desktop: one slim row) ---------- */
+    .hero { background: linear-gradient(160deg, var(--brand-dark), var(--brand)); color: #fff; border-radius: 0 0 2rem 2rem; padding: 20px 0; box-shadow: 0 8px 24px rgba(10, 63, 53, .25); }
+    .topbar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "greet greet" "brand badge" "sub sub" "lang lang"; align-items: center; }
+    .greeting { grid-area: greet; height: 28px; line-height: 28px; font-size: 18px; font-weight: 600; color: var(--accent); }
+    .brand { grid-area: brand; display: flex; align-items: center; gap: 12px; }
+    .badge { grid-area: badge; min-width: 104px; text-align: center; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--accent); color: #3b2600; white-space: nowrap; }
+    .badge.ai { background: var(--brand-tint); color: var(--brand); }
+    .hero-sub { grid-area: sub; margin-top: 14px; height: 48px; overflow: hidden; font-size: 16px; line-height: 24px; color: rgba(255, 255, 255, .75); max-width: 30rem; }
+    .lang { grid-area: lang; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: rgba(255, 255, 255, .12); border-radius: 999px; margin-top: 14px; }
+    .lang-btn { display: flex; align-items: center; justify-content: center; height: 44px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, .85); font-size: 16px; font-weight: 700; line-height: 1.2; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+    .lang-btn.is-active { background: #fff; color: var(--brand); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+    .top-tab { height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: transparent; color: rgba(255, 255, 255, .8); font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; transition: background .2s, color .2s; }
+    .top-tab:hover { background: rgba(255, 255, 255, .1); }
+    .top-tab.active { background: rgba(255, 255, 255, .18); color: #fff; }
+
+    /* ---------- Mic ---------- */
+    .mic-wrap { position: relative; width: 15rem; height: 15rem; margin: 1rem auto; display: flex; align-items: center; justify-content: center; }
+    .mic-ring { position: absolute; width: 11rem; height: 11rem; border-radius: 9999px; border: 2px solid rgba(15, 91, 77, .35); animation: ring-out 3.2s ease-out infinite; }
+    .mic-ring:nth-child(2) { animation-delay: 1.07s; }
+    .mic-ring:nth-child(3) { animation-delay: 2.14s; }
+    @keyframes ring-out { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.38); opacity: 0; } }
+    .mic-btn { position: relative; z-index: 2; width: 11rem; height: 11rem; border-radius: 9999px; color: #fff; border: 0; background: linear-gradient(160deg, var(--brand), var(--brand-dark)); box-shadow: 0 16px 36px -14px rgba(15, 91, 77, .8), 0 0 0 4px var(--surface), 0 0 0 6px var(--accent); transition: transform .15s ease, background .3s ease, box-shadow .3s ease; display: flex; align-items: center; justify-content: center; }
+    .mic-btn:active { transform: scale(.95); }
+    .mic-wrap.listening .mic-ring { border-color: rgba(214, 69, 69, .7); animation-duration: 1.3s; }
+    .mic-wrap.listening .mic-ring:nth-child(2) { animation-delay: .43s; }
+    .mic-wrap.listening .mic-ring:nth-child(3) { animation-delay: .86s; }
+    .mic-wrap.listening .mic-btn { background: linear-gradient(160deg, #e35d5d, var(--danger)); box-shadow: 0 16px 40px -12px rgba(214, 69, 69, .8), 0 0 0 4px var(--surface), 0 0 0 6px var(--danger); }
+    .mic-wrap.processing .mic-btn { opacity: .75; }
+    .mic-wrap.processing .mic-ring { animation-play-state: paused; opacity: .3; }
+
+    .wave { height: 36px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .wave span { width: 6px; height: 100%; border-radius: 3px; background: var(--danger); transform-origin: center; animation: wave 1s ease-in-out infinite; }
+    .wave span:nth-child(even) { opacity: .55; }
+    .wave span:nth-child(2) { animation-delay: .1s; } .wave span:nth-child(3) { animation-delay: .2s; }
+    .wave span:nth-child(4) { animation-delay: .3s; } .wave span:nth-child(5) { animation-delay: .4s; }
+    .wave span:nth-child(6) { animation-delay: .25s; } .wave span:nth-child(7) { animation-delay: .15s; }
+    .wave span:nth-child(8) { animation-delay: .05s; } .wave span:nth-child(9) { animation-delay: .35s; }
+    @keyframes wave { 0%, 100% { transform: scaleY(.18); } 50% { transform: scaleY(1); } }
+
+    /* ---------- Controls ---------- */
+    .bubble { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
+    .btn-outline { display: flex; align-items: center; justify-content: center; gap: .5rem; height: 56px; padding: 0 8px; font-size: 17px; line-height: 1.15; text-align: center; border-radius: 1rem; border: 2px solid var(--brand); color: var(--brand); font-weight: 700; background: var(--surface); transition: background .15s, transform .15s; }
+    .btn-outline:hover { background: var(--brand-tint); }
+    .btn-outline:active { transform: scale(.97); }
+    .btn-neutral { display: flex; align-items: center; justify-content: center; gap: .5rem; height: 56px; padding: 0 8px; font-size: 16px; line-height: 1.15; text-align: center; border-radius: 1rem; border: 2px solid var(--line); font-weight: 600; background: var(--surface); }
+    .btn-neutral:hover { background: var(--bg); }
+    .btn-brand { background: var(--brand); color: #fff; font-weight: 700; border-radius: 1rem; }
+    .btn-brand:hover { background: var(--brand-dark); }
+    .field { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: .75rem; padding: 0 .75rem; background: var(--surface); font-size: 1.25rem; }
+
+    /* ---------- Side panels ---------- */
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: step; }
+    .steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; min-height: 48px; font-size: 16px; line-height: 24px; }
+    .steps li::before { content: counter(step); width: 32px; height: 32px; border-radius: 999px; background: var(--brand-tint); color: var(--brand); font-weight: 800; display: grid; place-items: center; }
+    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .tile { height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.15; text-align: center; transition: background .15s, border-color .15s, transform .15s; }
+    .tile:hover { background: var(--brand-tint); border-color: var(--brand); }
+    .tile:active { transform: scale(.97); }
+    .tile .icon { width: 28px; height: 28px; color: var(--brand); }
+    .last-body { min-height: 76px; }
+
+    /* ---------- History ---------- */
+    .hist-layout { display: grid; gap: 20px; grid-template-columns: 1fr; margin-top: 24px; max-width: 560px; margin-inline: auto; }
+    .hist-icon { background: var(--brand-tint); }
+    .hist-item { cursor: pointer; border: 2px solid transparent; transition: border-color .15s, transform .15s; }
+    .hist-item:hover { transform: translateY(-1px); }
+    .hist-item.selected { border-color: var(--brand); }
+    .st { font-size: 15px; font-weight: 700; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+    .st-registered { background: var(--brand-tint); color: var(--brand); }
+    .st-acknowledged { background: #e0f2fe; color: #075985; }
+    .st-in_progress { background: #fef3c7; color: #92400e; }
+    .st-resolved { background: #dcfce7; color: #166534; }
+    /* ---------- Progress + timeline ---------- */
+    .prog { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .prog .seg { height: 6px; border-radius: 999px; background: var(--line); }
+    .prog .seg.done { background: var(--brand); }
+    .tag-sample { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #fef3c7; color: #92400e; white-space: nowrap; }
+    .tl { list-style: none; margin: 0; padding: 0; }
+    .tl-step { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding-bottom: 14px; }
+    .tl-step:last-child { padding-bottom: 0; }
+    .tl-step::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line); }
+    .tl-step:last-child::before { display: none; }
+    .tl-step.done::before { background: var(--brand); }
+    .tl-dot { width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; border: 2px solid var(--line); background: var(--surface); }
+    .tl-dot svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .tl-step.done .tl-dot { background: var(--brand); border-color: var(--brand); }
+    .tl-step.current .tl-dot { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-tint); background: var(--surface); }
+    .tl-step.current .tl-dot::after { content: ""; width: 10px; height: 10px; border-radius: 999px; background: var(--brand); }
+    .tl-label { font-size: 17px; font-weight: 700; line-height: 1.2; }
+    .tl-step.todo .tl-label { color: var(--muted); font-weight: 600; }
+    .tl-date { font-size: 14px; color: var(--muted); }
+    .map-frame { width: 100%; height: 220px; border: 1px solid var(--line); border-radius: 16px; }
+
+    /* ---------- Footer ---------- */
+    .site-footer { position: relative; overflow: hidden; margin-top: 56px; padding: 64px 0 calc(110px + env(safe-area-inset-bottom)); text-align: center; --hero-bg: var(--bg); }
+    .site-footer p { position: relative; z-index: 1; font-size: 15px; font-weight: 600; color: var(--muted); }
+    .skyline-art { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(640px, 110%); height: 120px; color: var(--brand); opacity: .08; pointer-events: none; -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 100%); mask-image: linear-gradient(to top, #000 30%, transparent 100%); }
+
+    /* ---------- Bottom nav (phones only) ---------- */
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(255, 255, 255, .9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .nav-inner { max-width: 520px; margin: 0 auto; display: flex; }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 10px; color: var(--muted); font-size: 14px; font-weight: 600; background: transparent; border: 0; }
+    .nav-icon { width: 64px; height: 32px; border-radius: 16px; display: grid; place-items: center; transition: background .2s; }
+    .nav-icon svg { width: 24px; height: 24px; }
+    .nav-item.active { color: var(--brand); }
+    .nav-item.active .nav-icon { background: var(--brand-tint); }
+
+    .fade-in { animation: fade-in .25s ease-out; }
+    @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* ---------- Desktop ---------- */
+    @media (min-width: 960px) {
+      .hero { padding: 0; border-radius: 0 0 24px 24px; }
+      .topbar { height: 72px; grid-template-columns: auto 1fr auto auto; grid-template-areas: "brand tabs lang badge"; column-gap: 20px; }
+      .greeting, .hero-sub { display: none; }
+      .lang { width: 300px; margin-top: 0; }
+      .top-tabs { display: flex; gap: 4px; grid-area: tabs; justify-self: center; }
+      .bottom-nav { display: none; }
+      .page-intro { display: block; margin-top: 32px; }
+      .layout { max-width: none; grid-template-columns: minmax(380px, 520px) 1fr; align-items: start; }
+      .hist-layout { max-width: none; grid-template-columns: minmax(320px, 440px) 1fr; align-items: start; }
+      .site-footer { padding-bottom: 28px; }
+      .close-mobile { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .mic-ring, .wave span, .fade-in { animation: none; } }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen">
-  <main class="max-w-2xl mx-auto p-4 sm:p-6">
-    <!-- Mode Banner -->
-    <div class="mb-4 px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between
-      {% if ai_enabled %}bg-emerald-100 text-emerald-900{% else %}bg-amber-100 text-amber-900{% endif %}">
-      <span>
-        {% if ai_enabled %}
-          AI extraction enabled
-        {% else %}
-          AI key not set, using basic mode
-        {% endif %}
-      </span>
-      <span class="uppercase tracking-wider">Step 3 • Confirmation &amp; Tracking</span>
+<body class="min-h-screen text-xl">
+
+  <!-- Shared skyline artwork (Vidhana Soudha), reused in footer and empty states -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="skyline-g">
+        <g fill="currentColor">
+          <rect x="30" y="86" width="540" height="34"/>
+          <rect x="70" y="66" width="56" height="20"/>
+          <path d="M78 66 Q98 44 118 66Z"/>
+          <rect x="474" y="66" width="56" height="20"/>
+          <path d="M482 66 Q502 44 522 66Z"/>
+          <rect x="160" y="74" width="36" height="12"/>
+          <rect x="404" y="74" width="36" height="12"/>
+          <rect x="212" y="58" width="176" height="62"/>
+          <rect x="206" y="52" width="188" height="8"/>
+          <rect x="252" y="38" width="96" height="14"/>
+          <rect x="268" y="28" width="64" height="10"/>
+          <path d="M274 28 Q300 -6 326 28Z"/>
+          <rect x="298" y="-12" width="4" height="12"/>
+        </g>
+        <g fill="var(--hero-bg)">
+          <rect x="228" y="64" width="8" height="56"/><rect x="250" y="64" width="8" height="56"/>
+          <rect x="272" y="64" width="8" height="56"/><rect x="294" y="64" width="8" height="56"/>
+          <rect x="316" y="64" width="8" height="56"/><rect x="338" y="64" width="8" height="56"/>
+          <rect x="360" y="64" width="8" height="56"/>
+        </g>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- Header: stacked on phones, one slim row on desktop -->
+  <header class="hero">
+    <div class="shell topbar">
+      <p id="hero-greeting" class="greeting">ನಮಸ್ಕಾರ 👋</p>
+
+      <div class="brand">
+        <span class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background: rgba(255,255,255,.14)" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        </span>
+        <div>
+          <h1 class="text-3xl font-extrabold leading-none tracking-tight">NammaVoice</h1>
+          <p id="tagline" class="mt-1 text-sm font-semibold h-5 leading-5 whitespace-nowrap" style="color: var(--accent)">Speak. Report. Resolve.</p>
+        </div>
+      </div>
+
+      <nav class="top-tabs" aria-label="Main">
+        <button type="button" data-tab="home" class="tab-btn top-tab active">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          <span id="top-tab-home-label">Home</span>
+        </button>
+        <button type="button" data-tab="history" class="tab-btn top-tab">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          <span id="top-tab-history-label">History</span>
+        </button>
+      </nav>
+
+      <span id="mode-badge" data-ai="{% if ai_enabled %}1{% else %}0{% endif %}" class="badge {% if ai_enabled %}ai{% endif %}">{% if ai_enabled %}AI mode{% else %}Basic mode{% endif %}</span>
+
+      <p id="subtitle-text" class="hero-sub">Speak your Bengaluru civic problem in Kannada, Hindi or English</p>
+
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="kn" class="lang-btn">ಕನ್ನಡ</button>
+        <button type="button" data-lang="hi" class="lang-btn">हिन्दी</button>
+        <button type="button" data-lang="en" class="lang-btn">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+
+    <!-- ===================== HOME ===================== -->
+    <div id="view-home">
+
+      <!-- Desktop-only intro (the header subtitle moves here) -->
+      <div class="page-intro">
+        <h2 id="page-heading" class="text-4xl font-extrabold h-12 leading-[3rem] truncate" style="color: var(--brand-dark)">What's the problem near you?</h2>
+        <p id="page-sub" class="mt-1 text-lg muted h-7 leading-7 truncate">Speak your Bengaluru civic problem in Kannada, Hindi or English</p>
+      </div>
+
+      <div class="layout">
+        <div class="col-main grid gap-4 content-start">
+
+          <section class="card voice-card p-6 text-center">
+            <div id="mic-wrap" class="mic-wrap">
+              <span class="mic-ring" aria-hidden="true"></span>
+              <span class="mic-ring" aria-hidden="true"></span>
+              <span class="mic-ring" aria-hidden="true"></span>
+              <button id="btn-mic" type="button" class="mic-btn" aria-pressed="false" aria-label="Tap to speak">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-20 h-20" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" x2="12" y1="19" y2="22"/>
+                </svg>
+              </button>
+            </div>
+
+            <div id="wave" class="wave hidden" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <p id="mic-label" class="mt-2 text-2xl font-bold brand-text h-9 leading-9 whitespace-nowrap overflow-hidden" role="status" aria-live="polite">Tap to speak</p>
+
+            <div class="bubble mt-5 px-4 py-2 h-[7rem] overflow-hidden flex items-center justify-center">
+              <p id="assistant-line" class="hidden text-xl leading-snug font-semibold" role="status" aria-live="polite"></p>
+              <p id="assistant-placeholder" class="text-xl italic muted">Your words will appear here…</p>
+            </div>
+            <p id="heard-line" class="mt-3 text-lg muted h-7 leading-7 truncate"></p>
+            <p id="mic-status" class="mt-1 text-base muted h-6 leading-6 truncate" role="status" aria-live="polite"></p>
+
+            <div class="mt-5 grid grid-cols-2 gap-3">
+              <button id="btn-gps" type="button" class="btn-outline">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span id="gps-label">Use my location</span>
+              </button>
+              <button id="btn-reset" type="button" class="btn-outline">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span id="reset-label">Start over</span>
+              </button>
+            </div>
+            <button id="btn-demo" type="button" class="mt-4 inline-flex items-center gap-1.5 text-base muted hover:text-[var(--ink)] underline underline-offset-4">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <span id="demo-label">Demo mode</span>
+            </button>
+          </section>
+
+          <!-- Complaint card -->
+          <section id="card" class="hidden fade-in card p-6" style="border-top: 4px solid var(--brand)">
+            <h2 id="card-title" class="text-lg font-bold uppercase tracking-wide mb-4 brand-text">Complaint card</h2>
+            <dl class="space-y-4">
+              <div class="p-3 rounded-2xl border" style="background: var(--bg); border-color: var(--line)">
+                <dt class="text-base muted"><span id="said-label">You said</span></dt>
+                <dd id="field-transcript" class="italic">—</dd>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <dt id="lbl-problem" class="text-base muted">Problem</dt>
+                  <dd id="field-category" class="font-semibold">—</dd>
+                </div>
+                <div>
+                  <dt id="lbl-urgency" class="text-base muted">Urgency</dt>
+                  <dd id="field-severity" class="font-semibold">—</dd>
+                </div>
+              </div>
+              <div>
+                <dt id="lbl-location" class="text-base muted">Location</dt>
+                <dd id="field-location" class="font-semibold">—</dd>
+              </div>
+              <div>
+                <dt class="text-base muted"><span id="lbl-goesto">Goes to</span> <span id="lbl-placeholder" style="color: #a16207">(placeholder data)</span></dt>
+                <dd id="field-dept" class="font-semibold">—</dd>
+              </div>
+            </dl>
+
+            <div id="confirm-row" class="hidden mt-6 grid grid-cols-2 gap-3">
+              <button type="button" id="btn-confirm" class="btn-brand h-[72px] text-xl shadow-lg">
+                <span class="inline-flex items-center justify-center gap-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="yes-label">Yes, submit</span></span>
+              </button>
+              <button type="button" id="btn-no" class="btn-neutral h-[72px] text-xl font-bold">
+                <span id="no-label">No</span>
+              </button>
+            </div>
+
+            <!-- Review: voice-first corrections, typing only as a hidden fallback -->
+            <div id="review-row" class="hidden mt-4">
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="btn-change-category" class="btn-neutral">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                  <span id="change-category-label">Change problem</span>
+                </button>
+                <button type="button" id="btn-change-location" class="btn-neutral">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                  <span id="change-location-label">Change location</span>
+                </button>
+              </div>
+              <button type="button" id="btn-type-toggle" class="mt-3 text-base muted underline">
+                <span id="type-link-label" class="inline-block max-w-full truncate align-bottom">Can't speak? Correct by typing</span>
+              </button>
+
+              <div id="type-panel" class="hidden mt-3 p-4 rounded-2xl border space-y-3" style="background: var(--bg); border-color: var(--line)">
+                <div>
+                  <label id="lbl-edit-category" for="edit-category" class="block text-base muted">Problem</label>
+                  <select id="edit-category" class="field">
+                    <option value="">Keep as is</option>
+                    <option value="water_leak">Water leak</option>
+                    <option value="pothole">Pothole</option>
+                    <option value="garbage">Garbage</option>
+                    <option value="sewage">Sewage</option>
+                    <option value="streetlight">Streetlight</option>
+                  </select>
+                </div>
+                <div>
+                  <label id="lbl-edit-location" for="edit-location" class="block text-base muted">Location / landmark</label>
+                  <input id="edit-location" type="text" autocomplete="off" class="field" />
+                </div>
+                <button type="button" id="btn-type-apply" class="btn-brand min-h-[56px] w-full">
+                  <span id="type-apply-label">Apply correction</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Confirmed receipt -->
+          <section id="receipt-box" class="hidden fade-in card p-6" style="background: var(--brand-tint); border-color: var(--brand)">
+            <p id="receipt-title" class="text-base font-bold uppercase tracking-wide brand-text">Complaint registered</p>
+            <p id="receipt-ref" class="text-2xl font-mono font-bold mt-2 break-all" style="color: var(--brand-dark)"></p>
+            <p id="receipt-msg" class="text-lg mt-2" style="color: var(--brand-dark)"></p>
+          </section>
+        </div>
+
+        <!-- Supporting column (stacks below the card on phones) -->
+        <aside class="side">
+          <div class="panel">
+            <h2 id="how-title">How it works</h2>
+            <ol id="how-steps" class="steps"></ol>
+          </div>
+
+          <div class="panel">
+            <h2 id="common-title">Common issues</h2>
+            <div id="tiles" class="tiles"></div>
+          </div>
+
+          <div class="panel">
+            <h2 id="last-title">Your last report</h2>
+            <div id="last-body" class="last-body"></div>
+          </div>
+        </aside>
+      </div>
     </div>
 
-    <!-- Header & Language Switcher -->
-    <header class="bg-white rounded-xl shadow-sm p-5 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div>
-        <h1 class="text-2xl font-bold text-slate-900">NammaVoice</h1>
-        <p id="subtitle-text" class="text-sm text-slate-600">
-          Speak or type a Bengaluru civic issue in Kannada, Hindi, or English
-        </p>
-      </div>
-      <select id="lang-select" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-        <option value="en">English</option>
-        <option value="kn">ಕನ್ನಡ (Kannada)</option>
-        <option value="hi">हिन्दी (Hindi)</option>
-      </select>
-    </header>
-
-    <!-- Voice & Text Input Card -->
-    <section class="bg-white rounded-xl shadow-sm p-5 mb-4">
-      <div class="flex flex-wrap gap-2 mb-3">
-        <button id="btn-mic" type="button"
-          class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">
-          🎙️ Start Speaking
+    <!-- ===================== HISTORY ===================== -->
+    <div id="view-history" class="hidden">
+      <section class="mt-6 h-12 flex items-center justify-between gap-3">
+        <h2 id="history-title" class="text-2xl font-extrabold truncate">Past complaints</h2>
+        <button type="button" id="btn-refresh-list" class="btn-outline !h-12 px-4 shrink-0">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+          <span id="refresh-label">Refresh</span>
         </button>
-        <button id="btn-demo" type="button"
-          class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm">
-          Demo mode
+      </section>
+
+      <!-- Empty state -->
+      <section id="history-empty" class="hidden card mt-6 px-6 py-12 text-center relative overflow-hidden" style="--hero-bg: var(--surface)">
+        <svg class="mx-auto mb-4 w-72 h-24" style="color: var(--brand); opacity: .18" viewBox="0 0 600 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#skyline-g"/></svg>
+        <p id="history-empty-text" class="text-xl muted leading-snug max-w-sm mx-auto min-h-[3.5rem]"></p>
+        <button type="button" id="btn-report-first" class="btn-brand h-14 px-6 mt-5 text-lg">
+          <span id="report-first-label">Report your first issue</span>
         </button>
-        <button id="btn-noisy" type="button"
-          class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm">
-          Simulate noisy input
-        </button>
-        <button id="btn-reset" type="button"
-          class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm ml-auto">
-          Reset
-        </button>
+      </section>
+
+      <div id="history-grid" class="hist-layout">
+        <ul id="recent-list" class="space-y-3"></ul>
+        <section id="detail-pane" class="panel hidden fade-in"></section>
       </div>
-
-      <p id="mic-status" class="text-xs text-slate-500 mb-2">Ready to listen.</p>
-
-      <div class="flex gap-2">
-        <input id="transcript-input" type="text"
-          placeholder="Speak or type here (e.g., 'Neeru leak aagthide near Indiranagar metro')"
-          class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-        <button id="btn-send" type="button"
-          class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">
-          Analyze
-        </button>
-      </div>
-    </section>
-
-    <!-- Follow-up Alert Box -->
-    <section id="followup-box" class="hidden mb-4 p-4 rounded-xl border-l-4 border-amber-500 bg-amber-50 shadow-sm">
-      <p class="text-xs font-bold uppercase tracking-wide text-amber-800">Follow-up Needed</p>
-      <p id="followup-text" class="text-sm text-slate-900 mt-1"></p>
-    </section>
-
-    <!-- Structured Extraction & Location Controls -->
-    <section class="bg-white rounded-xl shadow-sm p-5 mb-4">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500">Complaint Details</h2>
-        <span id="status-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">
-          Waiting for input
-        </span>
-      </div>
-
-      <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm mb-4">
-        <div class="p-3 rounded-lg bg-slate-50 border">
-          <dt class="text-xs text-slate-500">Category</dt>
-          <dd id="field-category" class="font-semibold text-slate-900 mt-0.5">—</dd>
-        </div>
-        <div class="p-3 rounded-lg bg-slate-50 border">
-          <dt class="text-xs text-slate-500">Severity</dt>
-          <dd id="field-severity" class="font-semibold text-slate-900 mt-0.5">—</dd>
-        </div>
-        <div class="p-3 rounded-lg bg-slate-50 border">
-          <dt class="text-xs text-slate-500">Location</dt>
-          <dd id="field-location" class="font-semibold text-slate-900 mt-0.5">—</dd>
-        </div>
-      </dl>
-
-      <div class="border-t pt-3">
-        <label class="block text-xs font-medium text-slate-600 mb-2">
-          Add or Update Location (GPS or Landmark)
-        </label>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" id="btn-gps"
-            class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">
-            📍 Use Current Location (GPS)
-          </button>
-          <input type="text" id="input-landmark"
-            placeholder="Landmark / Road (e.g., Bus stop, 100ft Rd)"
-            class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm flex-1 min-w-[180px]" />
-          <button type="button" id="btn-apply-location"
-            class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-medium">
-            Save Location
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bengaluru Department & Confirmation Action -->
-    <section class="bg-white rounded-xl shadow-sm p-5 mb-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Assigned Bengaluru Agency</p>
-          <p id="dept-name" class="text-base font-semibold text-slate-900 mt-1">—</p>
-          <p id="dept-meta" class="text-xs text-slate-600 mt-1">Helpline: —</p>
-        </div>
-        <button type="button" id="btn-confirm" disabled
-          class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-sm font-semibold">
-          ✅ Confirm &amp; Submit Complaint
-        </button>
-      </div>
-    </section>
-
-    <!-- Confirmed Receipt Banner -->
-    <section id="receipt-box" class="hidden mb-4 p-5 rounded-xl border border-emerald-300 bg-emerald-50 shadow-sm">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-wide text-emerald-800">Complaint Registered</span>
-        <button type="button" id="btn-copy-ref"
-          class="text-xs px-2.5 py-1 rounded bg-emerald-700 text-white hover:bg-emerald-800">
-          Copy Reference ID
-        </button>
-      </div>
-      <p id="receipt-ref" class="text-lg font-mono font-bold text-emerald-950 mt-1"></p>
-      <p id="receipt-msg" class="text-sm text-emerald-900 mt-1"></p>
-    </section>
-
-    <!-- Track & Recent Complaints -->
-    <section class="bg-white rounded-xl shadow-sm p-5">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500">Track or View Recent Complaints</h2>
-        <button type="button" id="btn-refresh-list" class="text-xs text-indigo-600 hover:underline">
-          Refresh
-        </button>
-      </div>
-
-      <div class="flex gap-2 mb-4">
-        <input type="text" id="track-input"
-          placeholder="Enter Reference ID (e.g., NV-BLR-BWSSB-20261128-XXXX)"
-          class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-mono" />
-        <button type="button" id="btn-track"
-          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium">
-          Track ID
-        </button>
-      </div>
-
-      <div id="track-result" class="hidden mb-3 p-3 rounded-lg bg-slate-50 border text-xs"></div>
-
-      <ul id="recent-list" class="divide-y divide-slate-200 text-sm">
-        <li class="py-2 text-xs text-slate-500">No complaints registered yet.</li>
-      </ul>
-    </section>
+    </div>
   </main>
+
+  <footer class="site-footer">
+    <svg class="skyline-art" viewBox="0 0 600 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#skyline-g"/></svg>
+    <p id="footer-text">Made for Bengaluru</p>
+  </footer>
+
+  <!-- Bottom nav: phones only -->
+  <nav class="bottom-nav" aria-label="Main">
+    <div class="nav-inner">
+      <button type="button" id="tab-home" data-tab="home" class="tab-btn nav-item active">
+        <span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span>
+        <span id="tab-home-label">Home</span>
+      </button>
+      <button type="button" id="tab-history" data-tab="history" class="tab-btn nav-item">
+        <span class="nav-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>
+        <span id="tab-history-label">History</span>
+      </button>
+    </div>
+  </nav>
 
   <script src="/static/app.js"></script>
 </body>

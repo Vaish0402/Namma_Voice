@@ -38,25 +38,73 @@ class ComplaintDraft(BaseModel):
     followup_question: Optional[str] = None
     is_complete: bool = False
     is_noisy: bool = False
+    spoken_summary: Optional[str] = None
     department: DepartmentInfo = Field(default_factory=lambda: lookup_department(None))
 
 FOLLOWUP_PROMPTS: dict[str, dict[LanguageCode, str]] = {
     "category": {
-        "en": "What exact civic issue is this—water leak, pothole, garbage, streetlight, or power cut?",
-        "kn": "ಇದು ಯಾವ ಸಮಸ್ಯೆ ಎಂದು ಸ್ಪಷ್ಟವಾಗಿ ಹೇಳಿ—ನೀರಿನ ಸೋರಿಕೆ, ರಸ್ತೆ ಗುಂಡಿ, ಕಸ, ಬೀದಿ ದೀಪ, ಅಥವಾ ವಿದ್ಯುತ್ ಕಡಿತ?",
-        "hi": "यह कौन-सी समस्या है—पानी का रिसाव, गड्ढा, कचरा, स्ट्रीट लाइट, या बिजली कटौती?",
+        "en": "Sorry, what is the problem? Say water leak, pothole, garbage, sewage or streetlight.",
+        "kn": "ಕ್ಷಮಿಸಿ, ಏನು ಸಮಸ್ಯೆ? ನೀರು, ಗುಂಡಿ, ಕಸ, ಚರಂಡಿ ಅಥವಾ ದೀಪ ಎಂದು ಹೇಳಿ.",
+        "hi": "माफ़ कीजिए, क्या समस्या है? पानी, गड्ढा, कचरा, सीवर या स्ट्रीट लाइट बोलिए।",
     },
     "location": {
-        "en": "Where is this located? Share a nearby landmark, road name, or tap Use Current Location.",
-        "kn": "ಈ ಸಮಸ್ಯೆ ಎಲ್ಲಿದೆ? ಹತ್ತಿರದ ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್, ರಸ್ತೆಯ ಹೆಸರು ಹೇಳಿ ಅಥವಾ 'ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ' ಒತ್ತಿ.",
-        "hi": "यह समस्या कहाँ है? पास का कोई लैंडमार्क, सड़क का नाम बताएं या 'वर्तमान लोकेशन' चुनें।",
-    },
-    "severity": {
-        "en": "How urgent is it—minor, moderate, or blocking traffic / dangerous?",
-        "kn": "ಇದು ಎಷ್ಟು ತುರ್ತು—ಸಾಧಾರಣವೇ ಅಥವಾ ಸಂಚಾರಕ್ಕೆ ಅಡ್ಡಿ / ಅಪಾಯಕಾರಿಯಾಗಿದೆಯೇ?",
-        "hi": "यह कितना गंभीर है—सामान्य है या ट्रैफ़िक रोक रहा है / खतरनाक है?",
+        "en": "Where is it? Say a nearby landmark, or tap Use My Location.",
+        "kn": "ಎಲ್ಲಿದೆ? ಹತ್ತಿರದ ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್ ಹೇಳಿ, ಅಥವಾ 'ನನ್ನ ಸ್ಥಳ' ಒತ್ತಿ.",
+        "hi": "यह कहाँ है? पास का कोई लैंडमार्क बोलिए, या 'मेरी लोकेशन' दबाइए।",
     },
 }
+
+SPOKEN_CATEGORY: dict[str, dict[LanguageCode, str]] = {
+    "water_leak": {"en": "Water leak", "kn": "ನೀರಿನ ಸೋರಿಕೆ", "hi": "पानी का रिसाव"},
+    "pothole": {"en": "Pothole", "kn": "ರಸ್ತೆ ಗುಂಡಿ", "hi": "सड़क का गड्ढा"},
+    "garbage": {"en": "Garbage problem", "kn": "ಕಸದ ಸಮಸ್ಯೆ", "hi": "कचरे की समस्या"},
+    "sewage": {"en": "Sewage problem", "kn": "ಚರಂಡಿ ಸಮಸ್ಯೆ", "hi": "सीवर की समस्या"},
+    "streetlight": {"en": "Streetlight problem", "kn": "ಬೀದಿ ದೀಪದ ಸಮಸ್ಯೆ", "hi": "स्ट्रीट लाइट की समस्या"},
+    "power_outage": {"en": "Power cut", "kn": "ವಿದ್ಯುತ್ ಕಡಿತ", "hi": "बिजली कटौती"},
+    "drainage": {"en": "Drain problem", "kn": "ಚರಂಡಿ ಸಮಸ್ಯೆ", "hi": "नाली की समस्या"},
+    "traffic_signal": {"en": "Traffic signal problem", "kn": "ಸಿಗ್ನಲ್ ಸಮಸ್ಯೆ", "hi": "सिग्नल की समस्या"},
+}
+
+SPOKEN_DEPARTMENT: dict[str, dict[LanguageCode, str]] = {
+    "BWSSB": {"en": "the water board", "kn": "ನೀರು ಸರಬರಾಜು ಮಂಡಳಿ", "hi": "जल बोर्ड"},
+    "BESCOM": {"en": "the electricity company", "kn": "ವಿದ್ಯುತ್ ಕಂಪನಿ", "hi": "बिजली कंपनी"},
+    "BTP": {"en": "the traffic police", "kn": "ಸಂಚಾರ ಪೊಲೀಸ್", "hi": "ट्रैफ़िक पुलिस"},
+}
+SPOKEN_DEPARTMENT_DEFAULT: dict[LanguageCode, str] = {
+    "en": "the city corporation",
+    "kn": "ನಗರ ಪಾಲಿಕೆ",
+    "hi": "नगर निगम",
+}
+
+SUMMARY_TEMPLATES: dict[LanguageCode, str] = {
+    "en": "{category} {place}. This goes to {dept}. Shall I submit it?",
+    "kn": "{place} {category}. ಇದು {dept} ಗೆ ಹೋಗುತ್ತದೆ. ಸಲ್ಲಿಸಲೇ?",
+    "hi": "{place} {category}। यह {dept} को जाएगा। जमा करूँ?",
+}
+PLACE_TEMPLATES: dict[LanguageCode, str] = {
+    "en": "near {x}",
+    "kn": "{x} ಹತ್ತಿರ",
+    "hi": "{x} के पास",
+}
+PLACE_GPS: dict[LanguageCode, str] = {
+    "en": "at your location",
+    "kn": "ನಿಮ್ಮ ಸ್ಥಳದಲ್ಲಿ",
+    "hi": "आपकी लोकेशन पर",
+}
+
+
+def build_spoken_summary(draft: "ComplaintDraft") -> str:
+    lang: LanguageCode = draft.language if draft.language in ("en", "kn", "hi") else "en"
+    cat_names = SPOKEN_CATEGORY.get(draft.category or "")
+    category = cat_names[lang] if cat_names else (draft.category or "").replace("_", " ")
+    dept_names = SPOKEN_DEPARTMENT.get(draft.department.agency_code, SPOKEN_DEPARTMENT_DEFAULT)
+    place_text = (draft.location.landmark or draft.location.area or "").strip()
+    if place_text:
+        place = PLACE_TEMPLATES[lang].format(x=place_text)
+    else:
+        place = PLACE_GPS[lang]
+    return SUMMARY_TEMPLATES[lang].format(category=category, place=place, dept=dept_names[lang])
+
 
 SEVERITY_KEYWORDS: dict[str, list[str]] = {
     "high": ["urgent", "danger", "dangerous", "accident", "flood", "blocking", "burst", "spark", "wire", "ಅಪಾಯ", "ತುರ್ತು", "खतरनाक", "तुरंत"],
@@ -85,10 +133,7 @@ def evaluate_draft(draft: ComplaintDraft) -> ComplaintDraft:
         missing.append("location")
     if not draft.severity:
         inferred = infer_severity(draft.transcript)
-        if inferred:
-            draft.severity = inferred
-        else:
-            missing.append("severity")
+        draft.severity = inferred or "medium"
 
     draft.missing_fields = missing
     draft.is_complete = len(missing) == 0
@@ -98,7 +143,9 @@ def evaluate_draft(draft: ComplaintDraft) -> ComplaintDraft:
         first_missing = missing[0]
         lang = draft.language if draft.language in ("en", "kn", "hi") else "en"
         draft.followup_question = FOLLOWUP_PROMPTS[first_missing][lang]
+        draft.spoken_summary = None
     else:
         draft.followup_question = None
+        draft.spoken_summary = build_spoken_summary(draft)
 
     return draft
