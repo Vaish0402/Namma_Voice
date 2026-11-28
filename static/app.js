@@ -1,164 +1,190 @@
-const GREETINGS = {
-  "kn-IN": "ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಮಾತನಾಡಿ, ನಾನು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.",
-  "hi-IN": "नमस्ते! अपनी समस्या बोलकर बताएं, मैं मदद करूँगा।",
-  "en-IN": "Namaskara! Speak your civic issue and I will help.",
+let currentDraft = null;
+let gpsCoords = { latitude: null, longitude: null };
+
+const UI_STRINGS = {
+  en: {
+    subtitle: "Speak or type a Bengaluru civic issue in Kannada, Hindi, or English",
+    micBtn: "🎙️ Start Speaking",
+    ready: "Ready to listen.",
+  },
+  kn: {
+    subtitle: "ಬೆಂಗಳೂರಿನ ನಾಗರಿಕ ಸಮಸ್ಯೆಯನ್ನು ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೇಳಿ",
+    micBtn: "🎙️ ಮಾತನಾಡಲು ಪ್ರಾರಂಭಿಸಿ",
+    ready: "ಕೇಳಲು ಸಿದ್ಧವಾಗಿದೆ.",
+  },
+  hi: {
+    subtitle: "बेंगलुरु की नागरिक समस्या कन्नड़, हिंदी या अंग्रेज़ी में बोलें या लिखें",
+    micBtn: "🎙️ बोलना शुरू करें",
+    ready: "सुनने के लिए तैयार।",
+  },
 };
 
-const MIC_LABELS = {
-  "kn-IN": "ಮಾತನಾಡಲು ಒತ್ತಿ",
-  "hi-IN": "बोलने के लिए दबाएं",
-  "en-IN": "Tap to Speak",
-};
+const langSelect = document.getElementById("lang-select");
+const transcriptInput = document.getElementById("transcript-input");
+const micStatus = document.getElementById("mic-status");
 
-const LISTENING_LABELS = {
-  "kn-IN": "ಕೇಳುತ್ತಿದ್ದೇನೆ...",
-  "hi-IN": "सुन रहा हूँ...",
-  "en-IN": "Listening...",
-};
+langSelect.addEventListener("change", () => {
+  const lang = langSelect.value;
+  const copy = UI_STRINGS[lang] || UI_STRINGS.en;
+  document.getElementById("subtitle-text").textContent = copy.subtitle;
+  document.getElementById("btn-mic").textContent = copy.micBtn;
+  micStatus.textContent = copy.ready;
+});
 
-let currentLang = "kn-IN";
-let recognition = null;
-let isListening = false;
-
-const greetingEl = document.getElementById("greeting-text");
-const micBtn = document.getElementById("mic-btn");
-const micLabelEl = document.getElementById("mic-label");
-const statusEl = document.getElementById("status-text");
-const demoBtn = document.getElementById("demo-btn");
-const noisyBtn = document.getElementById("noisy-btn");
-const modeBannerEl = document.getElementById("mode-banner");
-
-function speak(text) {
-  if (!("speechSynthesis" in window) || !text) return;
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = currentLang;
-  window.speechSynthesis.speak(utter);
-}
-
-function applyLanguage(lang, shouldSpeak = false) {
-  currentLang = lang;
-  document.body.dataset.lang = lang;
-  document.querySelectorAll(".lang-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.lang === lang);
+async function analyzeTranscript(transcript, extra = {}) {
+  const lang = langSelect.value || "en";
+  const res = await fetch("/api/analyze", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      transcript,
+      language: lang,
+      existing_draft: currentDraft,
+      latitude: gpsCoords.latitude,
+      longitude: gpsCoords.longitude,
+      ...extra,
+    }),
   });
-  greetingEl.textContent = GREETINGS[lang] || GREETINGS["en-IN"];
-  micLabelEl.textContent = isListening ? LISTENING_LABELS[lang] : MIC_LABELS[lang];
-  if (shouldSpeak) {
-    speak(greetingEl.textContent);
-  }
+  currentDraft = await res.json();
+  renderDraft(currentDraft);
 }
 
-async function loadConfig() {
-  try {
-    const res = await fetch("/api/config");
-    const data = await res.json();
-    modeBannerEl.textContent = data.llm
-      ? "AI mode active"
-      : "AI key not set, using basic mode";
-  } catch {
-    modeBannerEl.textContent = "AI key not set, using basic mode";
+function formatLocation(loc) {
+  if (!loc) return "—";
+  const parts = [];
+  if (loc.landmark) parts.push(loc.landmark);
+  if (loc.area) parts.push(loc.area);
+  if (loc.latitude !== null && loc.longitude !== null) {
+    parts.push(`GPS (${loc.latitude.toFixed(4)}, ${loc.longitude.toFixed(4)})`);
   }
+  return parts.length ? parts.join(" • ") : "Missing";
 }
 
-function renderUnderstanding(transcript, data) {
-  document.getElementById("transcript-out").textContent = transcript || "(empty)";
-  document.getElementById("category-out").textContent = data.category;
-  document.getElementById("landmark-out").textContent = data.landmark || "—";
-  document.getElementById("duration-out").textContent = data.duration || "—";
-  document.getElementById("urgency-out").textContent = data.urgency;
-  document.getElementById("missing-out").textContent =
-    data.missing && data.missing.length ? data.missing.join(", ") : "none";
-  document.getElementById("confidence-out").textContent = data.confidence;
-}
+function renderDraft(draft) {
+  document.getElementById("field-category").textContent = draft.category || "Unknown";
+  document.getElementById("field-severity").textContent = draft.severity || "Unknown";
+  document.getElementById("field-location").textContent = formatLocation(draft.location);
 
-async function sendTranscript(transcript) {
-  statusEl.textContent = "Understanding...";
-  try {
-    const res = await fetch("/api/understand", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: transcript, lang: currentLang }),
-    });
-    const data = await res.json();
-    renderUnderstanding(transcript, data);
-
-    if (data.category === "unknown" || !transcript.trim()) {
-      const msg = "Sorry, it is noisy. Please say it once more, closer to the phone.";
-      statusEl.textContent = msg;
-      speak(msg);
-    } else {
-      const locPart = data.landmark ? ` near ${data.landmark}` : "";
-      const msg = `I understood ${data.category.replace("_", " ")}${locPart}.`;
-      statusEl.textContent = msg;
-      speak(msg);
-    }
-  } catch {
-    statusEl.textContent = "Could not reach server.";
-  }
-}
-
-function setupSpeechRecognition() {
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRec) {
-    statusEl.textContent = "Browser speech recognition unavailable. Use Demo mode.";
-    return null;
-  }
-  const rec = new SpeechRec();
-  rec.interimResults = false;
-  rec.maxAlternatives = 1;
-
-  rec.onstart = () => {
-    isListening = true;
-    micBtn.classList.add("listening");
-    micBtn.setAttribute("aria-pressed", "true");
-    micLabelEl.textContent = LISTENING_LABELS[currentLang];
-    statusEl.textContent = LISTENING_LABELS[currentLang];
-  };
-
-  rec.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    sendTranscript(transcript);
-  };
-
-  rec.onerror = () => {
-    sendTranscript("");
-  };
-
-  rec.onend = () => {
-    isListening = false;
-    micBtn.classList.remove("listening");
-    micBtn.setAttribute("aria-pressed", "false");
-    micLabelEl.textContent = MIC_LABELS[currentLang];
-  };
-
-  return rec;
-}
-
-document.querySelectorAll(".lang-btn").forEach((btn) => {
-  btn.addEventListener("click", () => applyLanguage(btn.dataset.lang, true));
-});
-
-micBtn.addEventListener("click", () => {
-  if (!recognition) {
-    recognition = setupSpeechRecognition();
-  }
-  if (!recognition) return;
-  if (isListening) {
-    recognition.stop();
+  const badge = document.getElementById("status-badge");
+  if (draft.is_noisy) {
+    badge.textContent = "Noisy / unclear input";
+    badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800";
+  } else if (draft.is_complete) {
+    badge.textContent = "Ready to submit";
+    badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
   } else {
-    recognition.lang = currentLang;
-    recognition.start();
+    badge.textContent = `Missing: ${draft.missing_fields.join(", ")}`;
+    badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+  }
+
+  const followupBox = document.getElementById("followup-box");
+  const followupText = document.getElementById("followup-text");
+  if (draft.followup_question) {
+    followupText.textContent = draft.followup_question;
+    followupBox.classList.remove("hidden");
+  } else {
+    followupBox.classList.add("hidden");
+  }
+
+  if (draft.department) {
+    document.getElementById("dept-name").textContent =
+      `${draft.department.agency_name} — ${draft.department.department}`;
+    document.getElementById("dept-meta").textContent =
+      `Helpline: ${draft.department.helpline} | Portal: ${draft.department.portal} | SLA: ${draft.department.sla_hours}h`;
+  }
+}
+
+document.getElementById("btn-send").addEventListener("click", () => {
+  const text = transcriptInput.value.trim();
+  if (!text) return;
+  analyzeTranscript(text);
+  transcriptInput.value = "";
+});
+
+transcriptInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    document.getElementById("btn-send").click();
   }
 });
 
-demoBtn.addEventListener("click", () => {
-  sendTranscript("Namma street alli neeru leak aagthide, bus stop hattira");
+document.getElementById("btn-demo").addEventListener("click", () => {
+  currentDraft = null;
+  const sample = "Namma street alli neeru leak aagthide, bus stop hattira";
+  transcriptInput.value = sample;
+  analyzeTranscript(sample);
 });
 
-noisyBtn.addEventListener("click", () => {
-  sendTranscript("shhh krrrrr noise");
+document.getElementById("btn-noisy").addEventListener("click", () => {
+  currentDraft = null;
+  const noisy = "uhh... [static] ... hmm ...";
+  transcriptInput.value = noisy;
+  analyzeTranscript(noisy);
 });
 
-applyLanguage(currentLang, false);
-loadConfig();
+document.getElementById("btn-reset").addEventListener("click", () => {
+  currentDraft = null;
+  gpsCoords = { latitude: null, longitude: null };
+  transcriptInput.value = "";
+  document.getElementById("input-landmark").value = "";
+  document.getElementById("field-category").textContent = "—";
+  document.getElementById("field-severity").textContent = "—";
+  document.getElementById("field-location").textContent = "—";
+  document.getElementById("dept-name").textContent = "—";
+  document.getElementById("dept-meta").textContent = "Helpline: —";
+  document.getElementById("followup-box").classList.add("hidden");
+  const badge = document.getElementById("status-badge");
+  badge.textContent = "Waiting for input";
+  badge.className = "text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700";
+});
+
+document.getElementById("btn-gps").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    micStatus.textContent = "Geolocation not supported in this browser.";
+    return;
+  }
+  micStatus.textContent = "Fetching GPS coordinates...";
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      gpsCoords.latitude = pos.coords.latitude;
+      gpsCoords.longitude = pos.coords.longitude;
+      micStatus.textContent = "GPS location attached.";
+      analyzeTranscript("");
+    },
+    () => {
+      micStatus.textContent = "GPS permission denied. Please type a landmark instead.";
+    }
+  );
+});
+
+document.getElementById("btn-apply-location").addEventListener("click", () => {
+  const landmark = document.getElementById("input-landmark").value.trim();
+  if (!landmark) return;
+  analyzeTranscript("", { manual_landmark: landmark });
+});
+
+// Web Speech API voice capture
+document.getElementById("btn-mic").addEventListener("click", () => {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    micStatus.textContent = "Speech recognition unavailable in this browser. Type your complaint instead.";
+    return;
+  }
+  const recognition = new SpeechRecognition();
+  const localeMap = { en: "en-IN", kn: "kn-IN", hi: "hi-IN" };
+  recognition.lang = localeMap[langSelect.value] || "en-IN";
+  recognition.interimResults = false;
+
+  micStatus.textContent = "Listening...";
+  recognition.start();
+
+  recognition.onresult = (event) => {
+    const spoken = event.results[0][0].transcript;
+    transcriptInput.value = spoken;
+    micStatus.textContent = `Heard: "${spoken}"`;
+    analyzeTranscript(spoken);
+  };
+
+  recognition.onerror = (event) => {
+    micStatus.textContent = `Mic error (${event.error}). Try typing or Demo mode.`;
+  };
+});

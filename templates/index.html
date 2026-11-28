@@ -3,62 +3,128 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NammaVoice — Bengaluru Civic Voice Assistant</title>
-  <link rel="stylesheet" href="/static/styles.css" />
+  <title>NammaVoice — Bengaluru Civic Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <main class="app-shell">
-    <header class="top-bar">
-      <div>
-        <h1 class="brand-title">NammaVoice</h1>
-        <p class="brand-sub">Bengaluru Voice Civic Complaint Desk</p>
-      </div>
-      <div class="lang-switch" role="group" aria-label="Language selector">
-        <button type="button" class="lang-btn active" data-lang="kn-IN">ಕನ್ನಡ</button>
-        <button type="button" class="lang-btn" data-lang="hi-IN">हिन्दी</button>
-        <button type="button" class="lang-btn" data-lang="en-IN">English</button>
-      </div>
-    </header>
-
-    <div id="mode-banner" class="mode-banner" role="status" aria-live="polite">
-      AI key not set, using basic mode
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+  <main class="max-w-2xl mx-auto p-4 sm:p-6">
+    <!-- Mode Banner -->
+    <div class="mb-4 px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between
+      {% if ai_enabled %}bg-emerald-100 text-emerald-900{% else %}bg-amber-100 text-amber-900{% endif %}">
+      <span>
+        {% if ai_enabled %}
+          AI extraction enabled
+        {% else %}
+          AI key not set, using basic mode
+        {% endif %}
+      </span>
+      <span class="uppercase tracking-wider">Step 2 • Routing &amp; Follow-Up</span>
     </div>
 
-    <section class="voice-stage" aria-label="Voice input">
-      <p id="greeting-text" class="greeting-text"></p>
+    <!-- Header & Language Switcher -->
+    <header class="bg-white rounded-xl shadow-sm p-5 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">NammaVoice</h1>
+        <p id="subtitle-text" class="text-sm text-slate-600">
+          Speak or type a Bengaluru civic issue in Kannada, Hindi, or English
+        </p>
+      </div>
+      <select id="lang-select" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+      </select>
+    </header>
 
-      <button
-        id="mic-btn"
-        type="button"
-        class="mic-btn"
-        aria-pressed="false"
-        aria-label="Start speaking"
-      >
-        <span class="mic-icon" aria-hidden="true">🎙️</span>
-        <span id="mic-label" class="mic-label">Tap to Speak</span>
-      </button>
+    <!-- Voice & Text Input Card -->
+    <section class="bg-white rounded-xl shadow-sm p-5 mb-4">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <button id="btn-mic" type="button"
+          class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">
+          🎙️ Start Speaking
+        </button>
+        <button id="btn-demo" type="button"
+          class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm">
+          Demo mode
+        </button>
+        <button id="btn-noisy" type="button"
+          class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm">
+          Simulate noisy input
+        </button>
+        <button id="btn-reset" type="button"
+          class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm ml-auto">
+          Reset
+        </button>
+      </div>
 
-      <p id="status-text" class="status-text" role="status" aria-live="polite">Ready</p>
+      <p id="mic-status" class="text-xs text-slate-500 mb-2">Ready to listen.</p>
+
+      <div class="flex gap-2">
+        <input id="transcript-input" type="text"
+          placeholder="Speak or type here (e.g., 'Neeru leak aagthide near Indiranagar metro')"
+          class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+        <button id="btn-send" type="button"
+          class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">
+          Analyze
+        </button>
+      </div>
     </section>
 
-    <section class="demo-controls" aria-label="Demo and testing controls">
-      <button id="demo-btn" type="button" class="secondary-btn">
-        Demo mode
-      </button>
-      <button id="noisy-btn" type="button" class="secondary-btn">
-        Simulate noisy input
-      </button>
+    <!-- Follow-up Alert Box -->
+    <section id="followup-box" class="hidden mb-4 p-4 rounded-xl border-l-4 border-amber-500 bg-amber-50 shadow-sm">
+      <p class="text-xs font-bold uppercase tracking-wide text-amber-800">Follow-up Needed</p>
+      <p id="followup-text" class="text-sm text-slate-900 mt-1"></p>
     </section>
 
-    <section id="result-card" class="result-card" aria-live="polite">
-      <h2 class="card-heading">Transcript &amp; Understanding</h2>
-      <p class="field-row"><strong>Transcript:</strong> <span id="transcript-out">—</span></p>
-      <p class="field-row"><strong>Category:</strong> <span id="category-out">—</span></p>
-      <p class="field-row"><strong>Landmark:</strong> <span id="landmark-out">—</span></p>
-      <p class="field-row"><strong>Duration:</strong> <span id="duration-out">—</span></p>
-      <p class="field-row"><strong>Urgency:</strong> <span id="urgency-out">—</span></p>
-      <p class="field-row"><strong>Missing fields:</strong> <span id="missing-out">—</span></p>
-      <p class="field-row"><strong>Confidence:</strong> <span id="confidence-out">—</span></p>
+    <!-- Structured Extraction & Location Controls -->
+    <section class="bg-white rounded-xl shadow-sm p-5 mb-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500">Complaint Details</h2>
+        <span id="status-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">
+          Waiting for input
+        </span>
+      </div>
+
+      <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm mb-4">
+        <div class="p-3 rounded-lg bg-slate-50 border">
+          <dt class="text-xs text-slate-500">Category</dt>
+          <dd id="field-category" class="font-semibold text-slate-900 mt-0.5">—</dd>
+        </div>
+        <div class="p-3 rounded-lg bg-slate-50 border">
+          <dt class="text-xs text-slate-500">Severity</dt>
+          <dd id="field-severity" class="font-semibold text-slate-900 mt-0.5">—</dd>
+        </div>
+        <div class="p-3 rounded-lg bg-slate-50 border">
+          <dt class="text-xs text-slate-500">Location</dt>
+          <dd id="field-location" class="font-semibold text-slate-900 mt-0.5">—</dd>
+        </div>
+      </dl>
+
+      <div class="border-t pt-3">
+        <label class="block text-xs font-medium text-slate-600 mb-2">
+          Add or Update Location (GPS or Landmark)
+        </label>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btn-gps"
+            class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">
+            📍 Use Current Location (GPS)
+          </button>
+          <input type="text" id="input-landmark"
+            placeholder="Landmark / Road (e.g., Bus stop, 100ft Rd)"
+            class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm flex-1 min-w-[180px]" />
+          <button type="button" id="btn-apply-location"
+            class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-medium">
+            Save Location
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bengaluru Department Card -->
+    <section class="bg-white rounded-xl shadow-sm p-5">
+      <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Assigned Bengaluru Agency</p>
+      <p id="dept-name" class="text-base font-semibold text-slate-900 mt-1">—</p>
+      <p id="dept-meta" class="text-xs text-slate-600 mt-1">Helpline: —</p>
     </section>
   </main>
 
