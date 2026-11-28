@@ -1,55 +1,181 @@
-from __future__ import annotations
-
 import os
-from pathlib import Path
-from typing import Literal
+from contextlib import asynccontextmanager
+from typing import Optional
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
+from nammavoice.departments import BENGALURU_DEPARTMENTS
 from nammavoice.extractor import extract_complaint_fields
+from nammavoice.followup import ComplaintDraft, LanguageCode, evaluate_draft
+from nammavoice.storage import (
+    ConfirmedComplaint,
+    get_complaint_by_id,
+    init_db,
+    list_complaints,
+    save_complaint,
+)
 
-BASE_DIR = Path(__file__).resolve().parent
 
-app = FastAPI(title="NammaVoice", version="0.1.0")
-app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
-templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(
+    title="NammaVoice — Bengaluru Civic Voice Assistant",
+    lifespan=lifespan,
+)
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+templates = Jinja2Templates(directory="templates")
+
+LOCALE_MAP: dict[str, str] = {
+    "en": "en-IN",
+    "kn": "kn-IN",
+    "hi": "hi-IN",
+}
+
+
+class ExtractRequest(BaseModel):
+    transcript: str
+    language: LanguageCode = "en"
 
 
 class UnderstandRequest(BaseModel):
-    text: str = Field(default="", description="Spoken or simulated transcript")
-    lang: Literal["kn-IN", "hi-IN", "en-IN"] = Field(default="en-IN")
+    text: str
+    lang: str = "en-IN"
 
 
-class UnderstandResponse(BaseModel):
-    category: str
-    landmark: str | None = None
-    duration: str | None = None
-    urgency: Literal["normal", "high"] = "normal"
-    missing: list[str] = Field(default_factory=list)
-    confidence: float = Field(ge=0.0, le=1.0)
+class AnalyzeRequest(BaseModel):
+    transcript: str = ""
+    language: LanguageCode = "en"
+    existing_draft: Optional[ComplaintDraft] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    manual_landmark: Optional[str] = None
+    manual_area: Optional[str] = None
+
+
+class ConfirmRequest(BaseModel):
+    draft: ComplaintDraft
+
+
+def has_ai_key() -> bool:
+    return bool(
+        os.getenv("OPENAI_API_KEY")
+        or os.getenv("GEMINI_API_KEY")
+        or os.getenv("GROQ_API_KEY")
+    )
 
 
 @app.get("/", response_class=HTMLResponse)
-def index(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(request, "index.html", {})
+async def index(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"ai_enabled": has_ai_key()},
+    )
 
 
 @app.get("/api/config")
-def get_config() -> dict[str, bool | str]:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    model_name = os.getenv("GEMINI_MODEL", "").strip()
-    llm_enabled = bool(api_key and api_key != "your_key_here")
+async def get_config():
+    ai_enabled = has_ai_key()
     return {
-        "llm": llm_enabled,
-        "model_configured": bool(model_name and model_name != "your_model_name_here"),
+        "llm": ai_enabled,
+        "ai_enabled": ai_enabled,
+        "mode": "ai" if ai_enabled else "basic",
+        "banner": "AI extraction enabled" if ai_enabled else "AI key not set, using basic mode",
+        "supported_languages": ["kn", "hi", "en"],
     }
 
 
-@app.post("/api/understand", response_model=UnderstandResponse)
-def understand(payload: UnderstandRequest) -> UnderstandResponse:
-    result = extract_complaint_fields(payload.text, payload.lang)
-    return UnderstandResponse(**result)
+@app.post("/api/extract")
+async def extract_endpoint(payload: ExtractRequest):
+    locale = LOCALE_MAP.get(payload.language, "en-IN")
+    return extract_complaint_fields(payload.transcript, lang=locale)
+
+
+@app.post("/api/understand")
+async def understand_endpoint(payload: UnderstandRequest):
+    return extract_complaint_fields(payload.text, lang=payload.lang)
+
+
+@app.post("/api/analyze", response_model=ComplaintDraft)
+async def analyze_complaint(payload: AnalyzeRequest):
+    cleaned = payload.transcript.strip()
+    locale = LOCALE_MAP.get(payload.language, "en-IN")
+    extracted = extract_complaint_fields(cleaned, lang=locale) if cleaned else {}
+
+    if payload.existing_draft:
+        draft = payload.existing_draft.model_copy(deep=True)
+        if cleaned:
+            draft.transcript = f"{draft.transcript} {cleaned}".strip()
+        draft.language = payload.language
+    else:
+        draft = ComplaintDraft(
+            transcript=cleaned,
+            language=payload.language,
+        )
+
+    draft.is_noisy = bool(extracted.get("is_noisy", False))
+
+    if extracted.get("category") and extracted["category"] != "unknown":
+        draft.category = extracted["category"]
+
+    if extracted.get("landmark") and not draft.location.landmark:
+        draft.location.landmark = extracted["landmark"]
+        draft.location.source = "voice"
+
+    if payload.manual_landmark and payload.manual_landmark.strip():
+        draft.location.landmark = payload.manual_landmark.strip()
+        draft.location.source = "manual"
+
+    if payload.manual_area and payload.manual_area.strip():
+        draft.location.area = payload.manual_area.strip()
+        if draft.location.source == "none":
+            draft.location.source = "manual"
+
+    if payload.latitude is not None and payload.longitude is not None:
+        draft.location.latitude = payload.latitude
+        draft.location.longitude = payload.longitude
+        draft.location.source = "gps"
+
+    return evaluate_draft(draft)
+
+
+@app.post("/api/complaints/confirm", response_model=ConfirmedComplaint)
+async def confirm_complaint(payload: ConfirmRequest):
+    evaluated = evaluate_draft(payload.draft.model_copy(deep=True))
+    if not evaluated.is_complete:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "message": "Complaint draft is incomplete.",
+                "missing_fields": evaluated.missing_fields,
+                "followup_question": evaluated.followup_question,
+            },
+        )
+    return save_complaint(evaluated)
+
+
+@app.get("/api/complaints", response_model=list[ConfirmedComplaint])
+async def get_recent_complaints(limit: int = 10):
+    return list_complaints(limit=limit)
+
+
+@app.get("/api/complaints/{reference_id}", response_model=ConfirmedComplaint)
+async def track_complaint(reference_id: str):
+    record = get_complaint_by_id(reference_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Complaint reference ID not found.")
+    return record
+
+
+@app.get("/api/departments")
+async def get_departments():
+    return {k: v.model_dump() for k, v in BENGALURU_DEPARTMENTS.items()}
