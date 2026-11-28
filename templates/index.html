@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NammaVoice — Bengaluru Civic Voice Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="top-bar">
+      <div>
+        <h1 class="brand-title">NammaVoice</h1>
+        <p class="brand-sub">Bengaluru Voice Civic Complaint Desk</p>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language selector">
+        <button type="button" class="lang-btn active" data-lang="kn-IN">ಕನ್ನಡ</button>
+        <button type="button" class="lang-btn" data-lang="hi-IN">हिन्दी</button>
+        <button type="button" class="lang-btn" data-lang="en-IN">English</button>
+      </div>
+    </header>
+
+    <div id="mode-banner" class="mode-banner" role="status" aria-live="polite">
+      AI key not set, using basic mode
+    </div>
+
+    <section class="voice-stage" aria-label="Voice input">
+      <p id="greeting-text" class="greeting-text"></p>
+
+      <button
+        id="mic-btn"
+        type="button"
+        class="mic-btn"
+        aria-pressed="false"
+        aria-label="Start speaking"
+      >
+        <span class="mic-icon" aria-hidden="true">🎙️</span>
+        <span id="mic-label" class="mic-label">Tap to Speak</span>
+      </button>
+
+      <p id="status-text" class="status-text" role="status" aria-live="polite">Ready</p>
+    </section>
+
+    <section class="demo-controls" aria-label="Demo and testing controls">
+      <button id="demo-btn" type="button" class="secondary-btn">
+        Demo mode
+      </button>
+      <button id="noisy-btn" type="button" class="secondary-btn">
+        Simulate noisy input
+      </button>
+    </section>
+
+    <section id="result-card" class="result-card" aria-live="polite">
+      <h2 class="card-heading">Transcript &amp; Understanding</h2>
+      <p class="field-row"><strong>Transcript:</strong> <span id="transcript-out">—</span></p>
+      <p class="field-row"><strong>Category:</strong> <span id="category-out">—</span></p>
+      <p class="field-row"><strong>Landmark:</strong> <span id="landmark-out">—</span></p>
+      <p class="field-row"><strong>Duration:</strong> <span id="duration-out">—</span></p>
+      <p class="field-row"><strong>Urgency:</strong> <span id="urgency-out">—</span></p>
+      <p class="field-row"><strong>Missing fields:</strong> <span id="missing-out">—</span></p>
+      <p class="field-row"><strong>Confidence:</strong> <span id="confidence-out">—</span></p>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
