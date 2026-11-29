@@ -1,134 +1,455 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="kn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NammaVoice — Bengaluru Civic Assistant</title>
+  <title>NammaVoice — Bengaluru Civic Voice Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* "Garden City" palette: ~60% neutral, ~30% brand, ~10% accent */
     :root {
-      --brand: #0F5B4D;
-      --brand-dark: #0A3F35;
-      --brand-tint: #E3F1ED;
-      --accent: #F5A524;
-      --bg: #F7F5EF;
+      --brand: #1E3A8A;
+      --brand-dark: #152861;
+      --brand-mid: #254EDB;
+      --brand-tint: #E8EEFD;
+      --accent: #D95D39;
+      --accent-soft: #FDECE7;
+      --submit: #0D7A52;
+      --submit-dark: #09583B;
+      --bg: #F3F5FA;
       --surface: #FFFFFF;
-      --ink: #17231F;
-      --muted: #62706A;
-      --line: #E3E7E4;
-      --danger: #D64545;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #CBD5E1;
+      --danger: #D95D39;
     }
+
+    * { box-sizing: border-box; }
+
     body {
       font-family: "Plus Jakarta Sans", "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, sans-serif;
-      background: radial-gradient(60% 50% at 50% 0%, #E3F1ED 0%, var(--bg) 70%) no-repeat, var(--bg);
+      background:
+        radial-gradient(80% 42% at 50% 0%, #DCE6FA 0%, rgba(220, 230, 250, 0) 72%) no-repeat,
+        var(--bg);
       background-attachment: fixed;
       color: var(--ink);
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* One shared container so header, content, footer and nav line up */
-    .shell { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .shell { max-width: 1140px; margin: 0 auto; padding: 0 18px; }
     .muted { color: var(--muted); }
     .brand-text { color: var(--brand); }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.75rem; box-shadow: 0 10px 40px rgba(15, 91, 77, 0.10); }
-    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; box-shadow: 0 6px 24px rgba(15, 91, 77, .06); }
-    .panel h2 { font-size: 15px; color: var(--muted); font-weight: 700; margin: 0 0 12px; letter-spacing: .02em; height: 22px; line-height: 22px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
-    .icon { width: 1.5rem; height: 1.5rem; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .icon-sm { width: 1.25rem; height: 1.25rem; }
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 1.65rem;
+      box-shadow: 0 12px 32px -10px rgba(30, 58, 138, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
 
-    /* ---------- Page layout ---------- */
-    .layout { display: grid; gap: 24px; grid-template-columns: 1fr; margin-top: 24px; max-width: 560px; margin-inline: auto; }
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 1.35rem;
+      padding: 20px 22px;
+      box-shadow: 0 6px 20px -8px rgba(30, 58, 138, 0.08);
+    }
+
+    .panel h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 800;
+      margin: 0 0 14px;
+    }
+
+    .icon { width: 1.4rem; height: 1.4rem; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-sm { width: 1.15rem; height: 1.15rem; }
+
+    /* ---------- Layout ---------- */
+    .layout { display: grid; gap: 22px; grid-template-columns: 1fr; margin-top: 18px; max-width: 580px; margin-inline: auto; }
     .side { display: grid; gap: 16px; align-content: start; }
     .page-intro { display: none; }
     .top-tabs { display: none; }
     .bottom-nav { display: block; }
 
-    /* ---------- Header (mobile: stacked; desktop: one slim row) ---------- */
-    .hero { background: linear-gradient(160deg, var(--brand-dark), var(--brand)); color: #fff; border-radius: 0 0 2rem 2rem; padding: 20px 0; box-shadow: 0 8px 24px rgba(10, 63, 53, .25); }
-    .topbar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "greet greet" "brand badge" "sub sub" "lang lang"; align-items: center; }
-    .greeting { grid-area: greet; height: 28px; line-height: 28px; font-size: 18px; font-weight: 600; color: var(--accent); }
+    /* ---------- Floating Header ---------- */
+    .hero-wrap { padding: 12px 14px 0; }
+    .hero {
+      max-width: 1140px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, var(--brand-dark) 0%, var(--brand) 60%, var(--brand-mid) 100%);
+      color: #fff;
+      border-radius: 1.5rem;
+      padding: 16px 20px 18px;
+      box-shadow: 0 12px 28px -8px rgba(21, 40, 97, 0.38);
+    }
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "greet greet" "brand badge" "sub sub" "lang lang";
+      align-items: center;
+    }
+    .greeting { grid-area: greet; font-size: 14px; font-weight: 700; color: #FDBA74; margin-bottom: 2px; }
     .brand { grid-area: brand; display: flex; align-items: center; gap: 12px; }
-    .badge { grid-area: badge; min-width: 104px; text-align: center; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--accent); color: #3b2600; white-space: nowrap; }
-    .badge.ai { background: var(--brand-tint); color: var(--brand); }
-    .hero-sub { grid-area: sub; margin-top: 14px; height: 48px; overflow: hidden; font-size: 16px; line-height: 24px; color: rgba(255, 255, 255, .75); max-width: 30rem; }
-    .lang { grid-area: lang; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: rgba(255, 255, 255, .12); border-radius: 999px; margin-top: 14px; }
-    .lang-btn { display: flex; align-items: center; justify-content: center; height: 44px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, .85); font-size: 16px; font-weight: 700; line-height: 1.2; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
-    .lang-btn.is-active { background: #fff; color: var(--brand); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
-    .top-tab { height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: transparent; color: rgba(255, 255, 255, .8); font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; transition: background .2s, color .2s; }
-    .top-tab:hover { background: rgba(255, 255, 255, .1); }
-    .top-tab.active { background: rgba(255, 255, 255, .18); color: #fff; }
+    .badge {
+      grid-area: badge;
+      min-width: 102px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .badge.ai { background: #DBEAFE; color: var(--brand-dark); }
+    .hero-sub { grid-area: sub; margin-top: 10px; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, 0.88); max-width: 32rem; }
+    .lang {
+      grid-area: lang;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      margin-top: 14px;
+    }
+    .lang-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .lang-btn:hover { color: #fff; }
+    .lang-btn.is-active {
+      background: #fff;
+      color: var(--brand-dark);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+    .top-tab {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .top-tab:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .top-tab.active { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
 
-    /* ---------- Mic ---------- */
-    .mic-wrap { position: relative; width: 15rem; height: 15rem; margin: 1rem auto; display: flex; align-items: center; justify-content: center; }
-    .mic-ring { position: absolute; width: 11rem; height: 11rem; border-radius: 9999px; border: 2px solid rgba(15, 91, 77, .35); animation: ring-out 3.2s ease-out infinite; }
+    /* ---------- Mic Stage ---------- */
+    .mic-wrap { position: relative; width: 13.5rem; height: 13.5rem; margin: 0.4rem auto; display: flex; align-items: center; justify-content: center; }
+    .mic-ring { position: absolute; width: 10rem; height: 10rem; border-radius: 9999px; border: 2px solid rgba(30, 58, 138, 0.26); animation: ring-out 3.2s ease-out infinite; }
     .mic-ring:nth-child(2) { animation-delay: 1.07s; }
     .mic-ring:nth-child(3) { animation-delay: 2.14s; }
-    @keyframes ring-out { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.38); opacity: 0; } }
-    .mic-btn { position: relative; z-index: 2; width: 11rem; height: 11rem; border-radius: 9999px; color: #fff; border: 0; background: linear-gradient(160deg, var(--brand), var(--brand-dark)); box-shadow: 0 16px 36px -14px rgba(15, 91, 77, .8), 0 0 0 4px var(--surface), 0 0 0 6px var(--accent); transition: transform .15s ease, background .3s ease, box-shadow .3s ease; display: flex; align-items: center; justify-content: center; }
-    .mic-btn:active { transform: scale(.95); }
-    .mic-wrap.listening .mic-ring { border-color: rgba(214, 69, 69, .7); animation-duration: 1.3s; }
-    .mic-wrap.listening .mic-ring:nth-child(2) { animation-delay: .43s; }
-    .mic-wrap.listening .mic-ring:nth-child(3) { animation-delay: .86s; }
-    .mic-wrap.listening .mic-btn { background: linear-gradient(160deg, #e35d5d, var(--danger)); box-shadow: 0 16px 40px -12px rgba(214, 69, 69, .8), 0 0 0 4px var(--surface), 0 0 0 6px var(--danger); }
-    .mic-wrap.processing .mic-btn { opacity: .75; }
-    .mic-wrap.processing .mic-ring { animation-play-state: paused; opacity: .3; }
+    @keyframes ring-out { 0% { transform: scale(1); opacity: 0.78; } 100% { transform: scale(1.36); opacity: 0; } }
 
-    .wave { height: 36px; display: flex; align-items: center; justify-content: center; gap: 5px; }
-    .wave span { width: 6px; height: 100%; border-radius: 3px; background: var(--danger); transform-origin: center; animation: wave 1s ease-in-out infinite; }
-    .wave span:nth-child(even) { opacity: .55; }
-    .wave span:nth-child(2) { animation-delay: .1s; } .wave span:nth-child(3) { animation-delay: .2s; }
-    .wave span:nth-child(4) { animation-delay: .3s; } .wave span:nth-child(5) { animation-delay: .4s; }
-    .wave span:nth-child(6) { animation-delay: .25s; } .wave span:nth-child(7) { animation-delay: .15s; }
-    .wave span:nth-child(8) { animation-delay: .05s; } .wave span:nth-child(9) { animation-delay: .35s; }
-    @keyframes wave { 0%, 100% { transform: scaleY(.18); } 50% { transform: scaleY(1); } }
+    .mic-btn {
+      position: relative;
+      z-index: 2;
+      width: 10rem;
+      height: 10rem;
+      border-radius: 9999px;
+      color: #fff;
+      border: 0;
+      cursor: pointer;
+      background: linear-gradient(155deg, var(--brand-mid), var(--brand-dark));
+      box-shadow: 0 18px 36px -12px rgba(30, 58, 138, 0.68), 0 0 0 5px var(--surface), 0 0 0 8px var(--accent);
+      transition: transform 0.15s ease, background 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mic-btn:hover { transform: scale(1.03); }
+    .mic-btn:active { transform: scale(0.95); }
 
-    /* ---------- Controls ---------- */
-    .bubble { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
-    #btn-demo { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 999px; background: var(--brand-tint); color: var(--brand); font-weight: 600; text-decoration: none; transition: background .15s; }
-    #btn-demo:hover { background: #d3e8e2; color: var(--brand); }
-    .btn-outline { display: flex; align-items: center; justify-content: center; gap: .5rem; height: 56px; padding: 0 8px; font-size: 17px; line-height: 1.15; text-align: center; border-radius: 1rem; border: 2px solid var(--brand); color: var(--brand); font-weight: 700; background: var(--surface); transition: background .15s, transform .15s; }
+    .mic-wrap.listening .mic-ring { border-color: rgba(217, 93, 57, 0.68); animation-duration: 1.25s; }
+    .mic-wrap.listening .mic-ring:nth-child(2) { animation-delay: 0.42s; }
+    .mic-wrap.listening .mic-ring:nth-child(3) { animation-delay: 0.84s; }
+    .mic-wrap.listening .mic-btn {
+      background: linear-gradient(155deg, #EA6F4B, #B84220);
+      box-shadow: 0 18px 40px -10px rgba(217, 93, 57, 0.78), 0 0 0 5px var(--surface), 0 0 0 8px var(--accent);
+    }
+    .mic-wrap.processing .mic-btn { opacity: 0.82; }
+    .mic-wrap.processing .mic-ring { animation-play-state: paused; opacity: 0.25; }
+
+    .wave { height: 28px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .wave span { width: 5px; height: 100%; border-radius: 999px; background: var(--accent); transform-origin: center; animation: wave 0.95s ease-in-out infinite; }
+    .wave span:nth-child(even) { opacity: 0.55; }
+    .wave span:nth-child(2) { animation-delay: 0.1s; } .wave span:nth-child(3) { animation-delay: 0.2s; }
+    .wave span:nth-child(4) { animation-delay: 0.3s; } .wave span:nth-child(5) { animation-delay: 0.4s; }
+    .wave span:nth-child(6) { animation-delay: 0.25s; } .wave span:nth-child(7) { animation-delay: 0.15s; }
+    .wave span:nth-child(8) { animation-delay: 0.05s; } .wave span:nth-child(9) { animation-delay: 0.35s; }
+    @keyframes wave { 0%, 100% { transform: scaleY(0.2); } 50% { transform: scaleY(1); } }
+
+    /* ---------- Prompt Bubble & Quick Type ---------- */
+    .bubble {
+      background: #F8FAFC;
+      border: 1.5px solid var(--line);
+      border-radius: 1.15rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .bubble.active {
+      background: var(--brand-tint);
+      border-color: rgba(30, 58, 138, 0.38);
+    }
+
+    .quick-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .quick-bar:focus-within {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+    }
+    .quick-bar input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+    }
+    .quick-bar button {
+      border: 0;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .quick-bar button:hover { background: var(--brand-dark); }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip {
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      border-color: var(--brand);
+      background: var(--brand-tint);
+      color: var(--brand-dark);
+    }
+
+    /* ---------- Buttons ---------- */
+    #btn-demo {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #9A3412;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid rgba(217, 93, 57, 0.25);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.15s;
+    }
+    #btn-demo:hover { background: #FAD8CD; }
+    #btn-demo:active { transform: scale(0.97); }
+
+    .btn-outline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      height: 50px;
+      padding: 0 12px;
+      font-size: 15px;
+      line-height: 1.15;
+      text-align: center;
+      border-radius: 0.95rem;
+      border: 1.5px solid var(--brand);
+      color: var(--brand);
+      font-weight: 700;
+      background: var(--surface);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.15s;
+    }
     .btn-outline:hover { background: var(--brand-tint); }
-    .btn-outline:active { transform: scale(.97); }
-    .btn-neutral { display: flex; align-items: center; justify-content: center; gap: .5rem; height: 56px; padding: 0 8px; font-size: 16px; line-height: 1.15; text-align: center; border-radius: 1rem; border: 2px solid var(--line); font-weight: 600; background: var(--surface); }
-    .btn-neutral:hover { background: var(--bg); }
-    .btn-brand { background: var(--brand); color: #fff; font-weight: 700; border-radius: 1rem; }
-    .btn-brand:hover { background: var(--brand-dark); }
-    .field { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: .75rem; padding: 0 .75rem; background: var(--surface); font-size: 1.25rem; }
+    .btn-outline:active { transform: scale(0.98); }
 
-    /* ---------- Side panels ---------- */
+    .btn-neutral {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      height: 50px;
+      padding: 0 12px;
+      font-size: 15px;
+      line-height: 1.15;
+      text-align: center;
+      border-radius: 0.95rem;
+      border: 1.5px solid var(--line);
+      font-weight: 700;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-neutral:hover { background: var(--bg); }
+
+    /* Emerald green strictly reserved for "Yes, submit" & primary confirm */
+    .btn-submit {
+      background: linear-gradient(160deg, #109464, var(--submit-dark));
+      color: #fff;
+      font-weight: 700;
+      border: 0;
+      border-radius: 1rem;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.15s;
+    }
+    .btn-submit:hover { filter: brightness(1.06); }
+    .btn-submit:active { transform: scale(0.98); }
+
+    .btn-brand {
+      background: linear-gradient(160deg, var(--brand-mid), var(--brand-dark));
+      color: #fff;
+      font-weight: 700;
+      border: 0;
+      border-radius: 1rem;
+      cursor: pointer;
+      transition: filter 0.15s, transform 0.15s;
+    }
+    .btn-brand:hover { filter: brightness(1.06); }
+    .btn-brand:active { transform: scale(0.98); }
+
+    .field {
+      width: 100%;
+      min-height: 46px;
+      border: 1.5px solid var(--line);
+      border-radius: 0.75rem;
+      padding: 0 0.75rem;
+      background: var(--surface);
+      font-size: 1rem;
+    }
+
+    /* ---------- Side Panels ---------- */
     .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: step; }
-    .steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; min-height: 48px; font-size: 16px; line-height: 24px; }
-    .steps li::before { content: counter(step); width: 32px; height: 32px; border-radius: 999px; background: var(--brand-tint); color: var(--brand); font-weight: 800; display: grid; place-items: center; }
+    .steps li {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      align-items: start;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .steps li::before {
+      content: counter(step);
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--brand-tint);
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
     .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .tile { height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1.15; text-align: center; transition: background .15s, border-color .15s, transform .15s; }
-    .tile:hover { background: var(--brand-tint); border-color: var(--brand); }
-    .tile:active { transform: scale(.97); }
-    .tile .icon { width: 28px; height: 28px; color: var(--brand); }
-    .last-body { min-height: 76px; }
+    .tile {
+      height: 88px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 6px;
+      border-radius: 16px;
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tile:hover {
+      background: var(--brand-tint);
+      border-color: var(--brand);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px -6px rgba(30, 58, 138, 0.25);
+    }
+    .tile:active { transform: scale(0.97); }
+    .tile .icon { width: 26px; height: 26px; color: var(--brand); }
+    .last-body { min-height: 64px; }
 
     /* ---------- History ---------- */
-    .hist-layout { display: grid; gap: 20px; grid-template-columns: 1fr; margin-top: 24px; max-width: 560px; margin-inline: auto; }
+    .hist-layout { display: grid; gap: 20px; grid-template-columns: 1fr; margin-top: 20px; max-width: 580px; margin-inline: auto; }
     .hist-icon { background: var(--brand-tint); }
-    .hist-item { cursor: pointer; border: 2px solid transparent; transition: border-color .15s, transform .15s; }
-    .hist-item:hover { transform: translateY(-1px); }
+    .hist-item { cursor: pointer; border: 2px solid var(--line); transition: border-color 0.15s, transform 0.15s; }
+    .hist-item:hover { transform: translateY(-1px); border-color: #94A3B8; }
     .hist-item.selected { border-color: var(--brand); }
-    .st { font-size: 15px; font-weight: 700; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+
+    .st { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
     .st-registered { background: var(--brand-tint); color: var(--brand); }
-    .st-acknowledged { background: #e0f2fe; color: #075985; }
-    .st-in_progress { background: #fef3c7; color: #92400e; }
-    .st-resolved { background: #dcfce7; color: #166534; }
-    .tag-source { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--line); color: var(--muted); white-space: nowrap; }
+    .st-acknowledged { background: #E0F2FE; color: #075985; }
+    .st-in_progress { background: var(--accent-soft); color: #9A3412; }
+    .st-resolved { background: #DCFCE7; color: #166534; }
+
+    .tag-source { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #E2E8F0; color: var(--muted); white-space: nowrap; }
     .tag-source.ai { background: var(--brand-tint); color: var(--brand); }
 
-    /* ---------- Progress + timeline ---------- */
+    /* ---------- Progress + Timeline ---------- */
     .prog { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .prog .seg { height: 6px; border-radius: 999px; background: var(--line); }
     .prog .seg.done { background: var(--brand); }
-    .tag-sample { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #fef3c7; color: #92400e; white-space: nowrap; }
+    .tag-sample { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: #9A3412; white-space: nowrap; }
+
     .tl { list-style: none; margin: 0; padding: 0; }
     .tl-step { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding-bottom: 14px; }
     .tl-step:last-child { padding-bottom: 0; }
@@ -136,127 +457,93 @@
     .tl-step:last-child::before { display: none; }
     .tl-step.done::before { background: var(--brand); }
     .tl-dot { width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center; border: 2px solid var(--line); background: var(--surface); }
-    .tl-dot svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .tl-dot svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
     .tl-step.done .tl-dot { background: var(--brand); border-color: var(--brand); }
     .tl-step.current .tl-dot { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-tint); background: var(--surface); }
     .tl-step.current .tl-dot::after { content: ""; width: 10px; height: 10px; border-radius: 999px; background: var(--brand); }
-    .tl-label { font-size: 17px; font-weight: 700; line-height: 1.2; }
+    .tl-label { font-size: 16px; font-weight: 700; line-height: 1.2; }
     .tl-step.todo .tl-label { color: var(--muted); font-weight: 600; }
-    .tl-date { font-size: 14px; color: var(--muted); }
-    .map-frame { width: 100%; height: 220px; border: 1px solid var(--line); border-radius: 16px; }
+    .tl-date { font-size: 13px; color: var(--muted); }
+    .map-frame { width: 100%; height: 220px; border: 1.5px solid var(--line); border-radius: 16px; }
 
-    /* ---------- Footer ---------- */
-    .site-footer { position: relative; overflow: hidden; margin-top: 56px; padding: 64px 0 calc(110px + env(safe-area-inset-bottom)); text-align: center; --hero-bg: var(--bg); }
-    .site-footer p { position: relative; z-index: 1; font-size: 15px; font-weight: 600; color: var(--muted); }
-    .skyline-art { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(640px, 110%); height: 120px; color: var(--brand); opacity: .08; pointer-events: none; -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 100%); mask-image: linear-gradient(to top, #000 30%, transparent 100%); }
+    /* ---------- Footer & Bottom Nav ---------- */
+    .site-footer { position: relative; overflow: hidden; margin-top: 48px; padding: 56px 0 calc(104px + env(safe-area-inset-bottom)); text-align: center; --hero-bg: var(--bg); }
+    .site-footer p { position: relative; z-index: 1; font-size: 14px; font-weight: 600; color: var(--muted); }
+    .skyline-art { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(640px, 110%); height: 110px; color: var(--brand); opacity: 0.08; pointer-events: none; -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 100%); mask-image: linear-gradient(to top, #000 30%, transparent 100%); }
 
-    /* ---------- Bottom nav (phones only) ---------- */
-    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(255, 255, 255, .9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1.5px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
     .nav-inner { max-width: 520px; margin: 0 auto; display: flex; }
-    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 10px; color: var(--muted); font-size: 14px; font-weight: 600; background: transparent; border: 0; }
-    .nav-icon { width: 64px; height: 32px; border-radius: 16px; display: grid; place-items: center; transition: background .2s; }
-    .nav-icon svg { width: 24px; height: 24px; }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 10px; color: var(--muted); font-size: 13px; font-weight: 700; background: transparent; border: 0; cursor: pointer; }
+    .nav-icon { width: 60px; height: 30px; border-radius: 15px; display: grid; place-items: center; transition: background 0.2s; }
+    .nav-icon svg { width: 22px; height: 22px; }
     .nav-item.active { color: var(--brand); }
     .nav-item.active .nav-icon { background: var(--brand-tint); }
 
-    .fade-in { animation: fade-in .25s ease-out; }
+    .fade-in { animation: fade-in 0.22s ease-out; }
     @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
     /* ---------- Desktop ---------- */
     @media (min-width: 960px) {
-      .hero { padding: 0; border-radius: 0 0 24px 24px; }
-      .topbar { height: 72px; grid-template-columns: auto 1fr auto auto; grid-template-areas: "brand tabs lang badge"; column-gap: 20px; }
+      .hero-wrap { padding: 14px 18px 0; }
+      .hero { padding: 0 22px; border-radius: 1.35rem; }
+      .topbar { height: 70px; grid-template-columns: auto 1fr auto auto; grid-template-areas: "brand tabs lang badge"; column-gap: 20px; }
       .greeting, .hero-sub { display: none; }
-      .lang { width: 300px; margin-top: 0; }
-      .top-tabs { display: flex; gap: 4px; grid-area: tabs; justify-self: center; }
+      .lang { width: 290px; margin-top: 0; }
+      .top-tabs { display: flex; gap: 6px; grid-area: tabs; justify-self: center; }
       .bottom-nav { display: none; }
-      .page-intro { display: block; margin-top: 32px; }
-      .layout { max-width: none; grid-template-columns: minmax(380px, 520px) 1fr; align-items: start; }
-      .hist-layout { max-width: none; grid-template-columns: minmax(320px, 440px) 1fr; align-items: start; }
+      .page-intro { display: block; margin-top: 20px; }
+      .layout { max-width: none; grid-template-columns: minmax(420px, 540px) 1fr; align-items: start; }
+      .hist-layout { max-width: none; grid-template-columns: minmax(340px, 450px) 1fr; align-items: start; }
       .site-footer { padding-bottom: 28px; }
       .close-mobile { display: none; }
     }
 
-    /* ============================================================
-       Desktop: fit Home and History in one screen (no page scroll).
-       Heights use clamp()/vh so it shrinks smoothly from 1080p to a 768p laptop.
-       Anything that can grow (complaint card, history list) scrolls inside its
-       own area, so nothing is ever unreachable.
-       ============================================================ */
-    @media (min-width: 960px) and (min-height: 640px) {
+    @media (min-width: 960px) and (min-height: 660px) {
       html, body { height: 100%; overflow: hidden; }
       body { display: flex; flex-direction: column; }
-      .hero { flex: 0 0 auto; }
+      .hero-wrap { flex: 0 0 auto; }
       .site-footer { display: none; }
 
-      /* width:100% matters: auto side-margins on a flex item would otherwise shrink it to its
-         content, making the layout's width depend on the language. */
-      main.shell { width: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 20px; }
+      main.shell { width: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 18px; }
       #view-home:not(.hidden), #view-history:not(.hidden) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 
-      /* Heading block */
-      .page-intro { margin-top: clamp(10px, 2.2vh, 28px); }
-      #page-heading { font-size: clamp(26px, 4.2vh, 40px); height: auto; line-height: 1.15; }
-      #page-sub { margin-top: 2px; font-size: clamp(14px, 2vh, 17px); height: auto; line-height: 1.4; }
+      .page-intro { margin-top: clamp(10px, 1.8vh, 20px); }
+      #page-heading { font-size: clamp(24px, 3.4vh, 34px); line-height: 1.15; }
+      #page-sub { margin-top: 2px; font-size: clamp(14px, 1.8vh, 16px); }
 
-      /* Two columns fill the remaining height */
-      .layout { flex: 1 1 auto; min-height: 0; margin-top: clamp(10px, 2vh, 22px); gap: 20px; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+      .layout { flex: 1 1 auto; min-height: 0; margin-top: clamp(10px, 1.6vh, 16px); gap: 20px; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+      .layout .col-main { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; padding: 2px 4px 6px 2px; }
 
-      /* Left column: voice card; complaint card and receipt scroll below it */
-      .layout .col-main { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; padding: 2px 4px 6px 2px; }
-      .voice-card { --mic: clamp(150px, 25vh, 240px); flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 0; padding: clamp(12px, 2.2vh, 26px) 28px; }
+      .voice-card { --mic: clamp(120px, 18.5vh, 176px); flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: clamp(12px, 2vh, 22px) 24px; }
       .voice-card > * { margin-top: 0 !important; margin-bottom: 0; }
-      .voice-card > p, .voice-card > .bubble, .voice-card > .voice-actions { width: 100%; }
-      .mic-wrap { width: calc(var(--mic) * 1.36); height: calc(var(--mic) * 1.36); margin: 0; flex: 0 0 auto; }
+      .voice-card > p, .voice-card > .bubble, .voice-card > .voice-actions, .voice-card > .quick-bar, .voice-card > .chip-row { width: 100%; }
+      .mic-wrap { width: calc(var(--mic) * 1.32); height: calc(var(--mic) * 1.32); flex: 0 0 auto; }
       .mic-btn, .mic-ring { width: var(--mic); height: var(--mic); }
-      .mic-btn svg { width: 40%; height: 40%; }
-      #wave { height: clamp(22px, 3.4vh, 36px); }
-      #wave.hidden { display: flex; visibility: hidden; }  /* keep its space so nothing jumps */
-      #mic-label { font-size: clamp(20px, 3vh, 28px); height: auto; line-height: 1.2; }
-      .voice-card .bubble { flex: 0 0 auto; height: auto; min-height: 80px; max-height: 90px; padding: 8px 16px; }
-      #assistant-line { font-size: clamp(16px, 2.4vh, 21px); }
-      #heard-line { font-size: clamp(14px, 2vh, 17px); height: auto; min-height: 1.4em; }
-      #mic-status { height: auto; min-height: 1.2em; }
-      .voice-actions .btn-outline { height: clamp(44px, 6vh, 56px); }
-      #btn-demo { margin: 0; font-size: 18px; padding: 10px 22px; }
-      #btn-demo .icon { width: 20px; height: 20px; }
+      .mic-btn svg { width: 42%; height: 42%; }
+      #wave { height: clamp(20px, 2.8vh, 28px); }
+      #wave.hidden { display: flex; visibility: hidden; }
+      #mic-label { font-size: clamp(18px, 2.5vh, 24px); }
+      .voice-card .bubble { min-height: 62px; max-height: 80px; padding: 8px 14px; }
+      #assistant-line { font-size: clamp(15px, 2.1vh, 19px); }
 
-      /* Right column */
-      .side { min-height: 0; overflow-y: auto; gap: 16px; grid-template-rows: auto minmax(0, 1fr) auto; padding: 2px 4px 6px 2px; }
-      .panel { padding: clamp(14px, 2vh, 22px) 22px; }
-      .panel h2 { margin-bottom: clamp(8px, 1.4vh, 12px); }
-      .steps { gap: clamp(6px, 1.2vh, 12px); }
-      .steps li { min-height: 0; font-size: clamp(14px, 2vh, 16px); line-height: 1.4; }
+      .side { min-height: 0; overflow-y: auto; gap: 14px; grid-template-rows: auto minmax(0, 1fr) auto; padding: 2px 4px 6px 2px; }
+      .panel { padding: clamp(14px, 1.8vh, 20px) 20px; }
       .side .panel:nth-child(2) { display: flex; flex-direction: column; min-height: 0; }
       .tiles { flex: 1 1 auto; min-height: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); }
-      .tile { height: auto; min-height: 0; padding: 8px; gap: 6px; }
-      .tile .icon { width: 24px; height: 24px; }
-      .last-body { min-height: 0; }
+      .tile { height: auto; min-height: 0; padding: 8px; }
 
-      /* History: list and detail scroll inside their own panes */
-      #view-history > section:first-child { margin-top: clamp(10px, 2vh, 22px); flex: 0 0 auto; }
-      #history-grid { flex: 1 1 auto; min-height: 0; margin-top: clamp(10px, 2vh, 20px); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+      #view-history > section:first-child { margin-top: clamp(10px, 2vh, 18px); flex: 0 0 auto; }
+      #history-grid { flex: 1 1 auto; min-height: 0; margin-top: clamp(10px, 1.8vh, 16px); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
       #recent-list { min-height: 0; overflow-y: auto; padding: 2px 6px 6px 2px; }
       #detail-pane { align-self: start; max-height: 100%; overflow-y: auto; }
-      #history-empty { margin-top: clamp(10px, 2vh, 20px); }
-    }
-
-    /* Short laptop screens (about 768px high): squeeze a little more */
-    @media (min-width: 960px) and (min-height: 640px) and (max-height: 800px) {
-      .voice-card { --mic: 140px; }
-      .voice-card .bubble { min-height: 56px; max-height: 72px; }
-      #btn-demo { padding: 6px 18px; }
-      .steps li { font-size: 14px; }
-      .panel { padding: 12px 20px; }
-      .tile { font-size: 14px; }
     }
 
     @media (prefers-reduced-motion: reduce) { .mic-ring, .wave span, .fade-in { animation: none; } }
   </style>
 </head>
-<body class="min-h-screen text-xl">
+<body class="min-h-screen text-lg">
 
-  <!-- Shared skyline artwork (Vidhana Soudha), reused in footer and empty states -->
+  <!-- Vidhana Soudha Skyline -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <g id="skyline-g">
@@ -285,53 +572,54 @@
     </defs>
   </svg>
 
-  <!-- Header: stacked on phones, one slim row on desktop -->
-  <header class="hero">
-    <div class="shell topbar">
-      <p id="hero-greeting" class="greeting">ನಮಸ್ಕಾರ 👋</p>
+  <!-- Floating Header -->
+  <div class="hero-wrap">
+    <header class="hero">
+      <div class="topbar">
+        <p id="hero-greeting" class="greeting">ನಮಸ್ಕಾರ 👋</p>
 
-      <div class="brand">
-        <span class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background: rgba(255,255,255,.14)" aria-hidden="true">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-        </span>
-        <div>
-          <h1 class="text-3xl font-extrabold leading-none tracking-tight">NammaVoice</h1>
-          <p id="tagline" class="mt-1 text-sm font-semibold h-5 leading-5 whitespace-nowrap" style="color: var(--accent)">Speak. Report. Resolve.</p>
+        <div class="brand">
+          <span class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2)" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+          </span>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold leading-none tracking-tight">NammaVoice</h1>
+            <p id="tagline" class="mt-1 text-xs sm:text-sm font-semibold whitespace-nowrap" style="color: #FDBA74">Speak. Report. Resolve.</p>
+          </div>
+        </div>
+
+        <nav class="top-tabs" aria-label="Main">
+          <button type="button" data-tab="home" class="tab-btn top-tab active">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            <span id="top-tab-home-label">Home</span>
+          </button>
+          <button type="button" data-tab="history" class="tab-btn top-tab">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            <span id="top-tab-history-label">History</span>
+          </button>
+        </nav>
+
+        <span id="mode-badge" data-ai="{% if ai_enabled %}1{% else %}0{% endif %}" class="badge {% if ai_enabled %}ai{% endif %}">{% if ai_enabled %}AI mode{% else %}Basic mode{% endif %}</span>
+
+        <p id="subtitle-text" class="hero-sub">Speak your Bengaluru civic problem in Kannada, Hindi or English</p>
+
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="kn" class="lang-btn">ಕನ್ನಡ</button>
+          <button type="button" data-lang="hi" class="lang-btn">हिन्दी</button>
+          <button type="button" data-lang="en" class="lang-btn">English</button>
         </div>
       </div>
-
-      <nav class="top-tabs" aria-label="Main">
-        <button type="button" data-tab="home" class="tab-btn top-tab active">
-          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-          <span id="top-tab-home-label">Home</span>
-        </button>
-        <button type="button" data-tab="history" class="tab-btn top-tab">
-          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-          <span id="top-tab-history-label">History</span>
-        </button>
-      </nav>
-
-      <span id="mode-badge" data-ai="{% if ai_enabled %}1{% else %}0{% endif %}" class="badge {% if ai_enabled %}ai{% endif %}">{% if ai_enabled %}AI mode{% else %}Basic mode{% endif %}</span>
-
-      <p id="subtitle-text" class="hero-sub">Speak your Bengaluru civic problem in Kannada, Hindi or English</p>
-
-      <div class="lang" role="group" aria-label="Language">
-        <button type="button" data-lang="kn" class="lang-btn">ಕನ್ನಡ</button>
-        <button type="button" data-lang="hi" class="lang-btn">हिन्दी</button>
-        <button type="button" data-lang="en" class="lang-btn">English</button>
-      </div>
-    </div>
-  </header>
+    </header>
+  </div>
 
   <main class="shell">
 
     <!-- ===================== HOME ===================== -->
     <div id="view-home">
 
-      <!-- Desktop-only intro (the header subtitle moves here) -->
       <div class="page-intro">
-        <h2 id="page-heading" class="text-4xl font-extrabold h-12 leading-[3rem] truncate" style="color: var(--brand-dark)">What's the problem near you?</h2>
-        <p id="page-sub" class="mt-1 text-lg muted h-7 leading-7 truncate">Speak your Bengaluru civic problem in Kannada, Hindi or English</p>
+        <h2 id="page-heading" class="text-3xl font-extrabold truncate tracking-tight" style="color: var(--brand-dark)">What's the problem near you?</h2>
+        <p id="page-sub" class="mt-0.5 text-base muted truncate">Speak your Bengaluru civic problem in Kannada, Hindi or English</p>
       </div>
 
       <div class="layout">
@@ -343,7 +631,7 @@
               <span class="mic-ring" aria-hidden="true"></span>
               <span class="mic-ring" aria-hidden="true"></span>
               <button id="btn-mic" type="button" class="mic-btn" aria-pressed="false" aria-label="Tap to speak">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-20 h-20" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-16 h-16" aria-hidden="true">
                   <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
                   <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
                   <line x1="12" x2="12" y1="19" y2="22"/>
@@ -355,72 +643,88 @@
               <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
 
-            <p id="mic-label" class="mt-2 text-2xl font-bold brand-text h-9 leading-9 whitespace-nowrap overflow-hidden" role="status" aria-live="polite">Tap to speak</p>
+            <p id="mic-label" class="mt-2 text-2xl font-extrabold brand-text whitespace-nowrap overflow-hidden" role="status" aria-live="polite">Tap to speak</p>
 
-            <div class="bubble mt-5 px-4 py-2 h-[7rem] overflow-hidden flex items-center justify-center">
-              <p id="assistant-line" class="hidden text-xl leading-snug font-semibold" role="status" aria-live="polite"></p>
-              <p id="assistant-placeholder" class="text-xl italic muted">Your words will appear here…</p>
+            <div id="prompt-bubble" class="bubble mt-4 px-4 py-3 min-h-[4.5rem] flex items-center justify-center">
+              <p id="assistant-line" class="hidden text-lg leading-snug font-bold text-slate-900" role="status" aria-live="polite"></p>
+              <p id="assistant-placeholder" class="text-base italic muted">Your words will appear here…</p>
             </div>
-            <p id="heard-line" class="mt-3 text-lg muted h-7 leading-7 truncate"></p>
-            <p id="mic-status" class="mt-1 text-base muted h-6 leading-6 truncate" role="status" aria-live="polite"></p>
 
-            <div class="voice-actions mt-5 grid grid-cols-2 gap-3">
+            <p id="heard-line" class="mt-2 text-sm font-semibold muted truncate"></p>
+            <p id="mic-status" class="mt-0.5 text-xs muted truncate" role="status" aria-live="polite"></p>
+
+            <!-- Direct Text Input Fallback -->
+            <form id="quick-form" class="quick-bar" autocomplete="off">
+              <input id="quick-input" type="text" placeholder="Or type your complaint here…" aria-label="Type your complaint" />
+              <button type="submit" id="btn-quick-send">Send</button>
+            </form>
+
+            <!-- Clickable Example Chips -->
+            <div id="quick-chips" class="chip-row" aria-label="Example complaints"></div>
+
+            <div class="voice-actions mt-4 grid grid-cols-2 gap-3">
               <button id="btn-gps" type="button" class="btn-outline">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                 <span id="gps-label">Use my location</span>
               </button>
               <button id="btn-reset" type="button" class="btn-outline">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
                 <span id="reset-label">Start over</span>
               </button>
             </div>
-            <button id="btn-demo" type="button" class="mt-4 inline-flex items-center gap-1.5 text-base muted hover:text-[var(--ink)] underline underline-offset-4">
-              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-              <span id="demo-label">Demo mode</span>
-            </button>
+
+            <div class="mt-3">
+              <button id="btn-demo" type="button">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span id="demo-label">Demo mode</span>
+              </button>
+            </div>
           </section>
 
-          <!-- Complaint card -->
+          <!-- Complaint Card -->
           <section id="card" class="hidden fade-in card p-6" style="border-top: 4px solid var(--brand)">
             <div class="flex items-center justify-between gap-3 mb-4">
-              <h2 id="card-title" class="text-lg font-bold uppercase tracking-wide brand-text truncate">Complaint card</h2>
+              <h2 id="card-title" class="text-base font-extrabold uppercase tracking-wider brand-text truncate">Complaint card</h2>
               <span id="field-source" class="tag-source shrink-0"></span>
             </div>
-            <dl class="space-y-4">
-              <div class="p-3 rounded-2xl border" style="background: var(--bg); border-color: var(--line)">
-                <dt class="text-base muted"><span id="said-label">You said</span></dt>
-                <dd id="field-transcript" class="italic">—</dd>
+            <dl class="space-y-3.5 text-base">
+              <div class="p-3.5 rounded-2xl border" style="background: var(--bg); border-color: var(--line)">
+                <dt class="text-xs font-bold uppercase tracking-wide muted"><span id="said-label">You said</span></dt>
+                <dd id="field-transcript" class="italic mt-0.5 text-slate-900">—</dd>
               </div>
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <dt id="lbl-problem" class="text-base muted">Problem</dt>
-                  <dd id="field-category" class="font-semibold">—</dd>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3 rounded-2xl border" style="border-color: var(--line)">
+                  <dt id="lbl-problem" class="text-xs font-bold uppercase tracking-wide muted">Problem</dt>
+                  <dd id="field-category" class="font-bold text-slate-900 mt-0.5">—</dd>
                 </div>
-                <div>
-                  <dt id="lbl-urgency" class="text-base muted">Urgency</dt>
-                  <dd id="field-severity" class="font-semibold">—</dd>
+                <div class="p-3 rounded-2xl border" style="border-color: var(--line)">
+                  <dt id="lbl-urgency" class="text-xs font-bold uppercase tracking-wide muted">Urgency</dt>
+                  <dd id="field-severity" class="font-bold text-slate-900 mt-0.5">—</dd>
                 </div>
               </div>
-              <div>
-                <dt id="lbl-location" class="text-base muted">Location</dt>
-                <dd id="field-location" class="font-semibold">—</dd>
+              <div class="p-3 rounded-2xl border" style="border-color: var(--line)">
+                <dt id="lbl-location" class="text-xs font-bold uppercase tracking-wide muted">Location</dt>
+                <dd id="field-location" class="font-bold text-slate-900 mt-0.5">—</dd>
               </div>
-              <div>
-                <dt class="text-base muted"><span id="lbl-goesto">Goes to</span> <span id="lbl-placeholder" style="color: #a16207">(placeholder data)</span></dt>
-                <dd id="field-dept" class="font-semibold">—</dd>
+              <div class="p-3.5 rounded-2xl border" style="background: var(--brand-tint); border-color: rgba(30, 58, 138, 0.28)">
+                <div class="flex items-center justify-between gap-2">
+                  <dt class="text-xs font-bold uppercase tracking-wide brand-text"><span id="lbl-goesto">Goes to</span><span id="lbl-placeholder" class="hidden"></span></dt>
+                  <span id="field-helpline" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white brand-text"></span>
+                </div>
+                <dd id="field-dept" class="font-bold text-slate-900 mt-0.5">—</dd>
               </div>
             </dl>
 
-            <div id="confirm-row" class="hidden mt-6 grid grid-cols-2 gap-3">
-              <button type="button" id="btn-confirm" class="btn-brand h-[72px] text-xl shadow-lg">
+            <div id="confirm-row" class="hidden mt-5 grid grid-cols-2 gap-3">
+              <button type="button" id="btn-confirm" class="btn-submit h-[60px] text-lg shadow-lg">
                 <span class="inline-flex items-center justify-center gap-2"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="yes-label">Yes, submit</span></span>
               </button>
-              <button type="button" id="btn-no" class="btn-neutral h-[72px] text-xl font-bold">
+              <button type="button" id="btn-no" class="btn-neutral h-[60px] text-lg font-bold">
                 <span id="no-label">No</span>
               </button>
             </div>
 
-            <!-- Review: voice-first corrections, typing only as a hidden fallback -->
+            <!-- Review Corrections -->
             <div id="review-row" class="hidden mt-4">
               <div class="grid grid-cols-2 gap-3">
                 <button type="button" id="btn-change-category" class="btn-neutral">
@@ -432,13 +736,13 @@
                   <span id="change-location-label">Change location</span>
                 </button>
               </div>
-              <button type="button" id="btn-type-toggle" class="mt-3 text-base muted underline">
-                <span id="type-link-label" class="inline-block max-w-full truncate align-bottom">Can't speak? Correct by typing</span>
+              <button type="button" id="btn-type-toggle" class="mt-3 text-sm muted underline bg-transparent border-0 cursor-pointer">
+                <span id="type-link-label">Can't speak? Correct by typing</span>
               </button>
 
               <div id="type-panel" class="hidden mt-3 p-4 rounded-2xl border space-y-3" style="background: var(--bg); border-color: var(--line)">
                 <div>
-                  <label id="lbl-edit-category" for="edit-category" class="block text-base muted">Problem</label>
+                  <label id="lbl-edit-category" for="edit-category" class="block text-sm font-semibold muted mb-1">Problem</label>
                   <select id="edit-category" class="field">
                     <option value="">Keep as is</option>
                     <option value="water_leak">Water leak</option>
@@ -446,28 +750,36 @@
                     <option value="garbage">Garbage</option>
                     <option value="sewage">Sewage</option>
                     <option value="streetlight">Streetlight</option>
+                    <option value="power_outage">Power cut</option>
+                    <option value="drainage">Drain</option>
+                    <option value="traffic_signal">Traffic signal</option>
                   </select>
                 </div>
                 <div>
-                  <label id="lbl-edit-location" for="edit-location" class="block text-base muted">Location / landmark</label>
+                  <label id="lbl-edit-location" for="edit-location" class="block text-sm font-semibold muted mb-1">Location / landmark</label>
                   <input id="edit-location" type="text" autocomplete="off" class="field" />
                 </div>
-                <button type="button" id="btn-type-apply" class="btn-brand min-h-[56px] w-full">
+                <button type="button" id="btn-type-apply" class="btn-brand min-h-[48px] w-full text-base">
                   <span id="type-apply-label">Apply correction</span>
                 </button>
               </div>
             </div>
           </section>
 
-          <!-- Confirmed receipt -->
-          <section id="receipt-box" class="hidden fade-in card p-6" style="background: var(--brand-tint); border-color: var(--brand)">
-            <p id="receipt-title" class="text-base font-bold uppercase tracking-wide brand-text">Complaint registered</p>
-            <p id="receipt-ref" class="text-2xl font-mono font-bold mt-2 break-all" style="color: var(--brand-dark)"></p>
-            <p id="receipt-msg" class="text-lg mt-2" style="color: var(--brand-dark)"></p>
+          <!-- Confirmed Receipt -->
+          <section id="receipt-box" class="hidden fade-in card p-6" style="background: #ECFDF5; border-color: var(--submit)">
+            <div class="flex items-center justify-between gap-2">
+              <p id="receipt-title" class="text-sm font-extrabold uppercase tracking-wider" style="color: var(--submit-dark)">Complaint registered</p>
+              <button type="button" id="btn-copy-ref" class="text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-emerald-300 cursor-pointer hover:bg-emerald-50" style="color: var(--submit-dark)">
+                Copy ID
+              </button>
+            </div>
+            <p id="receipt-ref" class="text-2xl font-mono font-extrabold mt-2 break-all" style="color: var(--submit-dark)"></p>
+            <p id="receipt-msg" class="text-base mt-2 leading-snug" style="color: var(--submit-dark)"></p>
           </section>
         </div>
 
-        <!-- Supporting column (stacks below the card on phones) -->
+        <!-- Supporting Column -->
         <aside class="side">
           <div class="panel">
             <h2 id="how-title">How it works</h2>
@@ -489,19 +801,22 @@
 
     <!-- ===================== HISTORY ===================== -->
     <div id="view-history" class="hidden">
-      <section class="mt-6 h-12 flex items-center justify-between gap-3">
+      <section class="mt-5 flex flex-wrap items-center justify-between gap-3">
         <h2 id="history-title" class="text-2xl font-extrabold truncate">Past complaints</h2>
-        <button type="button" id="btn-refresh-list" class="btn-outline !h-12 px-4 shrink-0">
-          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
-          <span id="refresh-label">Refresh</span>
-        </button>
+        <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+          <input id="history-search" type="search" placeholder="Search ID, category, area…"
+            class="border border-slate-300 rounded-full px-4 py-2 text-sm bg-white w-full sm:w-64 outline-none focus:border-blue-800" />
+          <button type="button" id="btn-refresh-list" class="btn-outline !h-10 px-4 shrink-0 text-sm">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+            <span id="refresh-label">Refresh</span>
+          </button>
+        </div>
       </section>
 
-      <!-- Empty state -->
       <section id="history-empty" class="hidden card mt-6 px-6 py-12 text-center relative overflow-hidden" style="--hero-bg: var(--surface)">
         <svg class="mx-auto mb-4 w-72 h-24" style="color: var(--brand); opacity: .18" viewBox="0 0 600 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#skyline-g"/></svg>
-        <p id="history-empty-text" class="text-xl muted leading-snug max-w-sm mx-auto min-h-[3.5rem]"></p>
-        <button type="button" id="btn-report-first" class="btn-brand h-14 px-6 mt-5 text-lg">
+        <p id="history-empty-text" class="text-lg muted leading-snug max-w-sm mx-auto"></p>
+        <button type="button" id="btn-report-first" class="btn-brand h-12 px-6 mt-5 text-base">
           <span id="report-first-label">Report your first issue</span>
         </button>
       </section>
@@ -518,7 +833,7 @@
     <p id="footer-text">Made for Bengaluru</p>
   </footer>
 
-  <!-- Bottom nav: phones only -->
+  <!-- Bottom Nav (Mobile) -->
   <nav class="bottom-nav" aria-label="Main">
     <div class="nav-inner">
       <button type="button" id="tab-home" data-tab="home" class="tab-btn nav-item active">

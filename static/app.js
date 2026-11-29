@@ -65,13 +65,13 @@ const T = {
     lblUrgency: "Urgency",
     lblLocation: "Location",
     lblGoesTo: "Goes to",
-    lblPlaceholder: "(placeholder data)",
+    lblPlaceholder: "",
     registered: "Complaint registered",
     keepAsIs: "Keep as is",
     editProblem: "Problem",
     editLocation: "Location / landmark",
     gpsPlace: "GPS location",
-    placeholderTag: "(placeholder)",
+    placeholderTag: "",
     categories: { water_leak: "Water leak", pothole: "Pothole", garbage: "Garbage", sewage: "Sewage", streetlight: "Streetlight", power_outage: "Power cut", drainage: "Drain", traffic_signal: "Traffic signal" },
     statuses: { REGISTERED: "Registered", ACKNOWLEDGED: "Acknowledged", IN_PROGRESS: "In progress", RESOLVED: "Resolved" },
     pageHeading: "What's the problem near you?",
@@ -101,6 +101,8 @@ const T = {
     sourceRules: "Basic matching",
     micProcessing: "Processing…",
     placeholder: "Your words will appear here…",
+    typePlaceholder: "Or type your complaint here…",
+    sendBtn: "Send",
     tryLabel: "Try saying:",
     chips: ["Pothole on my road", "Garbage not collected", "Streetlight not working", "Water is leaking"],
     tabHome: "Home",
@@ -149,13 +151,13 @@ const T = {
     lblUrgency: "ತುರ್ತು",
     lblLocation: "ಸ್ಥಳ",
     lblGoesTo: "ಇವರಿಗೆ ಹೋಗುತ್ತದೆ",
-    lblPlaceholder: "(ಮಾದರಿ ಮಾಹಿತಿ)",
+    lblPlaceholder: "",
     registered: "ದೂರು ನೋಂದಾಯಿಸಲಾಗಿದೆ",
     keepAsIs: "ಹಾಗೆಯೇ ಇರಲಿ",
     editProblem: "ಸಮಸ್ಯೆ",
     editLocation: "ಸ್ಥಳ / ಗುರುತು",
     gpsPlace: "GPS ಸ್ಥಳ",
-    placeholderTag: "(ಮಾದರಿ)",
+    placeholderTag: "",
     categories: { water_leak: "ನೀರಿನ ಸೋರಿಕೆ", pothole: "ರಸ್ತೆ ಗುಂಡಿ", garbage: "ಕಸದ ಸಮಸ್ಯೆ", sewage: "ಚರಂಡಿ ಸಮಸ್ಯೆ", streetlight: "ಬೀದಿ ದೀಪ", power_outage: "ವಿದ್ಯುತ್ ಕಡಿತ", drainage: "ಚರಂಡಿ", traffic_signal: "ಸಿಗ್ನಲ್" },
     statuses: { REGISTERED: "ನೋಂದಾಯಿಸಲಾಗಿದೆ", ACKNOWLEDGED: "ಸ್ವೀಕರಿಸಲಾಗಿದೆ", IN_PROGRESS: "ಪ್ರಗತಿಯಲ್ಲಿದೆ", RESOLVED: "ಪರಿಹರಿಸಲಾಗಿದೆ" },
     pageHeading: "ನಿಮ್ಮ ಹತ್ತಿರ ಏನು ಸಮಸ್ಯೆ?",
@@ -185,6 +187,8 @@ const T = {
     sourceRules: "ಮೂಲ ಹೊಂದಾಣಿಕೆ",
     micProcessing: "ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇನೆ…",
     placeholder: "ನೀವು ಹೇಳಿದ್ದು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ…",
+    typePlaceholder: "ಅಥವಾ ನಿಮ್ಮ ದೂರನ್ನು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ…",
+    sendBtn: "ಕಳುಹಿಸಿ",
     tryLabel: "ಹೀಗೆ ಹೇಳಿ ನೋಡಿ:",
     chips: ["ರಸ್ತೆಯಲ್ಲಿ ಗುಂಡಿ ಇದೆ", "ಕಸ ತೆಗೆದಿಲ್ಲ", "ಬೀದಿ ದೀಪ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ", "ನೀರು ಸೋರುತ್ತಿದೆ"],
     tabHome: "ಮುಖ್ಯ",
@@ -233,13 +237,13 @@ const T = {
     lblUrgency: "गंभीरता",
     lblLocation: "जगह",
     lblGoesTo: "इन्हें जाएगी",
-    lblPlaceholder: "(नमूना डेटा)",
+    lblPlaceholder: "",
     registered: "शिकायत दर्ज हो गई",
     keepAsIs: "जैसा है वैसा रहने दें",
     editProblem: "समस्या",
     editLocation: "जगह / लैंडमार्क",
     gpsPlace: "GPS लोकेशन",
-    placeholderTag: "(नमूना)",
+    placeholderTag: "",
     categories: { water_leak: "पानी का रिसाव", pothole: "सड़क का गड्ढा", garbage: "कचरे की समस्या", sewage: "सीवर की समस्या", streetlight: "स्ट्रीट लाइट", power_outage: "बिजली कटौती", drainage: "नाली", traffic_signal: "सिग्नल" },
     statuses: { REGISTERED: "दर्ज", ACKNOWLEDGED: "स्वीकार किया", IN_PROGRESS: "प्रगति में", RESOLVED: "हल हुआ" },
     pageHeading: "आपके पास क्या समस्या है?",
@@ -269,6 +273,8 @@ const T = {
     sourceRules: "बेसिक मिलान",
     micProcessing: "समझ रहा हूँ…",
     placeholder: "आपके शब्द यहाँ दिखेंगे…",
+    typePlaceholder: "या अपनी शिकायत यहाँ लिखें…",
+    sendBtn: "भेजें",
     tryLabel: "ऐसे बोलकर देखें:",
     chips: ["सड़क पर गड्ढा है", "कचरा नहीं उठा", "स्ट्रीट लाइट खराब है", "पानी लीक हो रहा है"],
     tabHome: "होम",
@@ -281,13 +287,13 @@ const T = {
 
 const state = {
   lang: "kn",
-  session: 0, // bumped to cancel any running conversation
-  phase: "idle", // idle | collecting | confirming
+  session: 0,
+  phase: "idle",
   draft: null,
   gps: { latitude: null, longitude: null },
   questions: 0,
   retries: 0,
-  pending: null, // field the last follow-up asked about
+  pending: null,
   demoQueue: null,
   recognition: null,
   confirmMisses: 0,
@@ -309,6 +315,7 @@ function setAssistant(text) {
   line.classList.toggle("hidden", !state.assistantText);
   $("assistant-placeholder").textContent = t().placeholder;
   $("assistant-placeholder").classList.toggle("hidden", !!state.assistantText);
+  $("prompt-bubble")?.classList.toggle("active", !!state.assistantText);
 }
 
 function setHeard(text) {
@@ -344,7 +351,6 @@ const TILE_ICONS = {
   other: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
 };
 
-// Common-issue tiles: tapping one starts the conversation as if the user had said it.
 function renderTiles() {
   const box = $("tiles");
   box.replaceChildren();
@@ -357,10 +363,22 @@ function renderTiles() {
     tile.appendChild(el("span", "", info.label));
     tile.addEventListener("click", () => {
       showTab("home");
-      state.demoQueue = info.say ? [info.say] : null; // follow-ups still use the mic
+      state.demoQueue = info.say ? [info.say] : null;
       startConversation();
     });
     box.appendChild(tile);
+  });
+}
+
+function renderChips() {
+  const box = $("quick-chips");
+  if (!box) return;
+  box.replaceChildren();
+  (t().chips || []).forEach((phrase) => {
+    const chip = el("button", "chip", phrase);
+    chip.type = "button";
+    chip.addEventListener("click", () => submitTextTurn(phrase));
+    box.appendChild(chip);
   });
 }
 
@@ -400,7 +418,7 @@ function renderLast() {
   row.appendChild(left);
   row.appendChild(el("span", `st shrink-0 ${STATUS_CLASS[latest.status] || ""}`, t().statuses[latest.status] || latest.status));
   body.appendChild(row);
-  const link = el("button", "mt-3 text-base underline underline-offset-4 brand-text font-semibold", t().viewHistory);
+  const link = el("button", "mt-3 text-base underline underline-offset-4 brand-text font-semibold bg-transparent border-0 cursor-pointer", t().viewHistory);
   link.type = "button";
   link.addEventListener("click", () => {
     state.selectedRef = latest.reference_id;
@@ -431,6 +449,8 @@ function applyLanguage(lang) {
   $("card-title").textContent = t().cardTitle;
   $("said-label").textContent = t().said;
   setAssistant(state.assistantText);
+  if ($("quick-input")) $("quick-input").placeholder = t().typePlaceholder || t().placeholder;
+  if ($("btn-quick-send")) $("btn-quick-send").textContent = t().sendBtn || "Send";
   $("tab-home-label").textContent = t().tabHome;
   $("tab-history-label").textContent = t().tabHistory;
   $("history-title").textContent = t().historyTitle;
@@ -450,6 +470,7 @@ function applyLanguage(lang) {
   $("report-first-label").textContent = t().reportFirst;
   renderHow();
   renderTiles();
+  renderChips();
   renderLast();
   $("mode-badge").textContent = $("mode-badge").dataset.ai === "1" ? t().badgeAi : t().badgeBasic;
   $("lbl-problem").textContent = t().lblProblem;
@@ -464,7 +485,6 @@ function applyLanguage(lang) {
     opt.textContent = opt.value ? categoryName(opt.value) : t().keepAsIs;
   });
   setMic(state.recognition !== null);
-  // Re-render anything already on screen in the new language.
   if (state.draft && !$("card").classList.contains("hidden")) renderDraft(state.draft);
   if (state.historyItems) renderHistory();
 }
@@ -484,6 +504,11 @@ function renderDraft(draft) {
   $("field-dept").textContent = draft.department
     ? `${draft.department.agency_name} — ${draft.department.department}`
     : "—";
+  if ($("field-helpline")) {
+    $("field-helpline").textContent = draft.department?.helpline
+      ? `Helpline ${draft.department.helpline} • ${draft.department.sla_hours}h SLA`
+      : "";
+  }
   $("field-severity").textContent = draft.severity
     ? t().urgency[draft.severity] || draft.severity
     : "—";
@@ -497,8 +522,6 @@ function renderDraft(draft) {
   if (!reviewing) $("type-panel").classList.add("hidden");
 }
 
-// The complaint card sits below the voice card; on the one-screen desktop layout that
-// column scrolls, so bring the card into view when the app asks the user to decide.
 function focusCard(el) {
   try {
     el.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -531,7 +554,6 @@ if ("speechSynthesis" in window) {
   window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
 }
 
-// Voices load asynchronously in Chrome; wait briefly instead of guessing.
 function voicesReady() {
   if (voicesCache.length || !("speechSynthesis" in window)) return Promise.resolve();
   return new Promise((resolve) => {
@@ -565,10 +587,7 @@ function speak(text) {
     const locale = LOCALE[state.lang];
     const voice = findVoice(locale);
 
-    // No voice for this language on this device: do not let the browser read it in
-    // another language. Show the text (already on screen) and say so, once per page.
     if (!voice) {
-      console.info(`NammaVoice: no ${locale} voice. Available:`, voicesCache.map((v) => v.lang));
       $("mic-status").textContent = t().noVoice;
       setTimeout(resolve, Math.min(2500, 600 + text.length * 25));
       return;
@@ -585,7 +604,6 @@ function speak(text) {
       clearTimeout(timer);
       resolve();
     };
-    // Some browsers never fire onend.
     const timer = setTimeout(finish, Math.max(4000, text.length * 110));
     utter.onend = finish;
     utter.onerror = finish;
@@ -604,7 +622,6 @@ function delay(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-// Resolves with the transcript, or null on silence / error.
 function listen() {
   if (state.demoQueue && state.demoQueue.length) {
     setMic(true);
@@ -655,7 +672,46 @@ function parseYesNo(text) {
   return "unclear";
 }
 
-// ---------- Backend ----------
+// ---------- Reverse geocode & backend ----------
+
+async function reverseGeocodePlace(lat, lon) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+  try {
+    const url =
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2` +
+      `&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=17&addressdetails=1`;
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const addr = data.address || {};
+    const locality =
+      addr.neighbourhood ||
+      addr.suburb ||
+      addr.quarter ||
+      addr.road ||
+      addr.city_district ||
+      addr.city ||
+      "";
+    const area =
+      addr.suburb && addr.city && addr.suburb !== addr.city
+        ? `${addr.suburb}, ${addr.city}`
+        : addr.city || addr.state_district || "";
+    const label =
+      locality ||
+      (typeof data.display_name === "string"
+        ? data.display_name.split(",").slice(0, 2).join(",").trim()
+        : "");
+    return { landmark: label || null, area: area || null };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 async function analyze(transcript, answerFor, extra = {}) {
   setProcessing(true);
@@ -723,8 +779,6 @@ function stopConversation() {
   setMic(false);
 }
 
-// Looks at the latest draft and says the right thing next.
-// Returns "continue" to keep listening, or "stop" to end the loop.
 async function respond(draft, session) {
   if (session !== state.session) return "stop";
 
@@ -743,7 +797,6 @@ async function respond(draft, session) {
   state.draft = draft;
   state.retries = 0;
 
-  // The model was unsure about the problem type: confirm instead of guessing.
   if (draft.needs_confirmation && draft.category) {
     state.phase = "verifying";
     state.confirmMisses = 0;
@@ -775,7 +828,6 @@ async function respond(draft, session) {
   return "continue";
 }
 
-// Answer to "I think this is X. Is that right?". Yes keeps it; no asks for the problem again.
 async function handleVerifyAnswer(yes, session) {
   if (yes) {
     state.draft.needs_confirmation = false;
@@ -814,7 +866,7 @@ async function runLoop(session) {
         state.confirmMisses += 1;
         if (state.confirmMisses >= 2) {
           await say(t().tapButton);
-          return; // the Yes / No buttons still work
+          return;
         }
         await say(t().yesNo);
         continue;
@@ -837,7 +889,7 @@ async function runLoop(session) {
       state.confirmMisses += 1;
       if (state.confirmMisses >= 2) {
         await say(t().tapButton);
-        return; // green button still works
+        return;
       }
       await say(t().yesNo);
       continue;
@@ -851,6 +903,35 @@ async function runLoop(session) {
       continue;
     }
     if ((await respond(draft, session)) === "stop") return;
+  }
+}
+
+async function submitTextTurn(text) {
+  const cleaned = (text || "").trim();
+  if (!cleaned) return;
+  stopConversation();
+  if (state.phase === "idle") beginFresh();
+  const session = state.session;
+  setHeard(cleaned);
+
+  if (state.phase === "verifying") {
+    const answer = parseYesNo(cleaned);
+    if (answer !== "unclear") {
+      if ((await handleVerifyAnswer(answer === "yes", session)) === "continue") runLoop(session);
+      return;
+    }
+  }
+  if (state.phase === "confirming") {
+    const answer = parseYesNo(cleaned);
+    if (answer === "yes") { await submitComplaint(); return; }
+    if (answer === "no") { beginFresh(); await say(t().restart); runLoop(session); return; }
+  }
+
+  try {
+    const draft = await analyze(cleaned, state.pending);
+    if ((await respond(draft, session)) === "continue") runLoop(session);
+  } catch {
+    await say(t().retry);
   }
 }
 
@@ -878,7 +959,6 @@ async function startConversation() {
 
 // ---------- Review corrections ----------
 
-// Voice correction of one field from the review card.
 async function correctByVoice(field) {
   stopConversation();
   const session = state.session;
@@ -892,7 +972,7 @@ async function correctByVoice(field) {
   if (session !== state.session) return;
   if (text === null) {
     await say(t().retry);
-    runLoop(session); // still in the confirming phase, so yes/no keeps working
+    runLoop(session);
     return;
   }
   setHeard(text);
@@ -906,7 +986,6 @@ async function correctByVoice(field) {
   }
 }
 
-// Typed correction: hidden fallback for people who cannot use voice right now.
 async function applyTypedCorrection() {
   const category = $("edit-category").value;
   const location = $("edit-location").value.trim();
@@ -967,7 +1046,6 @@ const isDesktop = () => window.matchMedia("(min-width: 960px)").matches;
 
 const STATUS_FLOW = ["REGISTERED", "ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED"];
 
-// Compact 4-segment progress bar for list cards.
 function progressBar(item) {
   const reached = Math.max(0, STATUS_FLOW.indexOf(item.status));
   const bar = el("div", "prog mt-3");
@@ -977,19 +1055,18 @@ function progressBar(item) {
   return bar;
 }
 
-// Step-by-step timeline for the detail pane.
 function timelineEl(item) {
   const wrap = el("div", "mb-5");
-  wrap.appendChild(el("p", "text-sm font-bold muted mb-3 uppercase tracking-wide", t().timelineTitle));
+  wrap.appendChild(el("p", "text-xs font-extrabold muted mb-3 uppercase tracking-wider", t().timelineTitle));
   const reached = Math.max(0, STATUS_FLOW.indexOf(item.status));
   const when = {};
   (item.timeline || []).forEach((e) => { when[e.status] = e.at; });
   const list = el("ol", "tl");
   STATUS_FLOW.forEach((status, i) => {
-    const state = i < reached ? "done" : i === reached ? "current" : "todo";
-    const li = el("li", `tl-step ${state}`);
+    const stepState = i < reached ? "done" : i === reached ? "current" : "todo";
+    const li = el("li", `tl-step ${stepState}`);
     const dot = el("span", "tl-dot");
-    if (state === "done") dot.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    if (stepState === "done") dot.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
     li.appendChild(dot);
     const text = el("div", "");
     text.appendChild(el("p", "tl-label", t().statuses[status] || status));
@@ -1028,9 +1105,9 @@ function historyCard(item) {
       CATEGORY_ICON[item.category] || "📋")
   );
   const titles = el("div", "min-w-0");
-  titles.appendChild(el("p", "text-xl font-bold truncate", categoryName(item.category)));
+  titles.appendChild(el("p", "text-lg font-bold truncate", categoryName(item.category)));
   const dateRow = el("div", "flex items-center gap-2");
-  dateRow.appendChild(el("p", "text-base muted", formatDate(item.created_at)));
+  dateRow.appendChild(el("p", "text-sm muted", formatDate(item.created_at)));
   if (item.is_sample) dateRow.appendChild(sampleTag());
   titles.appendChild(dateRow);
   left.appendChild(titles);
@@ -1039,8 +1116,8 @@ function historyCard(item) {
   card.appendChild(top);
   card.appendChild(progressBar(item));
 
-  card.appendChild(el("p", "mt-3 text-lg truncate", `📍 ${placeText(item)}`));
-  card.appendChild(el("p", "mt-2 text-sm font-mono muted break-all", item.reference_id));
+  card.appendChild(el("p", "mt-3 text-base truncate", `📍 ${placeText(item)}`));
+  card.appendChild(el("p", "mt-1.5 text-xs font-mono muted break-all", item.reference_id));
   return card;
 }
 
@@ -1052,8 +1129,8 @@ function placeText(item) {
 
 function detailRow(label, value) {
   const row = el("div", "");
-  row.appendChild(el("p", "text-sm muted", label));
-  row.appendChild(el("p", "text-lg font-semibold", value));
+  row.appendChild(el("p", "text-xs font-bold uppercase tracking-wide muted", label));
+  row.appendChild(el("p", "text-base font-bold mt-0.5", value));
   return row;
 }
 
@@ -1068,11 +1145,11 @@ function renderDetail(item) {
 
   const head = el("div", "flex items-start justify-between gap-3 mb-4");
   const left = el("div", "flex items-center gap-3 min-w-0");
-  left.appendChild(el("div", "hist-icon w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center text-3xl", CATEGORY_ICON[item.category] || "📋"));
+  left.appendChild(el("div", "hist-icon w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center text-2xl", CATEGORY_ICON[item.category] || "📋"));
   const titles = el("div", "min-w-0");
-  titles.appendChild(el("p", "text-2xl font-extrabold truncate", categoryName(item.category)));
+  titles.appendChild(el("p", "text-xl font-extrabold truncate", categoryName(item.category)));
   const dateRow = el("div", "flex items-center gap-2");
-  dateRow.appendChild(el("p", "text-base muted", formatDate(item.created_at)));
+  dateRow.appendChild(el("p", "text-sm muted", formatDate(item.created_at)));
   if (item.is_sample) dateRow.appendChild(sampleTag());
   titles.appendChild(dateRow);
   left.appendChild(titles);
@@ -1081,16 +1158,17 @@ function renderDetail(item) {
   pane.appendChild(head);
   pane.appendChild(timelineEl(item));
 
-  const grid = el("div", "grid gap-4");
+  const grid = el("div", "grid gap-3.5");
   const said = el("div", "p-3 rounded-2xl border");
   said.style.background = "var(--bg)";
-  said.appendChild(el("p", "text-sm muted", t().said));
-  said.appendChild(el("p", "text-lg italic", item.transcript ? `“${item.transcript}”` : "—"));
+  said.style.borderColor = "var(--line)";
+  said.appendChild(el("p", "text-xs font-bold uppercase tracking-wide muted", t().said));
+  said.appendChild(el("p", "text-base italic mt-0.5", item.transcript ? `“${item.transcript}”` : "—"));
   grid.appendChild(said);
   grid.appendChild(detailRow(t().lblLocation, placeText(item)));
-  grid.appendChild(detailRow(`${t().lblGoesTo} ${t().lblPlaceholder}`, item.department.agency_name));
+  grid.appendChild(detailRow(t().lblGoesTo, `${item.department.agency_name} (${item.department.helpline})`));
   grid.appendChild(detailRow(t().lblUrgency, t().urgency[item.severity] || item.severity));
-  grid.appendChild(el("p", "text-sm font-mono muted break-all", item.reference_id));
+  grid.appendChild(el("p", "text-xs font-mono muted break-all", item.reference_id));
   pane.appendChild(grid);
 
   const loc = item.location || {};
@@ -1107,7 +1185,7 @@ function renderDetail(item) {
     pane.appendChild(frame);
   }
 
-  const close = el("button", "close-mobile mt-4 btn-outline !h-12 w-full", t().close);
+  const close = el("button", "close-mobile mt-4 btn-outline !h-11 w-full", t().close);
   close.type = "button";
   close.addEventListener("click", () => {
     state.selectedRef = null;
@@ -1117,16 +1195,23 @@ function renderDetail(item) {
 }
 
 function renderHistory() {
-  const items = state.historyItems || [];
-  $("history-empty").classList.toggle("hidden", items.length > 0);
-  $("history-grid").classList.toggle("hidden", items.length === 0);
+  const allItems = state.historyItems || [];
+  const q = ($("history-search")?.value || "").trim().toLowerCase();
+  const items = allItems.filter((item) => {
+    if (!q) return true;
+    const hay = `${item.reference_id} ${item.category} ${categoryName(item.category)} ${placeText(item)}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  $("history-empty").classList.toggle("hidden", allItems.length > 0);
+  $("history-grid").classList.toggle("hidden", allItems.length === 0);
   renderLast();
-  if (!items.length) return;
+  if (!allItems.length) return;
 
   if (state.selectedRef && !items.some((i) => i.reference_id === state.selectedRef)) {
-    state.selectedRef = null;
+    state.selectedRef = items[0]?.reference_id || null;
   }
-  if (!state.selectedRef && isDesktop()) state.selectedRef = items[0].reference_id;
+  if (!state.selectedRef && isDesktop() && items.length) state.selectedRef = items[0].reference_id;
 
   const list = $("recent-list");
   list.replaceChildren();
@@ -1159,9 +1244,30 @@ document.querySelectorAll(".lang-btn").forEach((btn) => {
   btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
 });
 
+$("quick-form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inp = $("quick-input");
+  const val = inp.value;
+  inp.value = "";
+  submitTextTurn(val);
+});
+
+$("btn-copy-ref")?.addEventListener("click", async () => {
+  const ref = $("receipt-ref").textContent.trim();
+  if (!ref) return;
+  try {
+    await navigator.clipboard.writeText(ref);
+    const btn = $("btn-copy-ref");
+    const prev = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = prev; }, 1500);
+  } catch { /* clipboard unavailable */ }
+});
+
+$("history-search")?.addEventListener("input", () => renderHistory());
+
 $("btn-mic").addEventListener("click", () => {
   if (state.recognition) {
-    // Currently listening: tap again to stop.
     stopConversation();
     state.phase = "idle";
     return;
@@ -1184,7 +1290,6 @@ $("btn-reset").addEventListener("click", () => {
   resetUi();
 });
 
-// Big green button = "yes".
 async function verifyFromButton(yes) {
   stopConversation();
   const session = state.session;
@@ -1196,7 +1301,6 @@ $("btn-confirm").addEventListener("click", () => {
   else submitComplaint();
 });
 
-// Big "No" button = same as saying no.
 $("btn-no").addEventListener("click", async () => {
   if (state.phase === "verifying") {
     verifyFromButton(false);
@@ -1219,11 +1323,25 @@ $("btn-gps").addEventListener("click", () => {
   navigator.geolocation.getCurrentPosition(
     async (pos) => {
       if (session !== state.session) return;
-      state.gps = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+      const lat = pos.coords.latitude;
+      const lon = pos.coords.longitude;
+      state.gps = { latitude: lat, longitude: lon };
       if (state.phase === "idle") beginFresh();
       speak(t().gpsOk);
+
+      const place = await reverseGeocodePlace(lat, lon);
+      if (session !== state.session) return;
+
+      const extra = {};
+      if (place?.landmark && !state.draft?.location?.landmark) {
+        extra.manual_landmark = place.landmark;
+      }
+      if (place?.area && !state.draft?.location?.area) {
+        extra.manual_area = place.area;
+      }
+
       try {
-        const draft = await analyze("", state.pending);
+        const draft = await analyze("", state.pending, extra);
         if ((await respond(draft, session)) === "continue") runLoop(session);
       } catch {
         await say(t().retry);
