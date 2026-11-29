@@ -39,6 +39,10 @@ class ComplaintDraft(BaseModel):
     is_complete: bool = False
     is_noisy: bool = False
     spoken_summary: Optional[str] = None
+    # How the last utterance was understood, and whether to double-check it with the user.
+    extraction_source: Literal["llm", "rules"] = "rules"
+    confidence: Optional[float] = None
+    needs_confirmation: bool = False
     department: DepartmentInfo = Field(default_factory=lambda: lookup_department(None))
 
 FOLLOWUP_PROMPTS: dict[str, dict[LanguageCode, str]] = {

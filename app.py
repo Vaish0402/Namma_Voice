@@ -9,7 +9,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
 from nammavoice.departments import BENGALURU_DEPARTMENTS
-from nammavoice.extractor import extract_complaint_fields
+from nammavoice.llm import LOW_CONFIDENCE, extract_best, llm_enabled
 from nammavoice.followup import (
     SPOKEN_CATEGORY,
     ComplaintDraft,
@@ -78,11 +78,7 @@ class ConfirmRequest(BaseModel):
 
 
 def has_ai_key() -> bool:
-    return bool(
-        os.getenv("OPENAI_API_KEY")
-        or os.getenv("GEMINI_API_KEY")
-        or os.getenv("GROQ_API_KEY")
-    )
+    return llm_enabled()
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -109,19 +105,21 @@ async def get_config():
 @app.post("/api/extract")
 async def extract_endpoint(payload: ExtractRequest):
     locale = LOCALE_MAP.get(payload.language, "en-IN")
-    return extract_complaint_fields(payload.transcript, lang=locale)
+    return await extract_best(payload.transcript, lang=locale)
 
 
 @app.post("/api/understand")
 async def understand_endpoint(payload: UnderstandRequest):
-    return extract_complaint_fields(payload.text, lang=payload.lang)
+    return await extract_best(payload.text, lang=payload.lang)
 
 
 @app.post("/api/analyze", response_model=ComplaintDraft)
 async def analyze_complaint(payload: AnalyzeRequest):
     cleaned = payload.transcript.strip()
     locale = LOCALE_MAP.get(payload.language, "en-IN")
-    extracted = extract_complaint_fields(cleaned, lang=locale) if cleaned else {}
+    extracted = (
+        await extract_best(cleaned, lang=locale, focus=payload.answer_for) if cleaned else {}
+    )
 
     if payload.existing_draft:
         draft = payload.existing_draft.model_copy(deep=True)
@@ -134,6 +132,7 @@ async def analyze_complaint(payload: AnalyzeRequest):
             language=payload.language,
         )
 
+    draft.needs_confirmation = False  # set again below only if this turn is uncertain
     if payload.correcting == "location":
         draft.location = LocationData()
     elif payload.correcting == "category":
@@ -156,6 +155,13 @@ async def analyze_complaint(payload: AnalyzeRequest):
         and not keep_category
     ):
         draft.category = extracted["category"]
+        draft.extraction_source = extracted.get("source", "rules")
+        if extracted.get("source") == "llm":
+            draft.confidence = extracted.get("confidence")
+            # Unsure about the problem type: ask "is that right?" instead of guessing.
+            draft.needs_confirmation = (draft.confidence or 0.0) < LOW_CONFIDENCE
+        if not draft.severity and extracted.get("severity"):
+            draft.severity = extracted["severity"]
 
     if payload.manual_category in SPOKEN_CATEGORY:
         draft.category = payload.manual_category

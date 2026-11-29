@@ -95,6 +95,10 @@ const T = {
     noVoice: "No voice installed for this language, showing text only.",
     sample: "Sample data",
     timelineTitle: "Progress",
+    verify: (c) => `I think this is: ${c}. Is that right?`,
+    yesOnly: "Yes",
+    sourceAi: "Understood with AI",
+    sourceRules: "Basic matching",
     micProcessing: "Processing…",
     placeholder: "Your words will appear here…",
     tryLabel: "Try saying:",
@@ -175,6 +179,10 @@ const T = {
     noVoice: "ಈ ಭಾಷೆಯ ಧ್ವನಿ ಇಲ್ಲ, ಪಠ್ಯ ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
     sample: "ಮಾದರಿ ಮಾಹಿತಿ",
     timelineTitle: "ಪ್ರಗತಿ",
+    verify: (c) => `ಇದು ${c} ಎಂದು ಅನಿಸುತ್ತದೆ. ಸರಿಯೇ?`,
+    yesOnly: "ಹೌದು",
+    sourceAi: "AI ಮೂಲಕ ಅರ್ಥಮಾಡಿಕೊಂಡದ್ದು",
+    sourceRules: "ಮೂಲ ಹೊಂದಾಣಿಕೆ",
     micProcessing: "ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇನೆ…",
     placeholder: "ನೀವು ಹೇಳಿದ್ದು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ…",
     tryLabel: "ಹೀಗೆ ಹೇಳಿ ನೋಡಿ:",
@@ -255,6 +263,10 @@ const T = {
     noVoice: "इस भाषा की आवाज़ उपलब्ध नहीं, सिर्फ़ टेक्स्ट दिख रहा है।",
     sample: "नमूना डेटा",
     timelineTitle: "प्रगति",
+    verify: (c) => `मुझे लगता है यह ${c} है। क्या यह सही है?`,
+    yesOnly: "हाँ",
+    sourceAi: "AI से समझा गया",
+    sourceRules: "बेसिक मिलान",
     micProcessing: "समझ रहा हूँ…",
     placeholder: "आपके शब्द यहाँ दिखेंगे…",
     tryLabel: "ऐसे बोलकर देखें:",
@@ -476,9 +488,21 @@ function renderDraft(draft) {
     ? t().urgency[draft.severity] || draft.severity
     : "—";
   const reviewing = state.phase === "confirming";
-  $("confirm-row").classList.toggle("hidden", !reviewing);
+  const asking = state.phase === "verifying";
+  $("yes-label").textContent = asking ? t().yesOnly : t().yes;
+  $("field-source").textContent = draft.extraction_source === "llm" ? t().sourceAi : t().sourceRules;
+  $("field-source").classList.toggle("ai", draft.extraction_source === "llm");
+  $("confirm-row").classList.toggle("hidden", !(reviewing || asking));
   $("review-row").classList.toggle("hidden", !reviewing);
   if (!reviewing) $("type-panel").classList.add("hidden");
+}
+
+// The complaint card sits below the voice card; on the one-screen desktop layout that
+// column scrolls, so bring the card into view when the app asks the user to decide.
+function focusCard(el) {
+  try {
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  } catch { /* older browsers */ }
 }
 
 function resetUi() {
@@ -678,6 +702,7 @@ async function submitComplaint() {
     $("receipt-ref").textContent = confirmed.reference_id;
     $("receipt-msg").textContent = confirmed.confirmation_message;
     $("receipt-box").classList.remove("hidden");
+    focusCard($("receipt-box"));
     loadRecentComplaints();
     state.draft = null;
     await say(t().submitted);
@@ -718,10 +743,21 @@ async function respond(draft, session) {
   state.draft = draft;
   state.retries = 0;
 
+  // The model was unsure about the problem type: confirm instead of guessing.
+  if (draft.needs_confirmation && draft.category) {
+    state.phase = "verifying";
+    state.confirmMisses = 0;
+    renderDraft(draft);
+    focusCard($("card"));
+    await say(t().verify(categoryName(draft.category)));
+    return "continue";
+  }
+
   if (draft.is_complete) {
     state.phase = "confirming";
     state.confirmMisses = 0;
     renderDraft(draft);
+    focusCard($("card"));
     await say(draft.spoken_summary || "");
     return "continue";
   }
@@ -737,6 +773,21 @@ async function respond(draft, session) {
   state.pending = draft.missing_fields[0] || null;
   await say(draft.followup_question || t().retry);
   return "continue";
+}
+
+// Answer to "I think this is X. Is that right?". Yes keeps it; no asks for the problem again.
+async function handleVerifyAnswer(yes, session) {
+  if (yes) {
+    state.draft.needs_confirmation = false;
+    return respond(state.draft, session);
+  }
+  try {
+    const draft = await analyze("", "category", { correcting: "category" });
+    return respond(draft, session);
+  } catch {
+    await say(t().retry);
+    return "continue";
+  }
 }
 
 async function runLoop(session) {
@@ -756,6 +807,21 @@ async function runLoop(session) {
     }
     state.retries = 0;
     setHeard(text);
+
+    if (state.phase === "verifying") {
+      const answer = parseYesNo(text);
+      if (answer === "unclear") {
+        state.confirmMisses += 1;
+        if (state.confirmMisses >= 2) {
+          await say(t().tapButton);
+          return; // the Yes / No buttons still work
+        }
+        await say(t().yesNo);
+        continue;
+      }
+      if ((await handleVerifyAnswer(answer === "yes", session)) === "stop") return;
+      continue;
+    }
 
     if (state.phase === "confirming") {
       const answer = parseYesNo(text);
@@ -1119,10 +1185,23 @@ $("btn-reset").addEventListener("click", () => {
 });
 
 // Big green button = "yes".
-$("btn-confirm").addEventListener("click", () => submitComplaint());
+async function verifyFromButton(yes) {
+  stopConversation();
+  const session = state.session;
+  if ((await handleVerifyAnswer(yes, session)) === "continue") runLoop(session);
+}
+
+$("btn-confirm").addEventListener("click", () => {
+  if (state.phase === "verifying") verifyFromButton(true);
+  else submitComplaint();
+});
 
 // Big "No" button = same as saying no.
 $("btn-no").addEventListener("click", async () => {
+  if (state.phase === "verifying") {
+    verifyFromButton(false);
+    return;
+  }
   stopConversation();
   beginFresh();
   const session = state.session;

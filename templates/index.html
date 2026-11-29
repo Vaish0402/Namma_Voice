@@ -88,6 +88,8 @@
 
     /* ---------- Controls ---------- */
     .bubble { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
+    #btn-demo { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 999px; background: var(--brand-tint); color: var(--brand); font-weight: 600; text-decoration: none; transition: background .15s; }
+    #btn-demo:hover { background: #d3e8e2; color: var(--brand); }
     .btn-outline { display: flex; align-items: center; justify-content: center; gap: .5rem; height: 56px; padding: 0 8px; font-size: 17px; line-height: 1.15; text-align: center; border-radius: 1rem; border: 2px solid var(--brand); color: var(--brand); font-weight: 700; background: var(--surface); transition: background .15s, transform .15s; }
     .btn-outline:hover { background: var(--brand-tint); }
     .btn-outline:active { transform: scale(.97); }
@@ -119,6 +121,9 @@
     .st-acknowledged { background: #e0f2fe; color: #075985; }
     .st-in_progress { background: #fef3c7; color: #92400e; }
     .st-resolved { background: #dcfce7; color: #166534; }
+    .tag-source { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--line); color: var(--muted); white-space: nowrap; }
+    .tag-source.ai { background: var(--brand-tint); color: var(--brand); }
+
     /* ---------- Progress + timeline ---------- */
     .prog { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .prog .seg { height: 6px; border-radius: 999px; background: var(--line); }
@@ -171,6 +176,81 @@
       .site-footer { padding-bottom: 28px; }
       .close-mobile { display: none; }
     }
+
+    /* ============================================================
+       Desktop: fit Home and History in one screen (no page scroll).
+       Heights use clamp()/vh so it shrinks smoothly from 1080p to a 768p laptop.
+       Anything that can grow (complaint card, history list) scrolls inside its
+       own area, so nothing is ever unreachable.
+       ============================================================ */
+    @media (min-width: 960px) and (min-height: 640px) {
+      html, body { height: 100%; overflow: hidden; }
+      body { display: flex; flex-direction: column; }
+      .hero { flex: 0 0 auto; }
+      .site-footer { display: none; }
+
+      /* width:100% matters: auto side-margins on a flex item would otherwise shrink it to its
+         content, making the layout's width depend on the language. */
+      main.shell { width: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 20px; }
+      #view-home:not(.hidden), #view-history:not(.hidden) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+
+      /* Heading block */
+      .page-intro { margin-top: clamp(10px, 2.2vh, 28px); }
+      #page-heading { font-size: clamp(26px, 4.2vh, 40px); height: auto; line-height: 1.15; }
+      #page-sub { margin-top: 2px; font-size: clamp(14px, 2vh, 17px); height: auto; line-height: 1.4; }
+
+      /* Two columns fill the remaining height */
+      .layout { flex: 1 1 auto; min-height: 0; margin-top: clamp(10px, 2vh, 22px); gap: 20px; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+
+      /* Left column: voice card; complaint card and receipt scroll below it */
+      .layout .col-main { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; padding: 2px 4px 6px 2px; }
+      .voice-card { --mic: clamp(150px, 25vh, 240px); flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 0; padding: clamp(12px, 2.2vh, 26px) 28px; }
+      .voice-card > * { margin-top: 0 !important; margin-bottom: 0; }
+      .voice-card > p, .voice-card > .bubble, .voice-card > .voice-actions { width: 100%; }
+      .mic-wrap { width: calc(var(--mic) * 1.36); height: calc(var(--mic) * 1.36); margin: 0; flex: 0 0 auto; }
+      .mic-btn, .mic-ring { width: var(--mic); height: var(--mic); }
+      .mic-btn svg { width: 40%; height: 40%; }
+      #wave { height: clamp(22px, 3.4vh, 36px); }
+      #wave.hidden { display: flex; visibility: hidden; }  /* keep its space so nothing jumps */
+      #mic-label { font-size: clamp(20px, 3vh, 28px); height: auto; line-height: 1.2; }
+      .voice-card .bubble { flex: 0 0 auto; height: auto; min-height: 80px; max-height: 90px; padding: 8px 16px; }
+      #assistant-line { font-size: clamp(16px, 2.4vh, 21px); }
+      #heard-line { font-size: clamp(14px, 2vh, 17px); height: auto; min-height: 1.4em; }
+      #mic-status { height: auto; min-height: 1.2em; }
+      .voice-actions .btn-outline { height: clamp(44px, 6vh, 56px); }
+      #btn-demo { margin: 0; font-size: 18px; padding: 10px 22px; }
+      #btn-demo .icon { width: 20px; height: 20px; }
+
+      /* Right column */
+      .side { min-height: 0; overflow-y: auto; gap: 16px; grid-template-rows: auto minmax(0, 1fr) auto; padding: 2px 4px 6px 2px; }
+      .panel { padding: clamp(14px, 2vh, 22px) 22px; }
+      .panel h2 { margin-bottom: clamp(8px, 1.4vh, 12px); }
+      .steps { gap: clamp(6px, 1.2vh, 12px); }
+      .steps li { min-height: 0; font-size: clamp(14px, 2vh, 16px); line-height: 1.4; }
+      .side .panel:nth-child(2) { display: flex; flex-direction: column; min-height: 0; }
+      .tiles { flex: 1 1 auto; min-height: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+      .tile { height: auto; min-height: 0; padding: 8px; gap: 6px; }
+      .tile .icon { width: 24px; height: 24px; }
+      .last-body { min-height: 0; }
+
+      /* History: list and detail scroll inside their own panes */
+      #view-history > section:first-child { margin-top: clamp(10px, 2vh, 22px); flex: 0 0 auto; }
+      #history-grid { flex: 1 1 auto; min-height: 0; margin-top: clamp(10px, 2vh, 20px); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+      #recent-list { min-height: 0; overflow-y: auto; padding: 2px 6px 6px 2px; }
+      #detail-pane { align-self: start; max-height: 100%; overflow-y: auto; }
+      #history-empty { margin-top: clamp(10px, 2vh, 20px); }
+    }
+
+    /* Short laptop screens (about 768px high): squeeze a little more */
+    @media (min-width: 960px) and (min-height: 640px) and (max-height: 800px) {
+      .voice-card { --mic: 140px; }
+      .voice-card .bubble { min-height: 56px; max-height: 72px; }
+      #btn-demo { padding: 6px 18px; }
+      .steps li { font-size: 14px; }
+      .panel { padding: 12px 20px; }
+      .tile { font-size: 14px; }
+    }
+
     @media (prefers-reduced-motion: reduce) { .mic-ring, .wave span, .fade-in { animation: none; } }
   </style>
 </head>
@@ -284,7 +364,7 @@
             <p id="heard-line" class="mt-3 text-lg muted h-7 leading-7 truncate"></p>
             <p id="mic-status" class="mt-1 text-base muted h-6 leading-6 truncate" role="status" aria-live="polite"></p>
 
-            <div class="mt-5 grid grid-cols-2 gap-3">
+            <div class="voice-actions mt-5 grid grid-cols-2 gap-3">
               <button id="btn-gps" type="button" class="btn-outline">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                 <span id="gps-label">Use my location</span>
@@ -302,7 +382,10 @@
 
           <!-- Complaint card -->
           <section id="card" class="hidden fade-in card p-6" style="border-top: 4px solid var(--brand)">
-            <h2 id="card-title" class="text-lg font-bold uppercase tracking-wide mb-4 brand-text">Complaint card</h2>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <h2 id="card-title" class="text-lg font-bold uppercase tracking-wide brand-text truncate">Complaint card</h2>
+              <span id="field-source" class="tag-source shrink-0"></span>
+            </div>
             <dl class="space-y-4">
               <div class="p-3 rounded-2xl border" style="background: var(--bg); border-color: var(--line)">
                 <dt class="text-base muted"><span id="said-label">You said</span></dt>
