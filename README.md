@@ -1,103 +1,189 @@
-NammaVoice — Bengaluru Civic Voice Assistant
+# NammaVoice — Speak. Report. Resolve.
 
-Speak. Report. Resolve.
+A voice-first civic complaints assistant for **Bengaluru**. Residents report a problem by speaking
+in **Kannada, Hindi, English, or a mix** ("Namma street alli neeru leak aagthide"). The app
+asks short follow-up questions, finds the location, says which department it goes to, reads the
+complaint back for approval, and only then files it and gives a reference ID.
 
-NammaVoice is a voice-first civic grievance assistant built for Bengaluru citizens. It lets residents report local civic issues—such as potholes, water leaks, uncollected garbage, sewage overflows, broken streetlights, power cuts, clogged drains, and faulty traffic signals—by speaking naturally in Kannada, Hindi, or English (including code-mixed phrasing), automatically extracts the problem and location, routes it to the right Bengaluru civic agency, and generates a trackable reference ID.
+Built for a voice-first hackathon prototype. It runs **with no secret keys**.
 
-Key Features
+**Launch scope:** Bengaluru · potholes, garbage, water leaks, sewage, streetlights · Kannada, Hindi, English.
 
-Multilingual Voice-First Loop: Speaks prompts aloud and listens in Kannada (kn-IN), Hindi (hi-IN), and English (en-IN) with automatic follow-up questions (up to 2 turns) when problem details or location are missing.
+> This is a prototype. It does **not** connect to any real government system. Department names,
+> helpline numbers and SLAs are **placeholder data**, and complaints are stored locally.
 
-Zero-Key Startup & Dual Extraction Modes:
+---
 
-Basic Mode (Default, No API Key Required): Starts immediately with zero secret keys or .env file using deterministic multilingual keyword and landmark extraction.
+## Quick start
 
-AI Mode (Optional): When GEMINI_API_KEY is provided, uses Gemini structured JSON output for nuanced and code-mixed understanding, automatically falling back to Basic Mode if the key is missing or an API call fails.
+You need Python 3.12 (or Docker). **No `.env` file and no API key are required.**
 
-GPS + Reverse Geocoding & Typed Fallback: Captures browser GPS coordinates (navigator.geolocation), resolves nearby street/locality names via OpenStreetMap Nominatim, and includes direct text input, quick-issue tiles, and voice/typed correction controls.
+### Option A: Python
 
-Automated Civic Routing & Tracking: Maps complaints to the appropriate Bengaluru agency (BWSSB, GBA / Civic Road Cell, GBA Solid Waste, GBA Storm Water Drain, GBA Electrical, BESCOM, Bengaluru Traffic Police) with helpline numbers, SLA timelines, and SQLite persistence (NV-YYYYMMDD-XXXXXX).
+```bash
+python -m venv venv
 
-Project Structure
+# Windows
+venv\Scripts\activate
+# macOS / Linux
+source venv/bin/activate
 
-namma_voice/
-├── .env.example            # Optional environment variable template (no keys needed to run)
-├── Dockerfile              # Python 3.12 container running FastAPI/Uvicorn on port 3000
-├── docker-compose.yml      # Single-command startup exposing port 3000
-├── requirements.txt        # Python dependencies
-├── ai_extractor.py         # Optional Gemini structured extractor with safe None fallback
-├── app.py                  # FastAPI backend, rule-based extractor, routing, and SQLite store
-├── static/
-│   └── app.js              # Multilingual voice loop, GPS reverse geocoding, and history UI
-├── templates/
-│   └── index.html          # High-contrast responsive UI
-└── tests/
-    └── test_nammavoice.py  # Automated tests for no-key startup, fallback, and persistence
+python -m pip install -r requirements.txt
+python -m uvicorn app:app --port 3000
+```
 
+Open **http://localhost:3000** in **Chrome** (or Edge).
 
-Quick Start (Docker — Recommended)
+> On Windows, if `pip.exe` is blocked by a device policy, use `python -m pip ...` as above.
 
-NammaVoice starts cleanly with no .env file and no API keys required.
+### Option B: Docker
 
-Clone the repository:
-
-git clone <your-public-repo-url>
-cd namma_voice
-
-
-Start the application with Docker Compose:
-
+```bash
 docker compose up --build
+```
 
+Open **http://localhost:3000**.
 
-Open in your browser:
-Navigate to http://localhost:3000.
+### Try it
 
-The top-right badge will show Basic mode when running without an API key.
+1. Click **Demo mode**. It plays a short scripted conversation in the language you selected,
+   so the whole flow works with no microphone.
+2. Or tap the big mic and speak. Try: *"Water is leaking on my street"*, then answer the
+   follow-up with *"near the bus stop"*, then say *"yes"* (or *haan* / *houdu*).
+3. Open the **History** tab to see your complaint and the three sample complaints with their
+   status timelines.
 
-Click Demo mode or tap the microphone (or type into the quick-input box) to test reporting and tracking a complaint.
+The header badge shows **Basic mode** with no key, or **AI mode** when a Gemini key is set.
 
-Optional: Enabling AI Mode
+---
 
-To enable Gemini-powered extraction:
+## What it does
 
-Copy .env.example to .env:
+- **Voice conversation loop.** The app speaks, listens, asks at most **two** follow-up questions
+  (problem type, location), then reads the complaint card aloud.
+- **Explicit approval.** Nothing is filed until the user says *yes / haan / houdu* or taps the
+  big green button.
+- **Department routing.** The category maps to a department, which is said aloud
+  ("This goes to the water board"). The table is in `nammavoice/departments.py`.
+- **Location.** Browser GPS (with a nearby place name looked up through OpenStreetMap Nominatim),
+  or a landmark the user says ("near the bus stop"). It never guesses a location silently.
+- **Corrections.** After the card is read, the user can change the problem or location by voice.
+  A small typed fallback exists for people who cannot use voice right now.
+- **Reference ID and tracking.** Confirmed complaints are saved (SQLite) with an ID such as
+  `NV-BLR-BWSSB-20261128-AB12`. The **History** tab shows a status timeline
+  (Registered → Acknowledged → In progress → Resolved) and a map for complaints with GPS.
+- **Three languages everywhere.** Interface text, spoken replies and follow-up questions follow
+  the selected language.
+- **Noise and failure handling.** Unclear audio gets a gentle "please say it again", with
+  retries, instead of a guess.
 
-cp .env.example .env
+### AI mode vs Basic mode
 
+| | Basic mode (default) | AI mode |
+|---|---|---|
+| Needs | nothing | `GEMINI_API_KEY` |
+| Understands | multilingual keyword and landmark matching | Gemini structured extraction for code-mixed speech |
+| Unsure about the problem type | n/a | asks "I think this is: … Is that right?" |
+| On any failure | n/a | falls back to Basic mode automatically |
 
-Add your Google AI Studio key in .env:
+The complaint card shows a small tag: **Understood with AI** or **Basic matching**.
 
+To enable AI mode, create a `.env` file next to `app.py` (it is git-ignored):
+
+```
 GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-3.1-flash-lite
+GEMINI_MODEL=<a current model name from Google AI Studio>
+```
 
+Restart the server. See `.env.example`. If you get "Basic matching" even with a key, check the
+model name first and look for an `LLM call failed` line in the server log.
 
-Restart the container:
+---
 
-docker compose up --build
+## Browser notes
 
+- **Use Chrome or Edge.** Speech recognition is Chrome-centric and is unreliable in Firefox and Safari.
+- The microphone works on `localhost` or over HTTPS.
+- **Spoken replies need a text-to-speech voice for the language.** Kannada voices are missing on
+  many desktop setups (Microsoft Edge and Chrome on Android usually have one). If a voice is
+  missing, the app shows the text and a small note ("No voice installed for this language")
+  instead of speaking in the wrong language. To check, open DevTools and run
+  `speechSynthesis.getVoices().map(v => v.lang)`.
+- An internet connection is needed for fonts, styling, the map, GPS place-name lookup and
+  (in Chrome) speech recognition.
 
-The header badge will switch to AI mode. If the key is invalid, rate-limited, or removed, the backend seamlessly falls back to Basic mode.
+---
 
-Local Development & Running Tests
+## Privacy and third-party services
 
-python -m venv .venv
-source .venv/bin/activate   # On Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+| Service | When | What is sent |
+|---|---|---|
+| Google Gemini API | only if `GEMINI_API_KEY` is set | the spoken transcript |
+| OpenStreetMap Nominatim | when the user taps *Use my location* | GPS coordinates |
+| OpenStreetMap map embed | History detail of a complaint that has GPS | the map area for those coordinates |
+| Browser speech recognition | when the mic is used | audio, handled by the browser vendor (Chrome uses Google) |
+| Google Fonts, Tailwind CDN | page load | normal browser requests |
 
-# Run automated tests
-python -m pytest -v
+With no key set, the server sends nothing to any AI service. Complaints are stored in a local
+SQLite file (`nammavoice.db`, git-ignored).
 
-# Start the development server
-uvicorn app:app --host 0.0.0.0 --port 3000 --reload
+---
 
+## Configuration
 
-Tech Stack
+All optional.
 
-Backend: Python 3.12, FastAPI, Pydantic, Uvicorn, SQLite
+| Variable | Default | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | unset | enables AI mode |
+| `GEMINI_MODEL` | `gemini-2.0-flash` | Gemini model name (use a current one) |
+| `NAMMAVOICE_DB_PATH` | `./nammavoice.db` | where the SQLite file lives |
+| `NAMMAVOICE_SEED` | on | set to `0` to skip the three sample complaints |
 
-Frontend: Jinja2, Tailwind CSS, Vanilla JavaScript, Web Speech API (SpeechRecognition & speechSynthesis), Browser Geolocation API + OpenStreetMap Nominatim
+---
 
-AI (Optional): Google GenAI SDK (google-genai) with structured JSON schema output
+## Project structure
 
-Deployment: Docker & Docker Compose
+```
+app.py                     FastAPI app and API routes
+nammavoice/
+  extractor.py             keyword/landmark extraction (Basic mode)
+  llm.py                   Gemini extraction with automatic fallback
+  followup.py              complaint draft, follow-up questions, spoken summary
+  departments.py           category -> department table (placeholder data)
+  storage.py               SQLite storage, reference IDs, status timeline, sample data
+templates/index.html       page and styles
+static/app.js              voice loop, translations, History UI
+tests/                     pytest suite (40 tests)
+Dockerfile, docker-compose.yml, .env.example, requirements.txt
+```
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/config` | whether AI mode is on |
+| POST | `/api/analyze` | add a spoken turn to a complaint draft; returns the next question or the summary |
+| POST | `/api/complaints/confirm` | file a complete draft; returns the reference ID |
+| GET | `/api/complaints` | list complaints with status timelines |
+| GET | `/api/complaints/{id}` | one complaint |
+| GET | `/api/departments` | the (placeholder) routing table |
+| POST | `/api/extract`, `/api/understand` | extraction only |
+
+## Tests
+
+```bash
+python -m pytest -q
+```
+
+The tests never call the real Gemini API, even if a key is set in your environment.
+
+---
+
+## Not built yet
+
+- Asking by voice "what happened to my complaint?" (status data and timelines already exist)
+- 7-day follow-up / escalation message with user approval
+- Photo upload
+- Clarifying question for sewage vs water (drain or pipe)
+- Real government portal integration, user accounts and admin dashboards (out of scope)

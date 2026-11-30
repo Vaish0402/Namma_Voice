@@ -508,6 +508,12 @@
       #view-home:not(.hidden), #view-history:not(.hidden) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 
       .page-intro { margin-top: clamp(10px, 1.8vh, 20px); }
+
+      /* Fixed widths: these blocks have margin-inline:auto and sit inside flex columns, which
+         would shrink them to their content, so their size would change with the language. */
+      .layout, #history-grid, #history-empty { width: 100%; }
+      /* Heading and subtitle stay on one line in every language, so their height never changes. */
+      #page-heading, #page-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #page-heading { font-size: clamp(24px, 3.4vh, 34px); line-height: 1.15; }
       #page-sub { margin-top: 2px; font-size: clamp(14px, 1.8vh, 16px); }
 
