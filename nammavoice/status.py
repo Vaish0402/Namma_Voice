@@ -136,6 +136,12 @@ SENT: dict[LanguageCode, str] = {
     "hi": "हो गया। मैंने {dept} को रिमाइंडर भेज दिया है।",
 }
 
+ALREADY_SENT: dict[LanguageCode, str] = {
+    "en": "A reminder was already sent to {dept} {when}.",
+    "kn": "{dept} ಗೆ {when} ಜ್ಞಾಪನೆ ಈಗಾಗಲೇ ಕಳುಹಿಸಲಾಗಿದೆ.",
+    "hi": "{dept} को {when} रिमाइंडर पहले ही भेजा जा चुका है।",
+}
+
 DECLINED: dict[LanguageCode, str] = {
     "en": "Okay, I will not send it.",
     "kn": "ಸರಿ, ಕಳುಹಿಸುವುದಿಲ್ಲ.",
@@ -200,3 +206,13 @@ def escalate(
 
 def declined_message(lang: LanguageCode) -> str:
     return DECLINED[lang]
+
+
+def spoken_already_sent(
+    item: ConfirmedComplaint, lang: LanguageCode, now: Optional[datetime] = None
+) -> str:
+    """Said when the complaint already has a reminder, so the user is not left guessing."""
+    dept = SPOKEN_DEPT.get(item.department.agency_code, SPOKEN_DEPT_DEFAULT)[lang]
+    sent_at = item.escalation.created_at if item.escalation else item.created_at
+    when = _when(sent_at, lang, now or datetime.now(timezone.utc))
+    return ALREADY_SENT[lang].format(dept=dept, when=when)

@@ -116,3 +116,21 @@ def test_escalation_appears_on_complaint_endpoints():
     assert listed["escalation"] == one["escalation"]
     others = [i for i in client.get("/api/complaints").json() if i["reference_id"] != ref]
     assert all(i["escalation"] is None for i in others)
+
+
+@pytest.mark.parametrize("lang,word", [
+    ("en", "already sent"), ("kn", "ಈಗಾಗಲೇ"), ("hi", "पहले ही"),
+])
+def test_status_says_reminder_already_sent(lang, word):
+    ref = file_complaint()["reference_id"]
+    age_complaint(ref, 9)
+    client.post(f"/api/complaints/{ref}/escalate", json={"language": lang})
+    out = status(ref, language=lang)
+    assert out["escalation_offer"] is False
+    assert word in out["spoken"]
+    assert "today" in out["spoken"] or lang != "en"
+
+
+def test_status_without_reminder_does_not_mention_one():
+    ref = file_complaint()["reference_id"]
+    assert "already sent" not in status(ref)["spoken"]

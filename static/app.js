@@ -766,6 +766,8 @@ async function analyzeRequest(transcript, answerFor, extra) {
 }
 
 // "What happened to my complaint?" -> speak the status. Only asked before a draft is under way.
+// Returns false (not a status question), "listen" (a yes/no reminder offer is waiting),
+// or "done" (nothing more to ask, so the mic should stop).
 async function answerStatusQuery(text) {
   if (state.draft || state.questions > 0) return false;
   try {
@@ -779,7 +781,7 @@ async function answerStatusQuery(text) {
     if (!data.is_status_query) return false;
     state.escalationRef = data.escalation_offer ? data.reference_id : null;
     await say(data.spoken);
-    return true;
+    return data.escalation_offer ? "listen" : "done";
   } catch {
     return false;
   }
@@ -808,7 +810,7 @@ async function answerEscalation(text) {
   } catch {
     await say(t().retry);
   }
-  return true;
+  return "done";
 }
 
 async function submitComplaint() {
@@ -967,8 +969,12 @@ async function runLoop(session) {
       continue;
     }
 
-    if (await answerEscalation(text)) continue;
-    if (await answerStatusQuery(text)) continue;
+    const answered = (await answerEscalation(text)) || (await answerStatusQuery(text));
+    if (answered === "listen") continue;
+    if (answered) {
+      state.phase = "idle";
+      return;
+    }
 
     let draft;
     try {
@@ -1002,8 +1008,10 @@ async function submitTextTurn(text) {
     if (answer === "no") { beginFresh(); await say(t().restart); runLoop(session); return; }
   }
 
-  if ((await answerEscalation(cleaned)) || (await answerStatusQuery(cleaned))) {
-    if (session === state.session) runLoop(session);
+  const answered = (await answerEscalation(cleaned)) || (await answerStatusQuery(cleaned));
+  if (answered) {
+    if (answered === "listen" && session === state.session) runLoop(session);
+    else state.phase = "idle";
     return;
   }
 
