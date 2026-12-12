@@ -829,6 +829,7 @@ async function answerStatusQuery(text) {
     const data = await res.json();
     if (!data.is_status_query) return false;
     state.escalationRef = data.escalation_offer ? data.reference_id : null;
+    if (data.is_list && data.found) showTab("history");
     await say(data.spoken);
     return data.escalation_offer ? "listen" : "done";
   } catch {

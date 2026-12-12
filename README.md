@@ -69,6 +69,8 @@ The header badge shows **Basic mode** with no key, or **AI mode** when a Gemini 
   or a landmark the user says ("near the bus stop"). It never guesses a location silently.
 - **Corrections.** After the card is read, the user can change the problem or location by voice.
   A small typed fallback exists for people who cannot use voice right now.
+- **Voice for History.** Saying "read my complaints" reads out this device's complaints (newest
+  first, up to three, with their status) and opens the History tab.
 - **Duplicate detection.** Before asking for approval, the app says how many other open complaints
   of the same kind were reported at the same place (GPS within 150 m, or the same landmark),
   for example "2 others have reported this nearby". The count is also shown on the complaint card.
