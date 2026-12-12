@@ -32,6 +32,7 @@ from nammavoice.status import (
     is_overdue,
     is_status_query,
     not_found_message,
+    spoken_already_sent,
     spoken_offer,
     spoken_status,
 )
@@ -230,6 +231,8 @@ async def status_query(payload: StatusQueryRequest):
     offer = is_overdue(item)
     if offer:
         spoken = f"{spoken} {spoken_offer(item, payload.language)}"
+    elif item.escalation:
+        spoken = f"{spoken} {spoken_already_sent(item, payload.language)}"
     return {
         "is_status_query": True,
         "found": True,
