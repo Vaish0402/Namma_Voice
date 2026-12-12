@@ -31,6 +31,12 @@ def file_complaint():
     return client.post("/api/complaints/confirm", json={"draft": draft}).json()
 
 
+def status(ref, **extra):
+    return client.post(
+        "/api/status/query", json={"transcript": "status", "reference_ids": [ref], **extra}
+    ).json()
+
+
 def age_complaint(ref, days):
     """Backdate a complaint and its timeline."""
     when = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
@@ -52,9 +58,9 @@ def test_recent_and_resolved_complaints_are_not_overdue():
 
 def test_status_answer_offers_reminder_only_when_overdue():
     ref = file_complaint()["reference_id"]
-    assert client.post("/api/status/query", json={"transcript": "status"}).json()["escalation_offer"] is False
+    assert status(ref)["escalation_offer"] is False
     age_complaint(ref, 9)
-    out = client.post("/api/status/query", json={"transcript": "status"}).json()
+    out = status(ref)
     assert out["escalation_offer"] is True
     assert "reminder" in out["spoken"] and "9 days" in out["spoken"]
 
@@ -69,7 +75,7 @@ def test_approved_escalation_is_recorded_once():
 
     again = client.post(f"/api/complaints/{ref}/escalate", json={"language": "en"})
     assert again.status_code == 409
-    follow_up = client.post("/api/status/query", json={"transcript": "status"}).json()
+    follow_up = status(ref)
     assert follow_up["escalation_offer"] is False
 
 
@@ -92,7 +98,7 @@ def test_cannot_escalate_fresh_or_unknown_complaints():
 def test_offer_and_confirmation_in_selected_language(lang, word):
     ref = file_complaint()["reference_id"]
     age_complaint(ref, 9)
-    offer = client.post("/api/status/query", json={"transcript": "status", "language": lang}).json()
+    offer = status(ref, language=lang)
     assert word in offer["spoken"]
     sent = client.post(f"/api/complaints/{ref}/escalate", json={"language": lang}).json()
     assert word in sent["spoken"]

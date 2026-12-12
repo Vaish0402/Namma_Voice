@@ -169,7 +169,7 @@ Dockerfile, docker-compose.yml, .env.example, requirements.txt
 | GET | `/api/complaints` | list complaints with status timelines |
 | GET | `/api/complaints/{id}` | one complaint |
 | GET | `/api/departments` | the (placeholder) routing table |
-| POST | `/api/status/query` | answer a spoken "what happened to my complaint?" |
+| POST | `/api/status/query` | answer a spoken "what happened to my complaint?" for the complaints this browser filed (sent as `reference_ids`) |
 | POST | `/api/complaints/{id}/escalate` | after the user approves (or declines) a reminder for a complaint with no update for 7+ days |
 | POST | `/api/extract`, `/api/understand` | extraction only |
 

@@ -4,6 +4,8 @@
 const LOCALE = { en: "en-IN", kn: "kn-IN", hi: "hi-IN" };
 const MAX_QUESTIONS = 2;
 const MAX_RETRIES = 2;
+const MY_REFS_KEY = "nammavoice.myRefs";
+const MY_REFS_MAX = 20;
 
 const YES_WORDS = new Set([
   "yes", "yeah", "yep", "yup", "ok", "okay", "sure", "correct", "right", "submit",
@@ -304,9 +306,26 @@ const state = {
   historyItems: null,
   selectedRef: null,
   assistantText: "",
-  lastRef: null,
   escalationRef: null,
 };
+
+// Complaints filed from this browser, newest first. The server has no accounts,
+// so this is what makes "my complaint" mean mine.
+function myRefs() {
+  try {
+    const refs = JSON.parse(localStorage.getItem(MY_REFS_KEY) || "[]");
+    return Array.isArray(refs) ? refs.filter((r) => typeof r === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function rememberRef(ref) {
+  try {
+    const refs = [ref, ...myRefs().filter((r) => r !== ref)].slice(0, MY_REFS_MAX);
+    localStorage.setItem(MY_REFS_KEY, JSON.stringify(refs));
+  } catch { /* storage unavailable (private mode): status lookup then needs a spoken ID */ }
+}
 
 const $ = (id) => document.getElementById(id);
 const t = () => T[state.lang];
@@ -753,7 +772,7 @@ async function answerStatusQuery(text) {
     const res = await fetch("/api/status/query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ transcript: text, language: state.lang, reference_id: state.lastRef }),
+      body: JSON.stringify({ transcript: text, language: state.lang, reference_ids: myRefs() }),
     });
     if (!res.ok) return false;
     const data = await res.json();
@@ -811,7 +830,7 @@ async function submitComplaint() {
     $("receipt-msg").textContent = confirmed.confirmation_message;
     $("receipt-box").classList.remove("hidden");
     focusCard($("receipt-box"));
-    state.lastRef = confirmed.reference_id;
+    rememberRef(confirmed.reference_id);
     loadRecentComplaints();
     state.draft = null;
     await say(t().submitted);
