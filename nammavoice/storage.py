@@ -351,6 +351,20 @@ def list_complaints(
     ]
 
 
+def list_open_complaints(
+    category: str, since: datetime, db_path: Optional[Path] = None
+) -> list[ConfirmedComplaint]:
+    """Unresolved, non-sample complaints of one category filed since the given time."""
+    init_db(db_path)
+    with _connect(db_path) as conn:
+        rows = conn.execute(
+            "SELECT * FROM complaints WHERE category = ? AND status != 'RESOLVED' "
+            "AND is_sample = 0 AND created_at >= ?",
+            (category, since.isoformat()),
+        ).fetchall()
+    return [_row_to_complaint(r) for r in rows]
+
+
 def get_escalation(reference_id: str, db_path: Optional[Path] = None) -> Optional[Escalation]:
     init_db(db_path)
     with _connect(db_path) as conn:

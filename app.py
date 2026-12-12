@@ -9,6 +9,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
 from nammavoice.departments import BENGALURU_DEPARTMENTS
+from nammavoice.duplicates import count_similar
 from nammavoice.llm import LOW_CONFIDENCE, extract_best, llm_enabled
 from nammavoice.followup import (
     SPOKEN_CATEGORY,
@@ -226,6 +227,8 @@ async def analyze_complaint(payload: AnalyzeRequest):
         draft.location.longitude = payload.longitude
         draft.location.source = "gps"
 
+    # Counted before evaluate_draft so the spoken summary can mention it.
+    draft.similar_count = count_similar(draft)
     return evaluate_draft(draft)
 
 
