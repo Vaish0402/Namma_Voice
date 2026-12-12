@@ -87,8 +87,8 @@ class AnalyzeRequest(BaseModel):
 class StatusQueryRequest(BaseModel):
     transcript: str
     language: LanguageCode = "en"
-    # Reference ID this browser filed most recently, used when none is spoken
-    reference_id: Optional[str] = None
+    # Reference IDs this browser filed, newest first, used when none is spoken
+    reference_ids: list[str] = []
 
 
 class ConfirmRequest(BaseModel):
@@ -219,7 +219,7 @@ async def analyze_complaint(payload: AnalyzeRequest):
 async def status_query(payload: StatusQueryRequest):
     if not is_status_query(payload.transcript):
         return {"is_status_query": False}
-    item = find_complaint(payload.transcript, payload.reference_id)
+    item = find_complaint(payload.transcript, payload.reference_ids)
     if not item:
         return {
             "is_status_query": True,

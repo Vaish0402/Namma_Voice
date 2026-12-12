@@ -10,7 +10,6 @@ from nammavoice.storage import (
     Escalation,
     get_complaint_by_id,
     get_escalation,
-    list_complaints,
     save_escalation,
 )
 
@@ -72,19 +71,24 @@ def is_status_query(transcript: str) -> bool:
     return bool(REF_PATTERN.search(transcript)) or any(p in text for p in STATUS_PHRASES)
 
 
+MAX_DEVICE_REFS = 20
+
+
 def find_complaint(
-    transcript: str, reference_id: Optional[str] = None
+    transcript: str, reference_ids: Optional[list[str]] = None
 ) -> Optional[ConfirmedComplaint]:
-    """A spoken reference ID wins, then the ID this browser just filed, then the latest real one."""
+    """A spoken reference ID wins, then this device's own complaints, newest first.
+
+    The server has no accounts, so "mine" means the IDs the browser filed and sent along.
+    There is deliberately no global "latest complaint" fallback: it could report
+    someone else's complaint.
+    """
     spoken = REF_PATTERN.search(transcript)
-    for ref in (spoken.group(0) if spoken else None, reference_id):
-        if ref:
-            found = get_complaint_by_id(ref)
-            if found:
-                return found
-    for item in list_complaints(limit=50):
-        if not item.is_sample:
-            return item
+    candidates = ([spoken.group(0)] if spoken else []) + list(reference_ids or [])[:MAX_DEVICE_REFS]
+    for ref in candidates:
+        found = get_complaint_by_id(ref)
+        if found:
+            return found
     return None
 
 
