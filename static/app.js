@@ -111,6 +111,8 @@ const T = {
     sendBtn: "Send",
     tryLabel: "Try saying:",
     chips: ["Pothole on my road", "Garbage not collected", "Streetlight not working", "Water is leaking"],
+    tryLabel: "You can also say:",
+    tryChips: ["What happened to my complaint?", "Read my complaints", "Cancel"],
     tabHome: "Home",
     tabHistory: "History",
     historyTitle: "Past complaints",
@@ -201,6 +203,8 @@ const T = {
     sendBtn: "ಕಳುಹಿಸಿ",
     tryLabel: "ಹೀಗೆ ಹೇಳಿ ನೋಡಿ:",
     chips: ["ರಸ್ತೆಯಲ್ಲಿ ಗುಂಡಿ ಇದೆ", "ಕಸ ತೆಗೆದಿಲ್ಲ", "ಬೀದಿ ದೀಪ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ", "ನೀರು ಸೋರುತ್ತಿದೆ"],
+    tryLabel: "ನೀವು ಇದನ್ನೂ ಹೇಳಬಹುದು:",
+    tryChips: ["ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ ಏನು", "ನನ್ನ ದೂರುಗಳು", "ರದ್ದು ಮಾಡಿ"],
     tabHome: "ಮುಖ್ಯ",
     tabHistory: "ಇತಿಹಾಸ",
     historyTitle: "ಹಿಂದಿನ ದೂರುಗಳು",
@@ -291,6 +295,8 @@ const T = {
     sendBtn: "भेजें",
     tryLabel: "ऐसे बोलकर देखें:",
     chips: ["सड़क पर गड्ढा है", "कचरा नहीं उठा", "स्ट्रीट लाइट खराब है", "पानी लीक हो रहा है"],
+    tryLabel: "आप यह भी बोल सकते हैं:",
+    tryChips: ["मेरी शिकायत का क्या हुआ", "मेरी शिकायतें", "रद्द करो"],
     tabHome: "होम",
     tabHistory: "इतिहास",
     historyTitle: "पिछली शिकायतें",
@@ -415,6 +421,20 @@ function renderChips() {
   });
 }
 
+function renderTryChips() {
+  const label = $("try-label");
+  const box = $("try-chips");
+  if (!label || !box) return;
+  label.textContent = t().tryLabel;
+  box.replaceChildren();
+  (t().tryChips || []).forEach((phrase) => {
+    const chip = el("button", "chip", phrase);
+    chip.type = "button";
+    chip.addEventListener("click", () => submitTextTurn(phrase));
+    box.appendChild(chip);
+  });
+}
+
 function renderHow() {
   $("how-title").textContent = t().howTitle;
   const list = $("how-steps");
@@ -505,6 +525,7 @@ function applyLanguage(lang) {
   renderHow();
   renderTiles();
   renderChips();
+  renderTryChips();
   renderLast();
   $("mode-badge").textContent = $("mode-badge").dataset.ai === "1" ? t().badgeAi : t().badgeBasic;
   $("lbl-problem").textContent = t().lblProblem;
