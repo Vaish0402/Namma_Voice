@@ -28,12 +28,15 @@ from nammavoice.storage import (
 )
 from nammavoice.status import (
     declined_message,
+    device_complaints,
     escalate,
     find_complaint,
+    is_list_query,
     is_overdue,
     is_status_query,
     not_found_message,
     spoken_already_sent,
+    spoken_list,
     spoken_offer,
     spoken_status,
 )
@@ -234,6 +237,15 @@ async def analyze_complaint(payload: AnalyzeRequest):
 
 @app.post("/api/status/query")
 async def status_query(payload: StatusQueryRequest):
+    if is_list_query(payload.transcript):
+        items = device_complaints(payload.reference_ids)
+        return {
+            "is_status_query": True,
+            "is_list": True,
+            "found": bool(items),
+            "count": len(items),
+            "spoken": spoken_list(items, payload.language),
+        }
     if not is_status_query(payload.transcript):
         return {"is_status_query": False}
     item = find_complaint(payload.transcript, payload.reference_ids)
