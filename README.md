@@ -170,6 +170,7 @@ Dockerfile, docker-compose.yml, .env.example, requirements.txt
 | GET | `/api/complaints/{id}` | one complaint |
 | GET | `/api/departments` | the (placeholder) routing table |
 | POST | `/api/status/query` | answer a spoken "what happened to my complaint?" |
+| POST | `/api/complaints/{id}/escalate` | after the user approves (or declines) a reminder for a complaint with no update for 7+ days |
 | POST | `/api/extract`, `/api/understand` | extraction only |
 
 ## Tests
@@ -184,7 +185,6 @@ The tests never call the real Gemini API, even if a key is set in your environme
 
 ## Not built yet
 
-- 7-day follow-up / escalation message with user approval
 - Photo upload
 - Clarifying question for sewage vs water (drain or pipe)
 - Real government portal integration, user accounts and admin dashboards (out of scope)

@@ -5,7 +5,16 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from nammavoice.followup import SPOKEN_CATEGORY, LanguageCode
-from nammavoice.storage import ConfirmedComplaint, get_complaint_by_id, list_complaints
+from nammavoice.storage import (
+    ConfirmedComplaint,
+    Escalation,
+    get_complaint_by_id,
+    get_escalation,
+    list_complaints,
+    save_escalation,
+)
+
+ESCALATION_AFTER_DAYS = 7
 
 # Phrases that signal a status question. Matched on lowercased text, any language.
 STATUS_PHRASES: list[str] = [
@@ -107,3 +116,83 @@ def spoken_status(
 
 def not_found_message(lang: LanguageCode) -> str:
     return NOT_FOUND[lang]
+
+
+# ---------- 7-day escalation ----------
+
+OFFER: dict[LanguageCode, str] = {
+    "en": "There has been no update for {days} days. Shall I send a reminder to {dept}? Say yes or no.",
+    "kn": "{days} ದಿನಗಳಿಂದ ಯಾವುದೇ ಅಪ್ಡೇಟ್ ಇಲ್ಲ. {dept} ಗೆ ಜ್ಞಾಪನೆ ಕಳುಹಿಸಲೇ? ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.",
+    "hi": "{days} दिन से कोई अपडेट नहीं है। क्या मैं {dept} को रिमाइंडर भेजूं? हाँ या नहीं बोलिए।",
+}
+
+SENT: dict[LanguageCode, str] = {
+    "en": "Done. I sent a reminder to {dept}.",
+    "kn": "ಆಯಿತು. {dept} ಗೆ ಜ್ಞಾಪನೆ ಕಳುಹಿಸಿದ್ದೇನೆ.",
+    "hi": "हो गया। मैंने {dept} को रिमाइंडर भेज दिया है।",
+}
+
+DECLINED: dict[LanguageCode, str] = {
+    "en": "Okay, I will not send it.",
+    "kn": "ಸರಿ, ಕಳುಹಿಸುವುದಿಲ್ಲ.",
+    "hi": "ठीक है, मैं नहीं भेजूंगा।",
+}
+
+# The reminder text that is saved (and shown to the user) is always English: it is
+# addressed to the department, not spoken to the resident.
+ESCALATION_MESSAGE = (
+    "Reminder: complaint {ref} ({category}, {place}) was registered {days} days ago "
+    "and has had no update for {idle} days. Please review. Helpline: {helpline}."
+)
+
+
+def _parse(iso: str) -> Optional[datetime]:
+    try:
+        return datetime.fromisoformat(iso)
+    except ValueError:
+        return None
+
+
+def days_without_update(item: ConfirmedComplaint, now: Optional[datetime] = None) -> int:
+    now = now or datetime.now(timezone.utc)
+    stamps = [d for d in (_parse(e.at) for e in item.timeline) if d]
+    last = max(stamps) if stamps else _parse(item.created_at)
+    return max((now - last).days, 0) if last else 0
+
+
+def is_overdue(item: ConfirmedComplaint, now: Optional[datetime] = None) -> bool:
+    """Open, silent for 7+ days, and not escalated before."""
+    return (
+        item.status != "RESOLVED"
+        and days_without_update(item, now) >= ESCALATION_AFTER_DAYS
+        and get_escalation(item.reference_id) is None
+    )
+
+
+def spoken_offer(item: ConfirmedComplaint, lang: LanguageCode, now: Optional[datetime] = None) -> str:
+    dept = SPOKEN_DEPT.get(item.department.agency_code, SPOKEN_DEPT_DEFAULT)[lang]
+    return OFFER[lang].format(days=days_without_update(item, now), dept=dept)
+
+
+def escalate(
+    item: ConfirmedComplaint, lang: LanguageCode, now: Optional[datetime] = None
+) -> tuple[Escalation, str]:
+    """Record the approved reminder. Returns it and the spoken confirmation."""
+    now = now or datetime.now(timezone.utc)
+    created = _parse(item.created_at)
+    cat = SPOKEN_CATEGORY.get(item.category, {}).get("en", item.category.replace("_", " "))
+    message = ESCALATION_MESSAGE.format(
+        ref=item.reference_id,
+        category=cat,
+        place=item.location.display_text(),
+        days=max((now - created).days, 0) if created else 0,
+        idle=days_without_update(item, now),
+        helpline=item.department.helpline,
+    )
+    saved = save_escalation(item.reference_id, message)
+    dept = SPOKEN_DEPT.get(item.department.agency_code, SPOKEN_DEPT_DEFAULT)[lang]
+    return saved, SENT[lang].format(dept=dept)
+
+
+def declined_message(lang: LanguageCode) -> str:
+    return DECLINED[lang]
