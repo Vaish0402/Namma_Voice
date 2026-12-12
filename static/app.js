@@ -43,6 +43,7 @@ const T = {
     yesNo: "Please say yes or no.",
     tapButton: "Please tap the green button to submit.",
     restart: "Okay, let us start again. What is the problem?",
+    cancelled: "Okay, cancelled. Tap the mic whenever you want to start again.",
     gpsOk: "Got your location.",
     gpsFail: "I could not get your location. Please say a landmark.",
     noMic: "Voice is not available in this browser. Please use Chrome, or tap Demo mode.",
@@ -130,6 +131,7 @@ const T = {
     yesNo: "ದಯವಿಟ್ಟು ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.",
     tapButton: "ಸಲ್ಲಿಸಲು ಹಸಿರು ಬಟನ್ ಒತ್ತಿ.",
     restart: "ಸರಿ, ಮತ್ತೆ ಶುರು ಮಾಡೋಣ. ಏನು ಸಮಸ್ಯೆ?",
+    cancelled: "ಸರಿ, ರದ್ದುಗೊಳಿಸಿದೆ. ಮತ್ತೆ ಶುರು ಮಾಡಲು ಮೈಕ್ ಒತ್ತಿ.",
     gpsOk: "ನಿಮ್ಮ ಸ್ಥಳ ಸಿಕ್ಕಿತು.",
     gpsFail: "ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಹತ್ತಿರದ ಗುರುತು ಹೇಳಿ.",
     noMic: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇಲ್ಲ. Chrome ಬಳಸಿ ಅಥವಾ ಡೆಮೊ ಮೋಡ್ ಒತ್ತಿ.",
@@ -217,6 +219,7 @@ const T = {
     yesNo: "कृपया हाँ या नहीं बोलिए।",
     tapButton: "जमा करने के लिए हरा बटन दबाइए।",
     restart: "ठीक है, फिर से शुरू करते हैं। क्या समस्या है?",
+    cancelled: "ठीक है, रद्द कर दिया। फिर से शुरू करने के लिए माइक दबाइए।",
     gpsOk: "आपकी लोकेशन मिल गई।",
     gpsFail: "लोकेशन नहीं मिली। कोई लैंडमार्क बताइए।",
     noMic: "इस ब्राउज़र में आवाज़ नहीं चलती। Chrome इस्तेमाल करें या डेमो मोड दबाएं।",
@@ -424,7 +427,8 @@ function renderLast() {
   $("last-title").textContent = t().lastTitle;
   const body = $("last-body");
   body.replaceChildren();
-  const latest = state.historyItems && state.historyItems.find((i) => !i.is_sample);
+  const mine = new Set(myRefs());
+  const latest = state.historyItems && state.historyItems.find((i) => mine.has(i.reference_id));
   if (!latest) {
     body.appendChild(el("p", "text-base muted leading-snug", t().nothingYet));
     return;
@@ -686,6 +690,43 @@ function listen() {
       settle(null);
     }
   });
+}
+
+// Off-script commands that work at any point of filing: "cancel" and "start over".
+// Matched on the whole short utterance only, so "near the bus stop" is never a command.
+const CANCEL_WORDS = new Set([
+  "cancel", "quit", "nevermind", "रद्द", "छोड़ो", "ರದ್ದು", "ಬಿಡಿ",
+]);
+const CANCEL_PHRASES = ["never mind", "forget it", "रहने दो", "ಬೇಡ ಬಿಡಿ"];
+const RESTART_PHRASES = [
+  "start over", "start again", "restart", "from the beginning",
+  "shuru se", "phir se shuru", "फिर से शुरू", "शुरू से", "matte shuru", "ಮತ್ತೆ ಶುರು", "ಮೊದಲಿನಿಂದ",
+];
+
+function parseCommand(text) {
+  const lowered = text.toLowerCase();
+  const words = lowered.split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+  if (words.length > 5) return null;
+  if (RESTART_PHRASES.some((p) => lowered.includes(p))) return "restart";
+  if (words.some((w) => CANCEL_WORDS.has(w)) || CANCEL_PHRASES.some((p) => lowered.includes(p))) return "cancel";
+  return null;
+}
+
+// Returns "cancel", "restart" or null. Cancel ends the session; restart begins a fresh draft.
+async function handleCommand(text, session) {
+  const command = parseCommand(text);
+  if (!command || session !== state.session) return null;
+  if (command === "cancel") {
+    stopConversation();
+    resetUi();
+    state.phase = "idle";
+    state.draft = null;
+    await say(t().cancelled);
+    return "cancel";
+  }
+  beginFresh();
+  await say(t().restart);
+  return "restart";
 }
 
 function parseYesNo(text) {
@@ -969,6 +1010,10 @@ async function runLoop(session) {
       continue;
     }
 
+    const command = await handleCommand(text, session);
+    if (command === "cancel") return;
+    if (command === "restart") continue;
+
     const answered = (await answerEscalation(text)) || (await answerStatusQuery(text));
     if (answered === "listen") continue;
     if (answered) {
@@ -1006,6 +1051,13 @@ async function submitTextTurn(text) {
     const answer = parseYesNo(cleaned);
     if (answer === "yes") { await submitComplaint(); return; }
     if (answer === "no") { beginFresh(); await say(t().restart); runLoop(session); return; }
+  }
+
+  const command = await handleCommand(cleaned, session);
+  if (command === "cancel") return;
+  if (command === "restart") {
+    if (session === state.session) runLoop(session);
+    return;
   }
 
   const answered = (await answerEscalation(cleaned)) || (await answerStatusQuery(cleaned));

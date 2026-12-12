@@ -83,6 +83,9 @@ def extract_complaint_fields(text: str, lang: str = "en-IN") -> dict:
 
     best_cat: Category = "unknown"
     best_score = max(scores.values())
+    # Equal evidence for a water pipe and a drain ("water overflow", "nala"): ask, don't guess.
+    tied = {cat for cat, sc in scores.items() if sc == best_score} if best_score > 0 else set()
+    ambiguous = {"water_leak", "sewage"} <= tied
     if best_score > 0:
         for cat, sc in scores.items():
             if sc == best_score:
@@ -131,4 +134,5 @@ def extract_complaint_fields(text: str, lang: str = "en-IN") -> dict:
         "urgency": urgency,
         "missing": missing,
         "confidence": confidence,
+        "ambiguous": ambiguous,
     }

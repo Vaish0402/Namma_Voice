@@ -43,6 +43,8 @@ class ComplaintDraft(BaseModel):
     extraction_source: Literal["llm", "rules"] = "rules"
     confidence: Optional[float] = None
     needs_confirmation: bool = False
+    # Set when the words fit two categories equally; the next question tells them apart.
+    clarify: Optional[Literal["water_or_sewage"]] = None
     department: DepartmentInfo = Field(default_factory=lambda: lookup_department(None))
 
 FOLLOWUP_PROMPTS: dict[str, dict[LanguageCode, str]] = {
@@ -55,6 +57,14 @@ FOLLOWUP_PROMPTS: dict[str, dict[LanguageCode, str]] = {
         "en": "Where is it? Say a nearby landmark, or tap Use My Location.",
         "kn": "ಎಲ್ಲಿದೆ? ಹತ್ತಿರದ ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್ ಹೇಳಿ, ಅಥವಾ 'ನನ್ನ ಸ್ಥಳ' ಒತ್ತಿ.",
         "hi": "यह कहाँ है? पास का कोई लैंडमार्क बोलिए, या 'मेरी लोकेशन' दबाइए।",
+    },
+}
+
+CLARIFY_PROMPTS: dict[str, dict[LanguageCode, str]] = {
+    "water_or_sewage": {
+        "en": "Is it a leaking water pipe, or a drain or sewage problem? Say pipe or drain.",
+        "kn": "ಇದು ನೀರಿನ ಪೈಪ್ ಸೋರಿಕೆಯೇ, ಅಥವಾ ಚರಂಡಿ ಸಮಸ್ಯೆಯೇ? ಪೈಪ್ ಅಥವಾ ಚರಂಡಿ ಎಂದು ಹೇಳಿ.",
+        "hi": "क्या यह पानी की पाइप का रिसाव है, या नाली और सीवर की समस्या? पाइप या नाली बोलिए।",
     },
 }
 
@@ -146,7 +156,10 @@ def evaluate_draft(draft: ComplaintDraft) -> ComplaintDraft:
     if missing:
         first_missing = missing[0]
         lang = draft.language if draft.language in ("en", "kn", "hi") else "en"
-        draft.followup_question = FOLLOWUP_PROMPTS[first_missing][lang]
+        if first_missing == "category" and draft.clarify in CLARIFY_PROMPTS:
+            draft.followup_question = CLARIFY_PROMPTS[draft.clarify][lang]
+        else:
+            draft.followup_question = FOLLOWUP_PROMPTS[first_missing][lang]
         draft.spoken_summary = None
     else:
         draft.followup_question = None
