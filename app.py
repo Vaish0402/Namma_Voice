@@ -56,6 +56,10 @@ app = FastAPI(
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
+# Speech turns are a sentence or two; anything longer is noise or abuse.
+MAX_TRANSCRIPT_CHARS = 1000
+MAX_LIST_LIMIT = 100
+
 LOCALE_MAP: dict[str, str] = {
     "en": "en-IN",
     "kn": "kn-IN",
@@ -146,7 +150,7 @@ async def understand_endpoint(payload: UnderstandRequest):
 
 @app.post("/api/analyze", response_model=ComplaintDraft)
 async def analyze_complaint(payload: AnalyzeRequest):
-    cleaned = payload.transcript.strip()
+    cleaned = payload.transcript.strip()[:MAX_TRANSCRIPT_CHARS]
     locale = LOCALE_MAP.get(payload.language, "en-IN")
     extracted = (
         await extract_best(cleaned, lang=locale, focus=payload.answer_for) if cleaned else {}
@@ -237,6 +241,7 @@ async def analyze_complaint(payload: AnalyzeRequest):
 
 @app.post("/api/status/query")
 async def status_query(payload: StatusQueryRequest):
+    payload.transcript = payload.transcript[:MAX_TRANSCRIPT_CHARS]
     if is_list_query(payload.transcript):
         items = device_complaints(payload.reference_ids)
         return {
@@ -309,7 +314,7 @@ async def confirm_complaint(payload: ConfirmRequest):
 
 @app.get("/api/complaints", response_model=list[ConfirmedComplaint])
 async def get_recent_complaints(limit: int = 10):
-    return list_complaints(limit=limit)
+    return list_complaints(limit=max(1, min(limit, MAX_LIST_LIMIT)))
 
 
 @app.get("/api/complaints/{reference_id}", response_model=ConfirmedComplaint)

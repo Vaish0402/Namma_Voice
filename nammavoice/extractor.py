@@ -7,19 +7,19 @@ Category = Literal["water_leak", "pothole", "garbage", "sewage", "streetlight", 
 
 CATEGORY_KEYWORDS: dict[Category, list[str]] = {
     "water_leak": [
-        "water", "leak", "leaking", "pipe", "burst", "tap", "supply",
+        "water", "leak", "leaking", "leakage", "pipe", "burst", "tap", "supply",
         "neeru", "paani", "pani", "nal", "nala",
-        "ನೀರು", "ಲೀಕ್", "ಪೈಪ್", "पानी", "लीक", "पाइप",
+        "ನೀರು", "ನೀರಿನ", "ಸೋರಿಕೆ", "ಲೀಕ್", "ಪೈಪ್", "पानी", "रिसाव", "लीक", "पाइप",
     ],
     "pothole": [
         "pothole", "pit", "road", "crater", "asphalt", "bump",
         "gundi", "raste", "sadak", "gaddha", "khadda",
-        "ಗುಂಡಿ", "ರಸ್ತೆ", "गड्ढा", "सड़क",
+        "ಗುಂಡಿ", "ಗುಂಡಿಗಳು", "ರಸ್ತೆ", "गड्ढा", "सड़क",
     ],
     "garbage": [
         "garbage", "trash", "rubbish", "dump", "waste", "bin", "smell", "stink",
         "kasa", "kachra", "kachara", "kooda", "kuda",
-        "ಕಸ", "ಕೊಳೆ", "कचरा", "कूड़ा",
+        "ಕಸ", "ಕಸದ", "ಕೊಳೆ", "कचरा", "कचरे", "कूड़ा", "कूड़े",
     ],
     "sewage": [
         "sewage", "drain", "drainage", "overflow", "manhole", "gutter",
@@ -29,9 +29,25 @@ CATEGORY_KEYWORDS: dict[Category, list[str]] = {
     "streetlight": [
         "streetlight", "street light", "light", "lamp", "pole", "dark", "bulb",
         "dipa", "deepa", "laite", "batti", "andhera",
-        "ದೀಪ", "ಲೈಟ್", "ಕತ್ತಲು", "बत्ती", "लाइट", "अंधेरा",
+        "ದೀಪ", "ದೀಪದ", "ಲೈಟ್", "ಕತ್ತಲು", "बत्ती", "लाइट", "अंधेरा",
     ],
 }
+
+# Generic words that fit many complaints ("the road light is out") count for less, so a
+# specific word wins a tie.
+WEAK_KEYWORDS: dict[str, float] = {"road": 0.5, "light": 0.75}
+
+
+def _keyword_in(keyword: str, lowered: str) -> bool:
+    """Whole-word match (plural allowed) for Latin words, so "nal" is not found in "final".
+
+    Kannada and Hindi attach suffixes to the word ("ನೀರಿನ"), so those keep substring matching.
+    """
+    kw = keyword.lower()
+    if kw.isascii():
+        return re.search(rf"(?<!\w){re.escape(kw)}(?:s|es)?(?!\w)", lowered) is not None
+    return kw in lowered
+
 
 LANDMARK_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"\b([a-zA-Z\u0900-\u097F\u0C80-\u0CFF\s]{2,35}?)\s+(?:hattira|hatra|pakka|ke paas|ke pas|samip|samipa)\b", re.IGNORECASE),
@@ -66,7 +82,7 @@ def extract_complaint_fields(text: str, lang: str = "en-IN") -> dict:
 
     lowered = cleaned.lower()
 
-    scores: dict[Category, int] = {
+    scores: dict[Category, float] = {
         "water_leak": 0,
         "pothole": 0,
         "garbage": 0,
@@ -77,8 +93,8 @@ def extract_complaint_fields(text: str, lang: str = "en-IN") -> dict:
 
     for cat, keywords in CATEGORY_KEYWORDS.items():
         for kw in keywords:
-            if re.search(rf"(?<!\w){re.escape(kw.lower())}(?!\w)", lowered) or kw.lower() in lowered:
-                scores[cat] += 1
+            if _keyword_in(kw, lowered):
+                scores[cat] += WEAK_KEYWORDS.get(kw, 1.0)
                 matched_hits += 1
 
     best_cat: Category = "unknown"
