@@ -43,6 +43,8 @@ class ComplaintDraft(BaseModel):
     extraction_source: Literal["llm", "rules"] = "rules"
     confidence: Optional[float] = None
     needs_confirmation: bool = False
+    # Other open complaints of the same kind at the same place (set by the server).
+    similar_count: int = 0
     # Set when the words fit two categories equally; the next question tells them apart.
     clarify: Optional[Literal["water_or_sewage"]] = None
     department: DepartmentInfo = Field(default_factory=lambda: lookup_department(None))
@@ -91,9 +93,19 @@ SPOKEN_DEPARTMENT_DEFAULT: dict[LanguageCode, str] = {
 }
 
 SUMMARY_TEMPLATES: dict[LanguageCode, str] = {
-    "en": "{category} {place}. This goes to {dept}. Shall I submit it?",
-    "kn": "{place} {category}. ಇದು {dept} ಗೆ ಹೋಗುತ್ತದೆ. ಸಲ್ಲಿಸಲೇ?",
-    "hi": "{place} {category}। यह {dept} को जाएगा। जमा करूँ?",
+    "en": "{category} {place}. This goes to {dept}.{similar} Shall I submit it?",
+    "kn": "{place} {category}. ಇದು {dept} ಗೆ ಹೋಗುತ್ತದೆ.{similar} ಸಲ್ಲಿಸಲೇ?",
+    "hi": "{place} {category}। यह {dept} को जाएगा।{similar} जमा करूँ?",
+}
+SIMILAR_ONE: dict[LanguageCode, str] = {
+    "en": " 1 other person has reported this nearby.",
+    "kn": " ಹತ್ತಿರದಲ್ಲಿ ಇನ್ನೊಬ್ಬರು ಇದನ್ನು ವರದಿ ಮಾಡಿದ್ದಾರೆ.",
+    "hi": " पास में 1 और व्यक्ति ने इसकी शिकायत की है।",
+}
+SIMILAR_MANY: dict[LanguageCode, str] = {
+    "en": " {n} others have reported this nearby.",
+    "kn": " ಹತ್ತಿರದಲ್ಲಿ ಇನ್ನೂ {n} ಜನ ಇದನ್ನು ವರದಿ ಮಾಡಿದ್ದಾರೆ.",
+    "hi": " पास में {n} और लोगों ने इसकी शिकायत की है।",
 }
 PLACE_TEMPLATES: dict[LanguageCode, str] = {
     "en": "near {x}",
@@ -117,7 +129,11 @@ def build_spoken_summary(draft: "ComplaintDraft") -> str:
         place = PLACE_TEMPLATES[lang].format(x=place_text)
     else:
         place = PLACE_GPS[lang]
-    return SUMMARY_TEMPLATES[lang].format(category=category, place=place, dept=dept_names[lang])
+    n = draft.similar_count
+    similar = "" if n <= 0 else SIMILAR_ONE[lang] if n == 1 else SIMILAR_MANY[lang].format(n=n)
+    return SUMMARY_TEMPLATES[lang].format(
+        category=category, place=place, dept=dept_names[lang], similar=similar
+    )
 
 
 SEVERITY_KEYWORDS: dict[str, list[str]] = {

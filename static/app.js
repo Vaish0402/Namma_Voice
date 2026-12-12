@@ -99,6 +99,7 @@ const T = {
     sample: "Sample data",
     timelineTitle: "Progress",
     reminderSent: "Reminder sent to the department",
+    similar: (n) => `${n} other ${n === 1 ? "person has" : "people have"} reported this nearby`,
     verify: (c) => `I think this is: ${c}. Is that right?`,
     yesOnly: "Yes",
     sourceAi: "Understood with AI",
@@ -187,6 +188,7 @@ const T = {
     sample: "ಮಾದರಿ ಮಾಹಿತಿ",
     timelineTitle: "ಪ್ರಗತಿ",
     reminderSent: "ಇಲಾಖೆಗೆ ಜ್ಞಾಪನೆ ಕಳುಹಿಸಲಾಗಿದೆ",
+    similar: (n) => `ಹತ್ತಿರದಲ್ಲಿ ಇನ್ನೂ ${n} ಜನ ಇದನ್ನು ವರದಿ ಮಾಡಿದ್ದಾರೆ`,
     verify: (c) => `ಇದು ${c} ಎಂದು ಅನಿಸುತ್ತದೆ. ಸರಿಯೇ?`,
     yesOnly: "ಹೌದು",
     sourceAi: "AI ಮೂಲಕ ಅರ್ಥಮಾಡಿಕೊಂಡದ್ದು",
@@ -275,6 +277,7 @@ const T = {
     sample: "नमूना डेटा",
     timelineTitle: "प्रगति",
     reminderSent: "विभाग को रिमाइंडर भेजा गया",
+    similar: (n) => `पास में ${n} और लोगों ने इसकी शिकायत की है`,
     verify: (c) => `मुझे लगता है यह ${c} है। क्या यह सही है?`,
     yesOnly: "हाँ",
     sourceAi: "AI से समझा गया",
@@ -540,6 +543,11 @@ function renderDraft(draft) {
   $("field-severity").textContent = draft.severity
     ? t().urgency[draft.severity] || draft.severity
     : "—";
+  const similar = $("field-similar");
+  if (similar) {
+    similar.textContent = draft.similar_count > 0 ? t().similar(draft.similar_count) : "";
+    similar.classList.toggle("hidden", !(draft.similar_count > 0));
+  }
   const reviewing = state.phase === "confirming";
   const asking = state.phase === "verifying";
   $("yes-label").textContent = asking ? t().yesOnly : t().yes;
