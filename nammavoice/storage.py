@@ -19,6 +19,12 @@ class StatusEvent(BaseModel):
     at: str
 
 
+class Escalation(BaseModel):
+    reference_id: str
+    message: str
+    created_at: str
+
+
 class ConfirmedComplaint(BaseModel):
     reference_id: str
     is_sample: bool = False
@@ -32,6 +38,7 @@ class ConfirmedComplaint(BaseModel):
     location: LocationData
     department: DepartmentInfo
     confirmation_message: str
+    escalation: Optional[Escalation] = None
 
 
 CONFIRMATION_TEMPLATES: dict[LanguageCode, str] = {
@@ -268,7 +275,22 @@ def _timelines(conn: sqlite3.Connection, ref_ids: list[str]) -> dict[str, list[S
     return out
 
 
-def _row_to_complaint(row: sqlite3.Row, timeline: Optional[list[StatusEvent]] = None) -> ConfirmedComplaint:
+def _escalations(conn: sqlite3.Connection, ref_ids: list[str]) -> dict[str, Escalation]:
+    if not ref_ids:
+        return {}
+    marks = ",".join("?" for _ in ref_ids)
+    rows = conn.execute(
+        f"SELECT reference_id, message, created_at FROM escalations WHERE reference_id IN ({marks})",
+        ref_ids,
+    ).fetchall()
+    return {r["reference_id"]: Escalation(**dict(r)) for r in rows}
+
+
+def _row_to_complaint(
+    row: sqlite3.Row,
+    timeline: Optional[list[StatusEvent]] = None,
+    escalation: Optional[Escalation] = None,
+) -> ConfirmedComplaint:
     dept = lookup_department(row["category"])
     lang: LanguageCode = row["language"] if row["language"] in ("en", "kn", "hi") else "en"
     loc = LocationData(
@@ -291,6 +313,7 @@ def _row_to_complaint(row: sqlite3.Row, timeline: Optional[list[StatusEvent]] = 
         location=loc,
         department=dept,
         confirmation_message=_build_confirmation_message(row["reference_id"], lang, dept),
+        escalation=escalation,
     )
 
 
@@ -305,8 +328,10 @@ def get_complaint_by_id(
         ).fetchone()
         if not row:
             return None
-        timeline = _timelines(conn, [row["reference_id"]]).get(row["reference_id"], [])
-    return _row_to_complaint(row, timeline)
+        ref = row["reference_id"]
+        timeline = _timelines(conn, [ref]).get(ref, [])
+        escalation = _escalations(conn, [ref]).get(ref)
+    return _row_to_complaint(row, timeline, escalation)
 
 
 def list_complaints(
@@ -319,12 +344,11 @@ def list_complaints(
             (limit,),
         ).fetchall()
         timelines = _timelines(conn, [r["reference_id"] for r in rows])
-    return [_row_to_complaint(r, timelines.get(r["reference_id"], [])) for r in rows]
-
-class Escalation(BaseModel):
-    reference_id: str
-    message: str
-    created_at: str
+        escalations = _escalations(conn, [r["reference_id"] for r in rows])
+    return [
+        _row_to_complaint(r, timelines.get(r["reference_id"], []), escalations.get(r["reference_id"]))
+        for r in rows
+    ]
 
 
 def get_escalation(reference_id: str, db_path: Optional[Path] = None) -> Optional[Escalation]:
