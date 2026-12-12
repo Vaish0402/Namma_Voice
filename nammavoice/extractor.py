@@ -49,6 +49,28 @@ def _keyword_in(keyword: str, lowered: str) -> bool:
     return kw in lowered
 
 
+# Real civic problems the app does not handle yet. Recognised so the user is told so,
+# instead of being asked to repeat themselves.
+UNSUPPORTED_TOPICS: list[str] = [
+    "stray", "dog", "cattle", "cow", "mosquito", "tree", "fallen tree", "noise", "loudspeaker",
+    "encroachment", "footpath", "traffic", "signal", "parking", "power cut", "electricity",
+    "bescom", "hoarding", "fire", "accident", "police", "ration", "school", "hospital",
+    "ಬೀದಿ ನಾಯಿ", "ನಾಯಿ", "ಮರ", "ವಿದ್ಯುತ್", "ಸಂಚಾರ", "कुत्ते", "कुत्ता", "पेड़", "बिजली", "ट्रैफ़िक", "ट्रैफिक",
+]
+MIN_WORDS_FOR_UNSUPPORTED = 4
+
+
+def looks_unsupported(text: str) -> bool:
+    """A clear request we cannot classify: names a known unsupported topic, or is a full sentence.
+
+    Short mumbles ("uh", "hmm okay") stay plain noise so the user is just asked to repeat.
+    """
+    lowered = (text or "").lower()
+    if any(_keyword_in(topic, lowered) for topic in UNSUPPORTED_TOPICS):
+        return True
+    return len(re.findall(r"\w+", lowered)) >= MIN_WORDS_FOR_UNSUPPORTED
+
+
 LANDMARK_PATTERNS: list[re.Pattern[str]] = [
     re.compile(r"\b([a-zA-Z\u0900-\u097F\u0C80-\u0CFF\s]{2,35}?)\s+(?:hattira|hatra|pakka|ke paas|ke pas|samip|samipa)\b", re.IGNORECASE),
     re.compile(r"\b(?:near|beside|opposite|next to|around|at)\s+(?:the\s+)?([a-zA-Z0-9\u0900-\u097F\u0C80-\u0CFF\s-]{2,35})", re.IGNORECASE),
@@ -102,6 +124,10 @@ def extract_complaint_fields(text: str, lang: str = "en-IN") -> dict:
     # Equal evidence for a water pipe and a drain ("water overflow", "nala"): ask, don't guess.
     tied = {cat for cat, sc in scores.items() if sc == best_score} if best_score > 0 else set()
     ambiguous = {"water_leak", "sewage"} <= tied
+    # Only generic words ("road") matched, and the sentence is about something we do not handle
+    # ("a tree fell on the road"): do not guess a category.
+    if 0 < best_score < 1 and any(_keyword_in(t, lowered) for t in UNSUPPORTED_TOPICS):
+        best_score = 0
     if best_score > 0:
         for cat, sc in scores.items():
             if sc == best_score:

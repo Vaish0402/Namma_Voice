@@ -38,6 +38,8 @@ class ComplaintDraft(BaseModel):
     followup_question: Optional[str] = None
     is_complete: bool = False
     is_noisy: bool = False
+    # Heard clearly, but it is not one of the problems the app handles.
+    unsupported: bool = False
     spoken_summary: Optional[str] = None
     # How the last utterance was understood, and whether to double-check it with the user.
     extraction_source: Literal["llm", "rules"] = "rules"

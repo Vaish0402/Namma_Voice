@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from nammavoice.departments import BENGALURU_DEPARTMENTS
 from nammavoice.duplicates import count_similar
+from nammavoice.extractor import looks_unsupported
 from nammavoice.llm import LOW_CONFIDENCE, extract_best, llm_enabled
 from nammavoice.followup import (
     SPOKEN_CATEGORY,
@@ -182,6 +183,12 @@ async def analyze_complaint(payload: AnalyzeRequest):
         and extracted.get("category") in (None, "unknown")
         and not extracted.get("landmark")
     )
+
+    # Noise that is really a clear request for something we do not handle (stray dogs, a fallen
+    # tree): say so instead of asking the user to repeat it.
+    draft.unsupported = draft.is_noisy and looks_unsupported(cleaned)
+    if draft.unsupported:
+        draft.is_noisy = False
 
     # A location answer ("MG Road") must not change an already known category.
     keep_category = payload.answer_for == "location" and bool(draft.category)
