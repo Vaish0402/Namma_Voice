@@ -82,3 +82,42 @@ def test_hostile_text_is_stored_safely(text):
 @pytest.mark.parametrize("path", ["/api/complaints/%27%20OR%201", "/api/complaints/x"])
 def test_junk_reference_ids_404_cleanly(path):
     assert client.get(path).status_code == 404
+
+
+def analyze(text, **extra):
+    return client.post("/api/analyze", json={"transcript": text, "language": "en", **extra}).json()
+
+
+@pytest.mark.parametrize("text", [
+    "stray dogs are barking all night",
+    "a tree fell on the road",
+    "there is a power cut in my area",
+    "the footpath is blocked by shops",
+    "ನಮ್ಮ ಬೀದಿಯಲ್ಲಿ ನಾಯಿ ಕಾಟ",
+    "मेरी गली में कुत्ते बहुत हैं",
+    "please help me with something important today",
+])
+def test_clear_but_unsupported_requests_are_not_called_noise(text):
+    draft = analyze(text)
+    assert draft["unsupported"] is True
+    assert draft["is_noisy"] is False and draft["category"] is None
+
+
+@pytest.mark.parametrize("text", ["uh", "hmm okay", "yes", "asdfghjkl", "stray"])
+def test_short_mumbles_stay_noise(text):
+    draft = analyze(text)
+    if text == "stray":  # a known unsupported topic, even as one word
+        assert draft["unsupported"] is True
+    else:
+        assert draft["is_noisy"] is True and draft["unsupported"] is False
+
+
+def test_supported_problems_are_never_unsupported():
+    for text in ["water leak near the bus stop", "big pothole", "garbage dump", "street light off"]:
+        assert analyze(text)["unsupported"] is False
+
+
+def test_follow_up_answers_are_not_flagged_unsupported():
+    first = analyze("water leak")
+    reply = analyze("near the school gate", existing_draft=first, answer_for="location")
+    assert reply["unsupported"] is False and reply["is_complete"]

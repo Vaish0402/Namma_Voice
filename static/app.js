@@ -37,6 +37,7 @@ const T = {
     no: "No",
     greet: "Namaskara! Tell me your problem.",
     noisy: "Sorry, I could not hear you well. Please say it again.",
+    unsupported: "Sorry, I cannot handle that yet. I can help with water leaks, potholes, garbage, sewage and streetlights.",
     retry: "Sorry, I did not catch that. Please try again.",
     giveUp: "I am having trouble hearing. Please try Demo mode.",
     tooMany: "I could not get all the details. Please start over.",
@@ -126,6 +127,7 @@ const T = {
     no: "ಇಲ್ಲ",
     greet: "ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ.",
     noisy: "ಕ್ಷಮಿಸಿ, ಸರಿಯಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.",
+    unsupported: "ಕ್ಷಮಿಸಿ, ಇದನ್ನು ನಾನು ಇನ್ನೂ ನಿಭಾಯಿಸಲಾರೆ. ನೀರಿನ ಸೋರಿಕೆ, ರಸ್ತೆ ಗುಂಡಿ, ಕಸ, ಚರಂಡಿ ಮತ್ತು ಬೀದಿ ದೀಪದ ಸಮಸ್ಯೆಗಳಿಗೆ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ.",
     retry: "ಕ್ಷಮಿಸಿ, ಅರ್ಥವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     giveUp: "ಕೇಳಿಸಲು ತೊಂದರೆ ಆಗುತ್ತಿದೆ. ಡೆಮೊ ಮೋಡ್ ಬಳಸಿ.",
     tooMany: "ಎಲ್ಲಾ ವಿವರ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಶುರು ಮಾಡಿ.",
@@ -215,6 +217,7 @@ const T = {
     no: "नहीं",
     greet: "नमस्ते! अपनी समस्या बताइए।",
     noisy: "माफ़ कीजिए, ठीक से सुनाई नहीं दिया। फिर से बोलिए।",
+    unsupported: "माफ़ कीजिए, यह मैं अभी नहीं संभाल सकता। मैं पानी का रिसाव, सड़क का गड्ढा, कचरा, सीवर और स्ट्रीट लाइट की समस्याओं में मदद कर सकता हूँ।",
     retry: "माफ़ कीजिए, समझ नहीं आया। फिर कोशिश कीजिए।",
     giveUp: "सुनने में दिक्कत हो रही है। डेमो मोड आज़माइए।",
     tooMany: "पूरी जानकारी नहीं मिली। फिर से शुरू कीजिए।",
@@ -905,6 +908,18 @@ function stopConversation() {
 
 async function respond(draft, session) {
   if (session !== state.session) return "stop";
+
+  if (draft.unsupported) {
+    state.draft = null;
+    state.retries += 1;
+    if (state.retries > MAX_RETRIES) {
+      state.phase = "idle";
+      await say(t().giveUp);
+      return "stop";
+    }
+    await say(t().unsupported);
+    return "continue";
+  }
 
   if (draft.is_noisy) {
     state.draft = null;
