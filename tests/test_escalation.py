@@ -96,3 +96,17 @@ def test_offer_and_confirmation_in_selected_language(lang, word):
     assert word in offer["spoken"]
     sent = client.post(f"/api/complaints/{ref}/escalate", json={"language": lang}).json()
     assert word in sent["spoken"]
+
+
+def test_escalation_appears_on_complaint_endpoints():
+    ref = file_complaint()["reference_id"]
+    assert client.get(f"/api/complaints/{ref}").json()["escalation"] is None
+    age_complaint(ref, 9)
+    client.post(f"/api/complaints/{ref}/escalate", json={})
+
+    one = client.get(f"/api/complaints/{ref}").json()
+    assert ref in one["escalation"]["message"]
+    listed = next(i for i in client.get("/api/complaints").json() if i["reference_id"] == ref)
+    assert listed["escalation"] == one["escalation"]
+    others = [i for i in client.get("/api/complaints").json() if i["reference_id"] != ref]
+    assert all(i["escalation"] is None for i in others)

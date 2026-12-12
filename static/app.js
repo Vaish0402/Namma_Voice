@@ -95,6 +95,7 @@ const T = {
     noVoice: "No voice installed for this language, showing text only.",
     sample: "Sample data",
     timelineTitle: "Progress",
+    reminderSent: "Reminder sent to the department",
     verify: (c) => `I think this is: ${c}. Is that right?`,
     yesOnly: "Yes",
     sourceAi: "Understood with AI",
@@ -181,6 +182,7 @@ const T = {
     noVoice: "ಈ ಭಾಷೆಯ ಧ್ವನಿ ಇಲ್ಲ, ಪಠ್ಯ ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
     sample: "ಮಾದರಿ ಮಾಹಿತಿ",
     timelineTitle: "ಪ್ರಗತಿ",
+    reminderSent: "ಇಲಾಖೆಗೆ ಜ್ಞಾಪನೆ ಕಳುಹಿಸಲಾಗಿದೆ",
     verify: (c) => `ಇದು ${c} ಎಂದು ಅನಿಸುತ್ತದೆ. ಸರಿಯೇ?`,
     yesOnly: "ಹೌದು",
     sourceAi: "AI ಮೂಲಕ ಅರ್ಥಮಾಡಿಕೊಂಡದ್ದು",
@@ -267,6 +269,7 @@ const T = {
     noVoice: "इस भाषा की आवाज़ उपलब्ध नहीं, सिर्फ़ टेक्स्ट दिख रहा है।",
     sample: "नमूना डेटा",
     timelineTitle: "प्रगति",
+    reminderSent: "विभाग को रिमाइंडर भेजा गया",
     verify: (c) => `मुझे लगता है यह ${c} है। क्या यह सही है?`,
     yesOnly: "हाँ",
     sourceAi: "AI से समझा गया",
@@ -1136,6 +1139,18 @@ function timelineEl(item) {
   return wrap;
 }
 
+// Shows the approved reminder (if any) under the progress timeline.
+function escalationEl(item) {
+  if (!item.escalation) return null;
+  const box = el("div", "p-3 rounded-2xl border mb-5");
+  box.style.background = "var(--bg)";
+  box.style.borderColor = "var(--line)";
+  box.appendChild(el("p", "text-xs font-extrabold uppercase tracking-wide muted", t().reminderSent));
+  box.appendChild(el("p", "text-sm muted", formatDate(item.escalation.created_at)));
+  box.appendChild(el("p", "text-base mt-1", item.escalation.message));
+  return box;
+}
+
 function sampleTag() {
   return el("span", "tag-sample", t().sample);
 }
@@ -1215,6 +1230,8 @@ function renderDetail(item) {
   head.appendChild(el("span", `st shrink-0 ${STATUS_CLASS[item.status] || ""}`, t().statuses[item.status] || item.status));
   pane.appendChild(head);
   pane.appendChild(timelineEl(item));
+  const reminder = escalationEl(item);
+  if (reminder) pane.appendChild(reminder);
 
   const grid = el("div", "grid gap-3.5");
   const said = el("div", "p-3 rounded-2xl border");
