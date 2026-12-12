@@ -154,6 +154,15 @@ def init_db(db_path: Optional[Path] = None) -> None:
             )
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS escalations (
+                reference_id TEXT PRIMARY KEY,
+                message TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
         # Older complaints get a "registered" event so every timeline has a start.
         conn.execute(
             """
@@ -311,3 +320,33 @@ def list_complaints(
         ).fetchall()
         timelines = _timelines(conn, [r["reference_id"] for r in rows])
     return [_row_to_complaint(r, timelines.get(r["reference_id"], [])) for r in rows]
+
+class Escalation(BaseModel):
+    reference_id: str
+    message: str
+    created_at: str
+
+
+def get_escalation(reference_id: str, db_path: Optional[Path] = None) -> Optional[Escalation]:
+    init_db(db_path)
+    with _connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT * FROM escalations WHERE UPPER(reference_id) = UPPER(?)",
+            (reference_id.strip(),),
+        ).fetchone()
+    return Escalation(**dict(row)) if row else None
+
+
+def save_escalation(
+    reference_id: str, message: str, db_path: Optional[Path] = None
+) -> Escalation:
+    """Record an approved escalation. Nothing is sent to a real system (prototype)."""
+    init_db(db_path)
+    created_at = datetime.now(timezone.utc).isoformat()
+    with _connect(db_path) as conn:
+        conn.execute(
+            "INSERT INTO escalations (reference_id, message, created_at) VALUES (?, ?, ?)",
+            (reference_id, message, created_at),
+        )
+        conn.commit()
+    return Escalation(reference_id=reference_id, message=message, created_at=created_at)

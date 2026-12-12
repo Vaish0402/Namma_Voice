@@ -302,6 +302,7 @@ const state = {
   selectedRef: null,
   assistantText: "",
   lastRef: null,
+  escalationRef: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -535,6 +536,7 @@ function resetUi() {
   $("review-row").classList.add("hidden");
   $("type-panel").classList.add("hidden");
   $("receipt-box").classList.add("hidden");
+  state.escalationRef = null;
   setAssistant("");
   setHeard("");
   $("mic-status").textContent = "";
@@ -753,11 +755,38 @@ async function answerStatusQuery(text) {
     if (!res.ok) return false;
     const data = await res.json();
     if (!data.is_status_query) return false;
+    state.escalationRef = data.escalation_offer ? data.reference_id : null;
     await say(data.spoken);
     return true;
   } catch {
     return false;
   }
+}
+
+// The user was offered a reminder to the department; their next yes/no decides it.
+// Nothing is sent without an explicit yes.
+async function answerEscalation(text) {
+  const ref = state.escalationRef;
+  if (!ref) return false;
+  const answer = parseYesNo(text);
+  if (answer === "unclear") {
+    state.escalationRef = null;
+    return false;
+  }
+  state.escalationRef = null;
+  try {
+    const res = await fetch(`/api/complaints/${encodeURIComponent(ref)}/escalate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language: state.lang, approved: answer === "yes" }),
+    });
+    if (!res.ok) throw new Error("escalate failed");
+    const data = await res.json();
+    await say(data.spoken);
+  } catch {
+    await say(t().retry);
+  }
+  return true;
 }
 
 async function submitComplaint() {
@@ -916,6 +945,7 @@ async function runLoop(session) {
       continue;
     }
 
+    if (await answerEscalation(text)) continue;
     if (await answerStatusQuery(text)) continue;
 
     let draft;
@@ -950,7 +980,7 @@ async function submitTextTurn(text) {
     if (answer === "no") { beginFresh(); await say(t().restart); runLoop(session); return; }
   }
 
-  if (await answerStatusQuery(cleaned)) {
+  if ((await answerEscalation(cleaned)) || (await answerStatusQuery(cleaned))) {
     if (session === state.session) runLoop(session);
     return;
   }

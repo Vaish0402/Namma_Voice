@@ -20,11 +20,21 @@ from nammavoice.followup import (
 from nammavoice.storage import (
     ConfirmedComplaint,
     get_complaint_by_id,
+    get_escalation,
     init_db,
     list_complaints,
     save_complaint,
 )
-from nammavoice.status import find_complaint, is_status_query, not_found_message, spoken_status
+from nammavoice.status import (
+    declined_message,
+    escalate,
+    find_complaint,
+    is_overdue,
+    is_status_query,
+    not_found_message,
+    spoken_offer,
+    spoken_status,
+)
 
 
 @asynccontextmanager
@@ -216,13 +226,39 @@ async def status_query(payload: StatusQueryRequest):
             "found": False,
             "spoken": not_found_message(payload.language),
         }
+    spoken = spoken_status(item, payload.language)
+    offer = is_overdue(item)
+    if offer:
+        spoken = f"{spoken} {spoken_offer(item, payload.language)}"
     return {
         "is_status_query": True,
         "found": True,
         "reference_id": item.reference_id,
         "status": item.status,
-        "spoken": spoken_status(item, payload.language),
+        "escalation_offer": offer,
+        "spoken": spoken,
     }
+
+
+class EscalateRequest(BaseModel):
+    language: LanguageCode = "en"
+    # False when the user said no to the offer; nothing is recorded.
+    approved: bool = True
+
+
+@app.post("/api/complaints/{reference_id}/escalate")
+async def escalate_complaint(reference_id: str, payload: EscalateRequest):
+    item = get_complaint_by_id(reference_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Complaint reference ID not found.")
+    if not payload.approved:
+        return {"escalated": False, "spoken": declined_message(payload.language)}
+    if get_escalation(item.reference_id):
+        raise HTTPException(status_code=409, detail="Complaint was already escalated.")
+    if not is_overdue(item):
+        raise HTTPException(status_code=400, detail="Complaint is not eligible for escalation.")
+    saved, spoken = escalate(item, payload.language)
+    return {"escalated": True, "message": saved.message, "spoken": spoken}
 
 
 @app.post("/api/complaints/confirm", response_model=ConfirmedComplaint)
