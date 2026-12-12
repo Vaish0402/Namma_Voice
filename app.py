@@ -24,6 +24,7 @@ from nammavoice.storage import (
     list_complaints,
     save_complaint,
 )
+from nammavoice.status import find_complaint, is_status_query, not_found_message, spoken_status
 
 
 @asynccontextmanager
@@ -71,6 +72,13 @@ class AnalyzeRequest(BaseModel):
     correcting: Optional[str] = None
     # Typed correction fallback: a category key such as "water_leak"
     manual_category: Optional[str] = None
+
+
+class StatusQueryRequest(BaseModel):
+    transcript: str
+    language: LanguageCode = "en"
+    # Reference ID this browser filed most recently, used when none is spoken
+    reference_id: Optional[str] = None
 
 
 class ConfirmRequest(BaseModel):
@@ -195,6 +203,26 @@ async def analyze_complaint(payload: AnalyzeRequest):
         draft.location.source = "gps"
 
     return evaluate_draft(draft)
+
+
+@app.post("/api/status/query")
+async def status_query(payload: StatusQueryRequest):
+    if not is_status_query(payload.transcript):
+        return {"is_status_query": False}
+    item = find_complaint(payload.transcript, payload.reference_id)
+    if not item:
+        return {
+            "is_status_query": True,
+            "found": False,
+            "spoken": not_found_message(payload.language),
+        }
+    return {
+        "is_status_query": True,
+        "found": True,
+        "reference_id": item.reference_id,
+        "status": item.status,
+        "spoken": spoken_status(item, payload.language),
+    }
 
 
 @app.post("/api/complaints/confirm", response_model=ConfirmedComplaint)

@@ -301,6 +301,7 @@ const state = {
   historyItems: null,
   selectedRef: null,
   assistantText: "",
+  lastRef: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -740,6 +741,25 @@ async function analyzeRequest(transcript, answerFor, extra) {
   return res.json();
 }
 
+// "What happened to my complaint?" -> speak the status. Only asked before a draft is under way.
+async function answerStatusQuery(text) {
+  if (state.draft || state.questions > 0) return false;
+  try {
+    const res = await fetch("/api/status/query", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transcript: text, language: state.lang, reference_id: state.lastRef }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (!data.is_status_query) return false;
+    await say(data.spoken);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function submitComplaint() {
   const draft = state.draft;
   if (!draft || !draft.is_complete) return;
@@ -759,6 +779,7 @@ async function submitComplaint() {
     $("receipt-msg").textContent = confirmed.confirmation_message;
     $("receipt-box").classList.remove("hidden");
     focusCard($("receipt-box"));
+    state.lastRef = confirmed.reference_id;
     loadRecentComplaints();
     state.draft = null;
     await say(t().submitted);
@@ -895,6 +916,8 @@ async function runLoop(session) {
       continue;
     }
 
+    if (await answerStatusQuery(text)) continue;
+
     let draft;
     try {
       draft = await analyze(text, state.pending);
@@ -925,6 +948,11 @@ async function submitTextTurn(text) {
     const answer = parseYesNo(cleaned);
     if (answer === "yes") { await submitComplaint(); return; }
     if (answer === "no") { beginFresh(); await say(t().restart); runLoop(session); return; }
+  }
+
+  if (await answerStatusQuery(cleaned)) {
+    if (session === state.session) runLoop(session);
+    return;
   }
 
   try {
