@@ -532,10 +532,12 @@
       .voice-card .bubble { min-height: 62px; max-height: 80px; padding: 8px 14px; }
       #assistant-line { font-size: clamp(15px, 2.1vh, 19px); }
 
-      .side { min-height: 0; overflow-y: auto; gap: 14px; grid-template-rows: auto minmax(0, 1fr) auto; padding: 2px 4px 6px 2px; }
+      .side { min-height: 0; overflow-y: auto; gap: 14px; grid-template-rows: auto auto auto; align-content: start; padding: 2px 4px 6px 2px; }
       .panel { padding: clamp(14px, 1.8vh, 20px) 20px; }
-      .side .panel:nth-child(2) { display: flex; flex-direction: column; min-height: 0; }
-      .tiles { flex: 1 1 auto; min-height: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+      .side .panel:nth-child(2) { display: flex; flex-direction: column; flex-shrink: 0; }
+      /* Each side panel takes only the height it needs. Tile height follows the window height,
+         so tiles are comfortable in tall windows and still fit in short ones. */
+      .tiles { grid-template-rows: repeat(2, clamp(58px, 9vh, 104px)); }
       .tile { height: auto; min-height: 0; padding: 8px; }
 
       #view-history > section:first-child { margin-top: clamp(10px, 2vh, 18px); flex: 0 0 auto; }
