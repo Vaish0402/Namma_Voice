@@ -151,6 +151,7 @@ nammavoice/
   llm.py                   Gemini extraction with automatic fallback
   followup.py              complaint draft, follow-up questions, spoken summary
   departments.py           category -> department table (placeholder data)
+  status.py                spoken status lookup ("what happened to my complaint?")
   storage.py               SQLite storage, reference IDs, status timeline, sample data
 templates/index.html       page and styles
 static/app.js              voice loop, translations, History UI
@@ -168,6 +169,7 @@ Dockerfile, docker-compose.yml, .env.example, requirements.txt
 | GET | `/api/complaints` | list complaints with status timelines |
 | GET | `/api/complaints/{id}` | one complaint |
 | GET | `/api/departments` | the (placeholder) routing table |
+| POST | `/api/status/query` | answer a spoken "what happened to my complaint?" |
 | POST | `/api/extract`, `/api/understand` | extraction only |
 
 ## Tests
@@ -182,7 +184,6 @@ The tests never call the real Gemini API, even if a key is set in your environme
 
 ## Not built yet
 
-- Asking by voice "what happened to my complaint?" (status data and timelines already exist)
 - 7-day follow-up / escalation message with user approval
 - Photo upload
 - Clarifying question for sewage vs water (drain or pipe)
