@@ -100,12 +100,20 @@ def has_ai_key() -> bool:
     return llm_enabled()
 
 
+def asset_version() -> str:
+    """Changes whenever app.js changes, so browsers never run a stale cached copy."""
+    try:
+        return str(int(os.path.getmtime("static/app.js")))
+    except OSError:
+        return "0"
+
+
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={"ai_enabled": has_ai_key()},
+        context={"ai_enabled": has_ai_key(), "asset_version": asset_version()},
     )
 
 
@@ -152,6 +160,7 @@ async def analyze_complaint(payload: AnalyzeRequest):
         )
 
     draft.needs_confirmation = False  # set again below only if this turn is uncertain
+    draft.clarify = None  # likewise: only set when this turn fits two categories equally
     if payload.correcting == "location":
         draft.location = LocationData()
     elif payload.correcting == "category":
@@ -181,6 +190,10 @@ async def analyze_complaint(payload: AnalyzeRequest):
             draft.needs_confirmation = (draft.confidence or 0.0) < LOW_CONFIDENCE
         if not draft.severity and extracted.get("severity"):
             draft.severity = extracted["severity"]
+        # Water pipe vs drain is a coin flip: ask once. If the answer is still a tie, keep it.
+        if extracted.get("ambiguous") and payload.answer_for != "category":
+            draft.category = None
+            draft.clarify = "water_or_sewage"
 
     if payload.manual_category in SPOKEN_CATEGORY:
         draft.category = payload.manual_category
