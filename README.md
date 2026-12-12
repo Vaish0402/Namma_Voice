@@ -157,11 +157,13 @@ nammavoice/
   followup.py              complaint draft, follow-up questions, spoken summary
   departments.py           category -> department table (placeholder data)
   duplicates.py            counts similar open complaints nearby
+  zones.py                 which city corporation a place falls in (approximate data)
+  priority.py              explainable 0-100 priority score
   status.py                spoken status lookup ("what happened to my complaint?")
   storage.py               SQLite storage, reference IDs, status timeline, sample data
 templates/index.html       page and styles
 static/app.js              voice loop, translations, History UI
-tests/                     pytest suite (40 tests)
+tests/                     pytest suite
 Dockerfile, docker-compose.yml, .env.example, requirements.txt
 ```
 
@@ -172,12 +174,11 @@ Dockerfile, docker-compose.yml, .env.example, requirements.txt
 | GET | `/api/config` | whether AI mode is on |
 | POST | `/api/analyze` | add a spoken turn to a complaint draft; returns the next question or the summary |
 | POST | `/api/complaints/confirm` | file a complete draft; returns the reference ID |
-| GET | `/api/complaints` | list complaints with status timelines |
+| GET | `/api/complaints` | list complaints with status timelines; `?sort=priority` gives the open work queue, most urgent first |
 | GET | `/api/complaints/{id}` | one complaint |
 | GET | `/api/departments` | the (placeholder) routing table |
 | POST | `/api/status/query` | answer a spoken "what happened to my complaint?" for the complaints this browser filed (sent as `reference_ids`) |
 | POST | `/api/complaints/{id}/escalate` | after the user approves (or declines) a reminder for a complaint with no update for 7+ days |
-| POST | `/api/extract`, `/api/understand` | extraction only |
 
 ## Tests
 
@@ -192,5 +193,4 @@ The tests never call the real Gemini API, even if a key is set in your environme
 ## Not built yet
 
 - Photo upload
-- Clarifying question for sewage vs water (drain or pipe)
 - Real government portal integration, user accounts and admin dashboards (out of scope)

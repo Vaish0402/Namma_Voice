@@ -1,4 +1,8 @@
+from typing import Optional
+
 from pydantic import BaseModel
+
+from nammavoice.zones import ZoneInfo
 
 
 class DepartmentInfo(BaseModel):
@@ -9,6 +13,8 @@ class DepartmentInfo(BaseModel):
     helpline: str
     portal: str
     sla_hours: int
+    # Set for city-corporation work once the place is known (see zones.py).
+    zone: Optional[str] = None
 
 
 BENGALURU_DEPARTMENTS: dict[str, DepartmentInfo] = {
@@ -97,7 +103,12 @@ DEFAULT_DEPARTMENT = DepartmentInfo(
 )
 
 
-def lookup_department(category: str | None) -> DepartmentInfo:
+def lookup_department(category: str | None, zone: Optional[ZoneInfo] = None) -> DepartmentInfo:
+    """Department for a category. City-corporation (GBA) work is narrowed to the zone's corporation."""
     if not category:
-        return DEFAULT_DEPARTMENT
-    return BENGALURU_DEPARTMENTS.get(category.strip().lower(), DEFAULT_DEPARTMENT)
+        base = DEFAULT_DEPARTMENT
+    else:
+        base = BENGALURU_DEPARTMENTS.get(category.strip().lower(), DEFAULT_DEPARTMENT)
+    if zone and base.agency_code.startswith("GBA"):
+        return base.model_copy(update={"agency_name": f"{zone.name} (GBA)", "zone": zone.short})
+    return base

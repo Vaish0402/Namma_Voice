@@ -1,6 +1,8 @@
 from typing import Literal, Optional
 from pydantic import BaseModel, Field
 from nammavoice.departments import DepartmentInfo, lookup_department
+from nammavoice.priority import Priority, compute_priority
+from nammavoice.zones import resolve_zone
 
 LanguageCode = Literal["en", "kn", "hi"]
 
@@ -50,6 +52,7 @@ class ComplaintDraft(BaseModel):
     # Set when the words fit two categories equally; the next question tells them apart.
     clarify: Optional[Literal["water_or_sewage"]] = None
     department: DepartmentInfo = Field(default_factory=lambda: lookup_department(None))
+    priority: Priority = Field(default_factory=Priority)
 
 FOLLOWUP_PROMPTS: dict[str, dict[LanguageCode, str]] = {
     "category": {
@@ -87,6 +90,16 @@ SPOKEN_DEPARTMENT: dict[str, dict[LanguageCode, str]] = {
     "BWSSB": {"en": "the water board", "kn": "ನೀರು ಸರಬರಾಜು ಮಂಡಳಿ", "hi": "जल बोर्ड"},
     "BESCOM": {"en": "the electricity company", "kn": "ವಿದ್ಯುತ್ ಕಂಪನಿ", "hi": "बिजली कंपनी"},
     "BTP": {"en": "the traffic police", "kn": "ಸಂಚಾರ ಪೊಲೀಸ್", "hi": "ट्रैफ़िक पुलिस"},
+}
+SPOKEN_ZONE_CORPORATION: dict[LanguageCode, str] = {
+    "en": "the {zone} city corporation",
+    "kn": "{zone} ನಗರ ಪಾಲಿಕೆ",
+    "hi": "{zone} नगर निगम",
+}
+URGENT_NOTE: dict[LanguageCode, str] = {
+    "en": " This is marked urgent.",
+    "kn": " ಇದನ್ನು ತುರ್ತು ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.",
+    "hi": " इसे अत्यावश्यक चिह्नित किया गया है।",
 }
 SPOKEN_DEPARTMENT_DEFAULT: dict[LanguageCode, str] = {
     "en": "the city corporation",
@@ -126,6 +139,9 @@ def build_spoken_summary(draft: "ComplaintDraft") -> str:
     cat_names = SPOKEN_CATEGORY.get(draft.category or "")
     category = cat_names[lang] if cat_names else (draft.category or "").replace("_", " ")
     dept_names = SPOKEN_DEPARTMENT.get(draft.department.agency_code, SPOKEN_DEPARTMENT_DEFAULT)
+    dept_text = dept_names[lang]
+    if draft.department.zone and draft.department.agency_code not in SPOKEN_DEPARTMENT:
+        dept_text = SPOKEN_ZONE_CORPORATION[lang].format(zone=draft.department.zone)
     place_text = (draft.location.landmark or draft.location.area or "").strip()
     if place_text:
         place = PLACE_TEMPLATES[lang].format(x=place_text)
@@ -133,8 +149,10 @@ def build_spoken_summary(draft: "ComplaintDraft") -> str:
         place = PLACE_GPS[lang]
     n = draft.similar_count
     similar = "" if n <= 0 else SIMILAR_ONE[lang] if n == 1 else SIMILAR_MANY[lang].format(n=n)
+    if draft.priority.level == "critical":
+        similar += URGENT_NOTE[lang]
     return SUMMARY_TEMPLATES[lang].format(
-        category=category, place=place, dept=dept_names[lang], similar=similar
+        category=category, place=place, dept=dept_text, similar=similar
     )
 
 
@@ -169,7 +187,17 @@ def evaluate_draft(draft: ComplaintDraft) -> ComplaintDraft:
 
     draft.missing_fields = missing
     draft.is_complete = len(missing) == 0
-    draft.department = lookup_department(draft.category)
+    loc = draft.location
+    draft.department = lookup_department(
+        draft.category, resolve_zone(loc.landmark, loc.area, loc.latitude, loc.longitude)
+    )
+    draft.priority = compute_priority(
+        draft.category,
+        draft.severity,
+        draft.transcript,
+        similar_count=draft.similar_count,
+        sla_hours=draft.department.sla_hours,
+    )
 
     if missing:
         first_missing = missing[0]

@@ -47,11 +47,11 @@ def test_empty_or_noisy_input():
 def test_api_endpoints_without_env():
     cfg = client.get("/api/config")
     assert cfg.status_code == 200
-    assert cfg.json()["llm"] is False
+    assert cfg.json()["ai_enabled"] is False
 
     out = client.post(
-        "/api/understand",
-        json={"text": "Namma street alli neeru leak aagthide, bus stop hattira", "lang": "kn-IN"},
+        "/api/analyze",
+        json={"transcript": "Namma street alli neeru leak aagthide, bus stop hattira", "language": "kn"},
     )
     assert out.status_code == 200
     assert out.json()["category"] == "water_leak"

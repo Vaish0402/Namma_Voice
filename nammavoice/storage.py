@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field
 
 from nammavoice.departments import DepartmentInfo, lookup_department
 from nammavoice.followup import ComplaintDraft, LanguageCode, LocationData
+from nammavoice.priority import Priority, compute_priority
+from nammavoice.zones import resolve_zone
 
 
 STATUS_FLOW = ["REGISTERED", "ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED"]
@@ -39,6 +41,7 @@ class ConfirmedComplaint(BaseModel):
     department: DepartmentInfo
     confirmation_message: str
     escalation: Optional[Escalation] = None
+    priority: Priority = Field(default_factory=Priority)
 
 
 CONFIRMATION_TEMPLATES: dict[LanguageCode, str] = {
@@ -151,6 +154,8 @@ def init_db(db_path: Optional[Path] = None) -> None:
         columns = {row["name"] for row in conn.execute("PRAGMA table_info(complaints)")}
         if "is_sample" not in columns:
             conn.execute("ALTER TABLE complaints ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0")
+        if "similar_count" not in columns:
+            conn.execute("ALTER TABLE complaints ADD COLUMN similar_count INTEGER NOT NULL DEFAULT 0")
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS status_history (
@@ -208,7 +213,10 @@ def save_complaint(
         raise ValueError("Cannot confirm an incomplete complaint draft.")
 
     init_db(db_path)
-    dept = lookup_department(draft.category)
+    loc = draft.location
+    dept = lookup_department(
+        draft.category, resolve_zone(loc.landmark, loc.area, loc.latitude, loc.longitude)
+    )
     ref_id = generate_reference_id(dept.agency_code)
     created_at = datetime.now(timezone.utc).isoformat()
     lang: LanguageCode = draft.language if draft.language in ("en", "kn", "hi") else "en"
@@ -219,8 +227,8 @@ def save_complaint(
             INSERT INTO complaints (
                 reference_id, status, created_at, transcript, language,
                 category, severity, landmark, area, latitude, longitude,
-                location_source, agency_code, helpline
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                location_source, agency_code, helpline, similar_count
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 ref_id,
@@ -237,6 +245,7 @@ def save_complaint(
                 draft.location.source,
                 dept.agency_code,
                 dept.helpline,
+                max(0, draft.similar_count),
             ),
         )
         conn.execute(
@@ -257,6 +266,7 @@ def save_complaint(
         location=draft.location,
         department=dept,
         confirmation_message=_build_confirmation_message(ref_id, lang, dept),
+        priority=draft.priority,
     )
 
 
@@ -291,7 +301,6 @@ def _row_to_complaint(
     timeline: Optional[list[StatusEvent]] = None,
     escalation: Optional[Escalation] = None,
 ) -> ConfirmedComplaint:
-    dept = lookup_department(row["category"])
     lang: LanguageCode = row["language"] if row["language"] in ("en", "kn", "hi") else "en"
     loc = LocationData(
         landmark=row["landmark"],
@@ -299,6 +308,24 @@ def _row_to_complaint(
         latitude=row["latitude"],
         longitude=row["longitude"],
         source=row["location_source"],
+    )
+    dept = lookup_department(
+        row["category"], resolve_zone(loc.landmark, loc.area, loc.latitude, loc.longitude)
+    )
+    try:
+        age_hours = (
+            datetime.now(timezone.utc) - datetime.fromisoformat(row["created_at"])
+        ).total_seconds() / 3600
+    except ValueError:
+        age_hours = 0.0
+    priority = compute_priority(
+        row["category"],
+        row["severity"],
+        row["transcript"],
+        similar_count=row["similar_count"],
+        age_hours=age_hours,
+        sla_hours=dept.sla_hours,
+        resolved=row["status"] == "RESOLVED",
     )
     return ConfirmedComplaint(
         reference_id=row["reference_id"],
@@ -314,6 +341,7 @@ def _row_to_complaint(
         department=dept,
         confirmation_message=_build_confirmation_message(row["reference_id"], lang, dept),
         escalation=escalation,
+        priority=priority,
     )
 
 

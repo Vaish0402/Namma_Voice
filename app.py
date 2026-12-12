@@ -68,16 +68,6 @@ LOCALE_MAP: dict[str, str] = {
 }
 
 
-class ExtractRequest(BaseModel):
-    transcript: str
-    language: LanguageCode = "en"
-
-
-class UnderstandRequest(BaseModel):
-    text: str
-    lang: str = "en-IN"
-
-
 class AnalyzeRequest(BaseModel):
     transcript: str = ""
     language: LanguageCode = "en"
@@ -105,10 +95,6 @@ class ConfirmRequest(BaseModel):
     draft: ComplaintDraft
 
 
-def has_ai_key() -> bool:
-    return llm_enabled()
-
-
 def asset_version() -> str:
     """Changes whenever app.js changes, so browsers never run a stale cached copy."""
     try:
@@ -122,31 +108,19 @@ async def index(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={"ai_enabled": has_ai_key(), "asset_version": asset_version()},
+        context={"ai_enabled": llm_enabled(), "asset_version": asset_version()},
     )
 
 
 @app.get("/api/config")
 async def get_config():
-    ai_enabled = has_ai_key()
+    ai_enabled = llm_enabled()
     return {
-        "llm": ai_enabled,
         "ai_enabled": ai_enabled,
         "mode": "ai" if ai_enabled else "basic",
         "banner": "AI extraction enabled" if ai_enabled else "AI key not set, using basic mode",
         "supported_languages": ["kn", "hi", "en"],
     }
-
-
-@app.post("/api/extract")
-async def extract_endpoint(payload: ExtractRequest):
-    locale = LOCALE_MAP.get(payload.language, "en-IN")
-    return await extract_best(payload.transcript, lang=locale)
-
-
-@app.post("/api/understand")
-async def understand_endpoint(payload: UnderstandRequest):
-    return await extract_best(payload.text, lang=payload.lang)
 
 
 @app.post("/api/analyze", response_model=ComplaintDraft)
@@ -306,7 +280,10 @@ async def escalate_complaint(reference_id: str, payload: EscalateRequest):
 
 @app.post("/api/complaints/confirm", response_model=ConfirmedComplaint)
 async def confirm_complaint(payload: ConfirmRequest):
-    evaluated = evaluate_draft(payload.draft.model_copy(deep=True))
+    draft = payload.draft.model_copy(deep=True)
+    # Recounted here: the client's number is never trusted for ranking.
+    draft.similar_count = count_similar(draft)
+    evaluated = evaluate_draft(draft)
     if not evaluated.is_complete:
         raise HTTPException(
             status_code=400,
@@ -320,8 +297,15 @@ async def confirm_complaint(payload: ConfirmRequest):
 
 
 @app.get("/api/complaints", response_model=list[ConfirmedComplaint])
-async def get_recent_complaints(limit: int = 10):
-    return list_complaints(limit=max(1, min(limit, MAX_LIST_LIMIT)))
+async def get_recent_complaints(limit: int = 10, sort: str = "recent"):
+    """Newest first by default. sort=priority gives a department work queue: most urgent first."""
+    n = max(1, min(limit, MAX_LIST_LIMIT))
+    if sort == "priority":
+        # Rank everything open, then cut to the limit, so an urgent old complaint is not missed.
+        items = [c for c in list_complaints(limit=MAX_LIST_LIMIT) if c.status != "RESOLVED"]
+        items.sort(key=lambda c: (-c.priority.score, c.created_at))
+        return items[:n]
+    return list_complaints(limit=n)
 
 
 @app.get("/api/complaints/{reference_id}", response_model=ConfirmedComplaint)

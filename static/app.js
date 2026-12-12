@@ -51,6 +51,9 @@ const T = {
     submitted: "Done. Your complaint is registered. Your reference number is on the screen.",
     submitFail: "Sorry, I could not submit. Please start over.",
     urgency: { low: "Low", medium: "Medium", high: "High" },
+    prioLabel: "Priority",
+    prioLevels: { critical: "Critical", high: "High", medium: "Medium", low: "Low", closed: "Closed" },
+    prioReasons: { hazard: "hazardous problem", high_urgency: "marked urgent", danger: "safety risk mentioned", duplicates: "reported by others", overdue: "past its target time" },
     heard: "You said:",
     cardTitle: "Complaint card",
     said: "You said",
@@ -69,7 +72,6 @@ const T = {
     lblUrgency: "Urgency",
     lblLocation: "Location",
     lblGoesTo: "Goes to",
-    lblPlaceholder: "",
     registered: "Complaint registered",
     keepAsIs: "Keep as is",
     editProblem: "Problem",
@@ -109,7 +111,6 @@ const T = {
     placeholder: "Your words will appear here…",
     typePlaceholder: "Or type your complaint here…",
     sendBtn: "Send",
-    tryLabel: "Try saying:",
     chips: ["Pothole on my road", "Garbage not collected", "Streetlight not working", "Water is leaking"],
     tryLabel: "You can also say:",
     tryChips: ["What happened to my complaint?", "Read my complaints", "Cancel"],
@@ -143,6 +144,9 @@ const T = {
     submitted: "ಆಯಿತು. ನಿಮ್ಮ ದೂರು ನೋಂದಾಯಿಸಲಾಗಿದೆ. ಸಂಖ್ಯೆ ಪರದೆಯಲ್ಲಿದೆ.",
     submitFail: "ಕ್ಷಮಿಸಿ, ಸಲ್ಲಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಶುರು ಮಾಡಿ.",
     urgency: { low: "ಕಡಿಮೆ", medium: "ಮಧ್ಯಮ", high: "ಹೆಚ್ಚು" },
+    prioLabel: "ಆದ್ಯತೆ",
+    prioLevels: { critical: "ಅತಿ ತುರ್ತು", high: "ಹೆಚ್ಚು", medium: "ಮಧ್ಯಮ", low: "ಕಡಿಮೆ", closed: "ಮುಕ್ತಾಯ" },
+    prioReasons: { hazard: "ಅಪಾಯಕಾರಿ ಸಮಸ್ಯೆ", high_urgency: "ತುರ್ತು ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ", danger: "ಸುರಕ್ಷತಾ ಅಪಾಯ", duplicates: "ಇತರರೂ ವರದಿ ಮಾಡಿದ್ದಾರೆ", overdue: "ಗುರಿ ಸಮಯ ಮೀರಿದೆ" },
     heard: "ನೀವು ಹೇಳಿದ್ದು:",
     cardTitle: "ದೂರು ಕಾರ್ಡ್",
     said: "ನೀವು ಹೇಳಿದ್ದು",
@@ -161,7 +165,6 @@ const T = {
     lblUrgency: "ತುರ್ತು",
     lblLocation: "ಸ್ಥಳ",
     lblGoesTo: "ಇವರಿಗೆ ಹೋಗುತ್ತದೆ",
-    lblPlaceholder: "",
     registered: "ದೂರು ನೋಂದಾಯಿಸಲಾಗಿದೆ",
     keepAsIs: "ಹಾಗೆಯೇ ಇರಲಿ",
     editProblem: "ಸಮಸ್ಯೆ",
@@ -201,7 +204,6 @@ const T = {
     placeholder: "ನೀವು ಹೇಳಿದ್ದು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ…",
     typePlaceholder: "ಅಥವಾ ನಿಮ್ಮ ದೂರನ್ನು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ…",
     sendBtn: "ಕಳುಹಿಸಿ",
-    tryLabel: "ಹೀಗೆ ಹೇಳಿ ನೋಡಿ:",
     chips: ["ರಸ್ತೆಯಲ್ಲಿ ಗುಂಡಿ ಇದೆ", "ಕಸ ತೆಗೆದಿಲ್ಲ", "ಬೀದಿ ದೀಪ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ", "ನೀರು ಸೋರುತ್ತಿದೆ"],
     tryLabel: "ನೀವು ಇದನ್ನೂ ಹೇಳಬಹುದು:",
     tryChips: ["ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ ಏನು", "ನನ್ನ ದೂರುಗಳು", "ರದ್ದು ಮಾಡಿ"],
@@ -235,6 +237,9 @@ const T = {
     submitted: "हो गया। आपकी शिकायत दर्ज हो गई। नंबर स्क्रीन पर है।",
     submitFail: "माफ़ कीजिए, जमा नहीं हो सका। फिर से शुरू कीजिए।",
     urgency: { low: "कम", medium: "मध्यम", high: "ज़्यादा" },
+    prioLabel: "प्राथमिकता",
+    prioLevels: { critical: "अत्यावश्यक", high: "ऊँची", medium: "मध्यम", low: "कम", closed: "बंद" },
+    prioReasons: { hazard: "ख़तरनाक समस्या", high_urgency: "अत्यावश्यक चिह्नित", danger: "सुरक्षा जोखिम", duplicates: "दूसरों ने भी शिकायत की", overdue: "लक्ष्य समय से देर" },
     heard: "आपने कहा:",
     cardTitle: "शिकायत कार्ड",
     said: "आपने कहा",
@@ -253,7 +258,6 @@ const T = {
     lblUrgency: "गंभीरता",
     lblLocation: "जगह",
     lblGoesTo: "इन्हें जाएगी",
-    lblPlaceholder: "",
     registered: "शिकायत दर्ज हो गई",
     keepAsIs: "जैसा है वैसा रहने दें",
     editProblem: "समस्या",
@@ -293,7 +297,6 @@ const T = {
     placeholder: "आपके शब्द यहाँ दिखेंगे…",
     typePlaceholder: "या अपनी शिकायत यहाँ लिखें…",
     sendBtn: "भेजें",
-    tryLabel: "ऐसे बोलकर देखें:",
     chips: ["सड़क पर गड्ढा है", "कचरा नहीं उठा", "स्ट्रीट लाइट खराब है", "पानी लीक हो रहा है"],
     tryLabel: "आप यह भी बोल सकते हैं:",
     tryChips: ["मेरी शिकायत का क्या हुआ", "मेरी शिकायतें", "रद्द करो"],
@@ -532,7 +535,6 @@ function applyLanguage(lang) {
   $("lbl-urgency").textContent = t().lblUrgency;
   $("lbl-location").textContent = t().lblLocation;
   $("lbl-goesto").textContent = t().lblGoesTo;
-  $("lbl-placeholder").textContent = t().lblPlaceholder;
   $("receipt-title").textContent = t().registered;
   $("lbl-edit-category").textContent = t().editProblem;
   $("lbl-edit-location").textContent = t().editLocation;
@@ -542,6 +544,13 @@ function applyLanguage(lang) {
   setMic(state.recognition !== null);
   if (state.draft && !$("card").classList.contains("hidden")) renderDraft(state.draft);
   if (state.historyItems) renderHistory();
+}
+
+function priorityText(p, withReasons) {
+  if (!p || !p.level) return "";
+  const base = `${t().prioLabel}: ${t().prioLevels[p.level] || p.level} (${p.score}/100)`;
+  const why = (p.reasons || []).map((r) => t().prioReasons[r]).filter(Boolean);
+  return withReasons && why.length ? `${base} — ${why.join(", ")}` : base;
 }
 
 function renderDraft(draft) {
@@ -567,6 +576,7 @@ function renderDraft(draft) {
   $("field-severity").textContent = draft.severity
     ? t().urgency[draft.severity] || draft.severity
     : "—";
+  if ($("field-priority")) $("field-priority").textContent = priorityText(draft.priority, true);
   const similar = $("field-similar");
   if (similar) {
     similar.textContent = draft.similar_count > 0 ? t().similar(draft.similar_count) : "";
@@ -1367,6 +1377,8 @@ function renderDetail(item) {
   grid.appendChild(detailRow(t().lblLocation, placeText(item)));
   grid.appendChild(detailRow(t().lblGoesTo, `${item.department.agency_name} (${item.department.helpline})`));
   grid.appendChild(detailRow(t().lblUrgency, t().urgency[item.severity] || item.severity));
+  const prio = priorityText(item.priority, true);
+  if (prio) grid.appendChild(detailRow(t().prioLabel, prio));
   grid.appendChild(el("p", "text-xs font-mono muted break-all", item.reference_id));
   pane.appendChild(grid);
 

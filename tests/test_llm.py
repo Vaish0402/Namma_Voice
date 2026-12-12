@@ -54,9 +54,9 @@ def test_placeholder_key_counts_as_no_key(monkeypatch):
 
 
 def test_config_banner_follows_key(monkeypatch):
-    assert client.get("/api/config").json()["llm"] is False
+    assert client.get("/api/config").json()["ai_enabled"] is False
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
-    assert client.get("/api/config").json()["llm"] is True
+    assert client.get("/api/config").json()["ai_enabled"] is True
 
 
 def test_network_error_falls_back_and_pauses_llm(with_key, monkeypatch):
