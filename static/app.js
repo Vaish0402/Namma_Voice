@@ -110,9 +110,6 @@ const T = {
       drains: { label: "Drains", say: "Drain is overflowing" },
       other: { label: "Something else", say: null },
     },
-    lastTitle: "Your last report",
-    nothingYet: "Nothing yet. Tap the mic to report an issue.",
-    viewHistory: "View history",
     footer: "Made for Bengaluru",
     reportFirst: "Report your first issue",
     close: "Close",
@@ -126,13 +123,55 @@ const T = {
     sourceAi: "Understood with AI",
     sourceRules: "Basic matching",
     micProcessing: "Processing…",
-    tryLabel: "You can also say:",
-    tryChips: ["What happened to my complaint?", "Read my complaints", "Cancel"],
     tabHome: "Home",
     tabHistory: "History",
     historyTitle: "Past complaints",
     refresh: "Refresh",
     noHistory: "No complaints yet. Speak one from the Home tab.",
+    // --- redesign copy ---
+    pageEyebrow: "BENGALURU / CIVIC REPORTING",
+    heroEyebrow: "Report by voice",
+    heroTitle: "Tell us what happened.",
+    heroExample: "Try saying “There’s a water leak near the Jayanagar bus stand.”",
+    tapSpeak: "Tap to speak",
+    typeInstead: "Type instead",
+    howFoot: "Already reported an issue?",
+    howReports: "My reports",
+    vpStep: "NEW REPORT / STEP 01 OF 03",
+    vpTitle: "Listening…",
+    vpSub: "Tell us what happened and where.",
+    vpState: "Listening",
+    vpStateDemo: "Demo audio",
+    vpStateLive: "Live microphone",
+    vpSpeaking: "Speaking",
+    vpThinking: "Understanding…",
+    vpPaused: "Paused",
+    popupClose: "Close",
+    tpStep: "NEW REPORT / STEP 01 OF 03",
+    tpTitle: "Type your report",
+    tpSub: "Say what happened and where.",
+    tpPlaceholder: "For example: There’s a water leak near the Jayanagar bus stand.",
+    tpVoice: "Use voice instead",
+    tpSend: "Review",
+    pageHeading: "What needs fixing near you?",
+    subtitle: "Report a civic issue in Kannada, Hindi or English.",
+    howTitle: "How it works",
+    howSteps: [["Describe the issue", " Speak or type what happened."], ["Check the details", " Confirm the issue and its location."], ["Submit and track", " Get a reference ID to follow updates."]],
+    commonTitle: "Start with a common issue",
+    footer: "NammaVoice / Bengaluru civic reporting",
+    tagline: "Bengaluru civic reporting",
+    tabHome: "Report an issue",
+    tabHistory: "My reports",
+    micIdle: "Tap to speak",
+    historyTitle: "My reports",
+    searchPlaceholder: "Search by ID, issue or place…",
+    noHistory: "No reports yet. Report an issue to see it here.",
+    latestUpdate: "Latest update",
+    lblDept: "Responsible department",
+    backToReports: "Back to my reports",
+    reportFirst: "Report an issue",
+    statusHelp: {"REGISTERED": "Report received · Awaiting department acknowledgment", "ACKNOWLEDGED": "Acknowledged · The department has seen your report", "IN_PROGRESS": "In progress · The department is working on it", "RESOLVED": "Resolved · The department marked this as done"},
+    close: "Back to my reports",
   },
   kn: {
     subtitle: "ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೇಳಿ",
@@ -217,9 +256,6 @@ const T = {
       drains: { label: "ಚರಂಡಿ", say: "ಚರಂಡಿ ತುಂಬಿ ಹರಿಯುತ್ತಿದೆ" },
       other: { label: "ಬೇರೆ", say: null },
     },
-    lastTitle: "ನಿಮ್ಮ ಕೊನೆಯ ದೂರು",
-    nothingYet: "ಇನ್ನೂ ಇಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ದೂರು ನೀಡಿ.",
-    viewHistory: "ಇತಿಹಾಸ ನೋಡಿ",
     footer: "ಬೆಂಗಳೂರಿಗಾಗಿ ತಯಾರಿಸಲಾಗಿದೆ",
     reportFirst: "ನಿಮ್ಮ ಮೊದಲ ದೂರು ನೀಡಿ",
     close: "ಮುಚ್ಚಿ",
@@ -233,13 +269,55 @@ const T = {
     sourceAi: "AI ಮೂಲಕ ಅರ್ಥಮಾಡಿಕೊಂಡದ್ದು",
     sourceRules: "ಮೂಲ ಹೊಂದಾಣಿಕೆ",
     micProcessing: "ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇನೆ…",
-    tryLabel: "ನೀವು ಇದನ್ನೂ ಹೇಳಬಹುದು:",
-    tryChips: ["ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ ಏನು", "ನನ್ನ ದೂರುಗಳು", "ರದ್ದು ಮಾಡಿ"],
     tabHome: "ಮುಖ್ಯ",
     tabHistory: "ಇತಿಹಾಸ",
     historyTitle: "ಹಿಂದಿನ ದೂರುಗಳು",
     refresh: "ರಿಫ್ರೆಶ್",
     noHistory: "ಇನ್ನೂ ದೂರುಗಳಿಲ್ಲ. ಮುಖ್ಯ ಪುಟದಲ್ಲಿ ಮಾತನಾಡಿ.",
+    // --- redesign copy ---
+    pageEyebrow: "ಬೆಂಗಳೂರು / ನಾಗರಿಕ ದೂರು",
+    heroEyebrow: "ಧ್ವನಿಯಲ್ಲಿ ದೂರು ನೀಡಿ",
+    heroTitle: "ಏನಾಯಿತು ಎಂದು ಹೇಳಿ.",
+    heroExample: "ಹೀಗೆ ಹೇಳಿ: “ಜಯನಗರ ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ ನೀರು ಸೋರುತ್ತಿದೆ.”",
+    tapSpeak: "ಮಾತನಾಡಲು ಒತ್ತಿ",
+    typeInstead: "ಟೈಪ್ ಮಾಡಿ",
+    howFoot: "ಈಗಾಗಲೇ ದೂರು ನೀಡಿದ್ದೀರಾ?",
+    howReports: "ನನ್ನ ದೂರುಗಳು",
+    vpStep: "ಹೊಸ ದೂರು / ಹಂತ 01 / 03",
+    vpTitle: "ಕೇಳುತ್ತಿದ್ದೇನೆ…",
+    vpSub: "ಏನಾಯಿತು, ಎಲ್ಲಿ ಎಂದು ಹೇಳಿ.",
+    vpState: "ಕೇಳುತ್ತಿದೆ",
+    vpStateDemo: "ಡೆಮೊ ಆಡಿಯೋ",
+    vpStateLive: "ನೇರ ಮೈಕ್",
+    vpSpeaking: "ಮಾತನಾಡುತ್ತಿದೆ",
+    vpThinking: "ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ…",
+    vpPaused: "ನಿಲ್ಲಿಸಲಾಗಿದೆ",
+    popupClose: "ಮುಚ್ಚಿ",
+    tpStep: "ಹೊಸ ದೂರು / ಹಂತ 01 / 03",
+    tpTitle: "ನಿಮ್ಮ ದೂರು ಟೈಪ್ ಮಾಡಿ",
+    tpSub: "ಏನಾಯಿತು, ಎಲ್ಲಿ ಎಂದು ಬರೆಯಿರಿ.",
+    tpPlaceholder: "ಉದಾಹರಣೆ: ಜಯನಗರ ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ ನೀರು ಸೋರುತ್ತಿದೆ.",
+    tpVoice: "ಧ್ವನಿ ಬಳಸಿ",
+    tpSend: "ಪರಿಶೀಲಿಸಿ",
+    pageHeading: "ನಿಮ್ಮ ಹತ್ತಿರ ಏನು ಸರಿಪಡಿಸಬೇಕು?",
+    subtitle: "ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ದೂರು ನೀಡಿ.",
+    howTitle: "ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
+    howSteps: [["ಸಮಸ್ಯೆ ಹೇಳಿ", " ಏನಾಯಿತು ಎಂದು ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ."], ["ವಿವರ ಪರಿಶೀಲಿಸಿ", " ಸಮಸ್ಯೆ ಮತ್ತು ಸ್ಥಳವನ್ನು ದೃಢಪಡಿಸಿ."], ["ಸಲ್ಲಿಸಿ, ಟ್ರ್ಯಾಕ್ ಮಾಡಿ", " ಅಪ್‌ಡೇಟ್ ನೋಡಲು ಸಂಖ್ಯೆ ಪಡೆಯಿರಿ."]],
+    commonTitle: "ಸಾಮಾನ್ಯ ಸಮಸ್ಯೆಯಿಂದ ಪ್ರಾರಂಭಿಸಿ",
+    footer: "ನಮ್ಮ ಧ್ವನಿ / ಬೆಂಗಳೂರು ನಾಗರಿಕ ದೂರು",
+    tagline: "ಬೆಂಗಳೂರು ನಾಗರಿಕ ದೂರು",
+    tabHome: "ದೂರು ನೀಡಿ",
+    tabHistory: "ನನ್ನ ದೂರುಗಳು",
+    micIdle: "ಮಾತನಾಡಲು ಒತ್ತಿ",
+    historyTitle: "ನನ್ನ ದೂರುಗಳು",
+    searchPlaceholder: "ಸಂಖ್ಯೆ, ಸಮಸ್ಯೆ ಅಥವಾ ಸ್ಥಳ ಹುಡುಕಿ…",
+    noHistory: "ಇನ್ನೂ ದೂರುಗಳಿಲ್ಲ. ದೂರು ನೀಡಿದರೆ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.",
+    latestUpdate: "ಇತ್ತೀಚಿನ ಅಪ್‌ಡೇಟ್",
+    lblDept: "ಜವಾಬ್ದಾರಿ ಇಲಾಖೆ",
+    backToReports: "ನನ್ನ ದೂರುಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
+    reportFirst: "ದೂರು ನೀಡಿ",
+    statusHelp: {"REGISTERED": "ದೂರು ಸ್ವೀಕರಿಸಲಾಗಿದೆ · ಇಲಾಖೆಯ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತಿದೆ", "ACKNOWLEDGED": "ಇಲಾಖೆ ನಿಮ್ಮ ದೂರನ್ನು ನೋಡಿದೆ", "IN_PROGRESS": "ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ", "RESOLVED": "ಇಲಾಖೆ ಇದನ್ನು ಪರಿಹರಿಸಿದೆ"},
+    close: "ನನ್ನ ದೂರುಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
   },
   hi: {
     subtitle: "अपनी समस्या कन्नड़, हिंदी या अंग्रेज़ी में बोलिए",
@@ -324,9 +402,6 @@ const T = {
       drains: { label: "नाली", say: "नाली भर गई है" },
       other: { label: "कुछ और", say: null },
     },
-    lastTitle: "आपकी पिछली शिकायत",
-    nothingYet: "अभी कुछ नहीं। माइक दबाकर शिकायत करें।",
-    viewHistory: "इतिहास देखें",
     footer: "बेंगलुरु के लिए बनाया गया",
     reportFirst: "अपनी पहली शिकायत दर्ज करें",
     close: "बंद करें",
@@ -340,13 +415,55 @@ const T = {
     sourceAi: "AI से समझा गया",
     sourceRules: "बेसिक मिलान",
     micProcessing: "समझ रहा हूँ…",
-    tryLabel: "आप यह भी बोल सकते हैं:",
-    tryChips: ["मेरी शिकायत का क्या हुआ", "मेरी शिकायतें", "रद्द करो"],
     tabHome: "होम",
     tabHistory: "इतिहास",
     historyTitle: "पिछली शिकायतें",
     refresh: "रिफ्रेश",
     noHistory: "अभी कोई शिकायत नहीं। होम टैब पर बोलकर दर्ज करें।",
+    // --- redesign copy ---
+    pageEyebrow: "बेंगलुरु / नागरिक शिकायत",
+    heroEyebrow: "आवाज़ से शिकायत करें",
+    heroTitle: "बताइए क्या हुआ।",
+    heroExample: "ऐसे बोलिए: “जयनगर बस स्टैंड के पास पानी लीक हो रहा है।”",
+    tapSpeak: "बोलने के लिए दबाएं",
+    typeInstead: "टाइप करें",
+    howFoot: "पहले ही शिकायत कर चुके हैं?",
+    howReports: "मेरी शिकायतें",
+    vpStep: "नई शिकायत / चरण 01 / 03",
+    vpTitle: "सुन रहा हूँ…",
+    vpSub: "बताइए क्या हुआ और कहाँ।",
+    vpState: "सुन रहा है",
+    vpStateDemo: "डेमो ऑडियो",
+    vpStateLive: "लाइव माइक",
+    vpSpeaking: "बोल रहा है",
+    vpThinking: "समझ रहा हूँ…",
+    vpPaused: "रुका हुआ",
+    popupClose: "बंद करें",
+    tpStep: "नई शिकायत / चरण 01 / 03",
+    tpTitle: "अपनी शिकायत टाइप करें",
+    tpSub: "बताइए क्या हुआ और कहाँ।",
+    tpPlaceholder: "उदाहरण: जयनगर बस स्टैंड के पास पानी लीक हो रहा है।",
+    tpVoice: "आवाज़ से बोलें",
+    tpSend: "जाँचें",
+    pageHeading: "आपके पास क्या ठीक होना चाहिए?",
+    subtitle: "कन्नड़, हिन्दी या अंग्रेज़ी में शिकायत करें।",
+    howTitle: "यह कैसे काम करता है",
+    howSteps: [["समस्या बताइए", " बोलकर या टाइप करके बताइए क्या हुआ।"], ["विवरण जाँचिए", " समस्या और जगह की पुष्टि कीजिए।"], ["जमा करें और ट्रैक करें", " अपडेट देखने के लिए संदर्भ नंबर पाइए।"]],
+    commonTitle: "आम समस्या से शुरू करें",
+    footer: "नम्मा वॉइस / बेंगलुरु नागरिक शिकायत",
+    tagline: "बेंगलुरु नागरिक शिकायत",
+    tabHome: "शिकायत करें",
+    tabHistory: "मेरी शिकायतें",
+    micIdle: "बोलने के लिए दबाएं",
+    historyTitle: "मेरी शिकायतें",
+    searchPlaceholder: "आईडी, समस्या या जगह खोजें…",
+    noHistory: "अभी कोई शिकायत नहीं। शिकायत करने पर यहाँ दिखेगी।",
+    latestUpdate: "ताज़ा अपडेट",
+    lblDept: "ज़िम्मेदार विभाग",
+    backToReports: "मेरी शिकायतों पर वापस",
+    reportFirst: "शिकायत करें",
+    statusHelp: {"REGISTERED": "शिकायत मिल गई · विभाग की स्वीकृति का इंतज़ार", "ACKNOWLEDGED": "विभाग ने आपकी शिकायत देख ली है", "IN_PROGRESS": "काम चल रहा है", "RESOLVED": "विभाग ने इसे हल हुआ बताया है"},
+    close: "मेरी शिकायतों पर वापस",
   },
 };
 
@@ -404,10 +521,12 @@ function setAssistant(text) {
   // No empty box: the bubble only appears once the assistant has something to say.
   $("prompt-bubble")?.classList.toggle("hidden", !state.assistantText);
   $("prompt-bubble")?.classList.toggle("active", !!state.assistantText);
+  if (typeof refreshVoicePopup === "function") { refreshVoicePopup(); $("tp-line") && ($("tp-line").textContent = state.assistantText); maybeCloseForReview(); }
 }
 
 function setHeard(text) {
   $("heard-line").textContent = text ? `${t().heard} “${text}”` : "";
+  if (typeof refreshVoicePopup === "function") refreshVoicePopup();
 }
 
 function setMic(listening) {
@@ -423,6 +542,7 @@ function setMic(listening) {
   $("mic-wrap").classList.toggle("listening", listening);
   $("mic-wrap").classList.toggle("processing", !listening && state.processing);
   $("wave").classList.toggle("hidden", !listening);
+  if (typeof refreshVoicePopup === "function") refreshVoicePopup();
 }
 
 function setProcessing(on) {
@@ -458,20 +578,6 @@ function renderTiles() {
   });
 }
 
-function renderTryChips() {
-  const label = $("try-label");
-  const box = $("try-chips");
-  if (!label || !box) return;
-  label.textContent = t().tryLabel;
-  box.replaceChildren();
-  (t().tryChips || []).forEach((phrase) => {
-    const chip = el("button", "chip", phrase);
-    chip.type = "button";
-    chip.addEventListener("click", () => submitTextTurn(phrase));
-    box.appendChild(chip);
-  });
-}
-
 function renderHow() {
   $("how-title").textContent = t().howTitle;
   const list = $("how-steps");
@@ -484,38 +590,6 @@ function renderHow() {
     li.appendChild(span);
     list.appendChild(li);
   });
-}
-
-function renderLast() {
-  $("last-title").textContent = t().lastTitle;
-  const body = $("last-body");
-  body.replaceChildren();
-  const mine = new Set(myRefs());
-  const latest = state.historyItems && state.historyItems.find((i) => mine.has(i.reference_id));
-  if (!latest) {
-    body.appendChild(el("p", "text-base muted leading-snug", t().nothingYet));
-    return;
-  }
-  const row = el("div", "flex items-center justify-between gap-3");
-  const left = el("div", "flex items-center gap-3 min-w-0");
-  left.appendChild(
-    el("div", "hist-icon w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center text-xl",
-      CATEGORY_ICON[latest.category] || "📋")
-  );
-  const text = el("div", "min-w-0");
-  text.appendChild(el("p", "text-lg font-bold truncate", categoryName(latest.category)));
-  text.appendChild(el("p", "text-sm muted truncate", formatDate(latest.created_at)));
-  left.appendChild(text);
-  row.appendChild(left);
-  row.appendChild(el("span", `st shrink-0 ${STATUS_CLASS[latest.status] || ""}`, t().statuses[latest.status] || latest.status));
-  body.appendChild(row);
-  const link = el("button", "mt-3 text-base underline underline-offset-4 brand-text font-semibold bg-transparent border-0 cursor-pointer", t().viewHistory);
-  link.type = "button";
-  link.addEventListener("click", () => {
-    state.selectedRef = latest.reference_id;
-    showTab("history");
-  });
-  body.appendChild(link);
 }
 
 function categoryName(cat) {
@@ -549,18 +623,16 @@ function applyLanguage(lang) {
   $("type-link-label").textContent = t().typeLink;
   $("type-apply-label").textContent = t().typeApply;
   $("tagline").textContent = t().tagline;
-  $("top-tab-home-label").textContent = t().tabHome;
-  $("top-tab-history-label").textContent = t().tabHistory;
   $("page-heading").textContent = t().pageHeading;
   $("page-sub").textContent = t().subtitle;
   $("common-title").textContent = t().commonTitle;
   $("footer-text").textContent = t().footer;
   $("history-empty-text").textContent = t().noHistory;
+  $("history-search")?.setAttribute("placeholder", t().searchPlaceholder);
   $("report-first-label").textContent = t().reportFirst;
+  renderRedesignCopy();
   renderHow();
   renderTiles();
-  renderTryChips();
-  renderLast();
   $("mode-badge").textContent = $("mode-badge").dataset.ai === "1" ? t().badgeAi : t().badgeBasic;
   $("lbl-problem").textContent = t().lblProblem;
   $("lbl-photo").textContent = t().photoLabel;
@@ -1596,21 +1668,37 @@ function escalationEl(item) {
   return box;
 }
 
+// What the status means, the latest update and who is responsible, before the full timeline.
+function statusSummary(item) {
+  const box = el("div", "status-summary");
+  box.appendChild(el("p", "status-help", (t().statusHelp || {})[item.status] || ""));
+  const events = item.timeline || [];
+  const last = events[events.length - 1];
+  const rows = el("dl", "status-rows");
+  const row = (label, value) => {
+    rows.appendChild(el("dt", "", label));
+    rows.appendChild(el("dd", "", value));
+  };
+  if (last) row(t().latestUpdate, `${t().statuses[last.status] || last.status} · ${formatDate(last.at)}`);
+  row(t().lblDept, item.department.agency_name);
+  box.appendChild(rows);
+  return box;
+}
+
 function sampleTag() {
   return el("span", "tag-sample", t().sample);
 }
 
 function historyCard(item) {
   const selected = item.reference_id === state.selectedRef;
-  const card = el("li", `card hist-item p-5 fade-in${selected ? " selected" : ""}`);
+  const card = el("li", `card hist-item p-4 fade-in${selected ? " selected" : ""}`);
   card.tabIndex = 0;
   card.setAttribute("role", "button");
   card.setAttribute("aria-pressed", selected ? "true" : "false");
   const select = () => {
     state.selectedRef = item.reference_id;
     renderHistory();
-    if (!isDesktop()) $("detail-pane").scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+      };
   card.addEventListener("click", select);
   card.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(); }
@@ -1619,23 +1707,21 @@ function historyCard(item) {
   const top = el("div", "flex items-start justify-between gap-3");
   const left = el("div", "flex items-center gap-3 min-w-0");
   left.appendChild(
-    el("div", "hist-icon w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center text-2xl",
+    el("div", "hist-icon w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-xl",
       CATEGORY_ICON[item.category] || "📋")
   );
   const titles = el("div", "min-w-0");
   titles.appendChild(el("p", "text-lg font-bold truncate", categoryName(item.category)));
-  const dateRow = el("div", "flex items-center gap-2");
-  dateRow.appendChild(el("p", "text-sm muted", formatDate(item.created_at)));
-  if (item.is_sample) dateRow.appendChild(sampleTag());
-  titles.appendChild(dateRow);
+  titles.appendChild(el("p", "text-base muted truncate", placeText(item)));
   left.appendChild(titles);
   top.appendChild(left);
   top.appendChild(el("span", `st shrink-0 ${STATUS_CLASS[item.status] || ""}`, t().statuses[item.status] || item.status));
   card.appendChild(top);
-  card.appendChild(progressBar(item));
 
-  card.appendChild(el("p", "mt-3 text-base truncate", `📍 ${placeText(item)}`));
-  card.appendChild(el("p", "mt-1.5 text-xs font-mono muted break-all", item.reference_id));
+  const meta = el("div", "flex items-center gap-2 mt-2");
+  meta.appendChild(el("p", "text-sm muted", formatDate(item.created_at)));
+  if (item.is_sample) meta.appendChild(sampleTag());
+  card.appendChild(meta);
   return card;
 }
 
@@ -1674,6 +1760,7 @@ function renderDetail(item) {
   head.appendChild(left);
   head.appendChild(el("span", `st shrink-0 ${STATUS_CLASS[item.status] || ""}`, t().statuses[item.status] || item.status));
   pane.appendChild(head);
+  pane.appendChild(statusSummary(item));
   pane.appendChild(timelineEl(item));
   const reminder = escalationEl(item);
   if (reminder) pane.appendChild(reminder);
@@ -1727,7 +1814,8 @@ function renderDetail(item) {
 }
 
 function renderHistory() {
-  const allItems = state.historyItems || [];
+  const mine = new Set(myRefs());
+  const allItems = (state.historyItems || []).filter((i) => i.is_sample || mine.has(i.reference_id));
   const q = ($("history-search")?.value || "").trim().toLowerCase();
   const items = allItems.filter((item) => {
     if (!q) return true;
@@ -1737,7 +1825,6 @@ function renderHistory() {
 
   $("history-empty").classList.toggle("hidden", allItems.length > 0);
   $("history-grid").classList.toggle("hidden", allItems.length === 0);
-  renderLast();
   if (!allItems.length) return;
 
   if (state.selectedRef && !items.some((i) => i.reference_id === state.selectedRef)) {
@@ -1748,7 +1835,10 @@ function renderHistory() {
   const list = $("recent-list");
   list.replaceChildren();
   items.forEach((item) => list.appendChild(historyCard(item)));
-  renderDetail(items.find((i) => i.reference_id === state.selectedRef));
+  const selectedItem = items.find((i) => i.reference_id === state.selectedRef);
+  $("history-grid").classList.toggle("has-detail", !!selectedItem);
+  renderDetail(selectedItem);
+  if (selectedItem && !isDesktop()) window.scrollTo({ top: 0 });
 }
 
 async function loadRecentComplaints() {
@@ -1757,6 +1847,139 @@ async function loadRecentComplaints() {
   state.historyItems = await res.json();
   renderHistory();
 }
+
+
+// ---------- Redesign: hero copy and the voice / type popups ----------
+
+function renderRedesignCopy() {
+  const set = (id, text) => { const n = $(id); if (n) n.textContent = text; };
+  set("page-eyebrow", t().pageEyebrow);
+  set("hero-eyebrow", t().heroEyebrow);
+  set("hero-title", t().heroTitle);
+  set("hero-example", t().heroExample);
+  set("tap-speak-label", t().tapSpeak);
+  set("type-instead-label", t().typeInstead);
+  set("how-foot-text", t().howFoot);
+  set("how-reports-label", t().howReports);
+  set("vp-step", t().vpStep);
+  set("vp-sub", t().vpSub);
+  set("tp-step", t().tpStep);
+  set("tp-title", t().tpTitle);
+  set("tp-sub", t().tpSub);
+  set("tp-voice-label", t().tpVoice);
+  set("tp-send-label", t().tpSend);
+  $("tp-input")?.setAttribute("placeholder", t().tpPlaceholder);
+  $("vp-close")?.setAttribute("aria-label", t().popupClose);
+  $("tp-close")?.setAttribute("aria-label", t().popupClose);
+  refreshVoicePopup();
+}
+
+const popup = { open: null, opener: null };
+
+function popupState() {
+  if (state.processing) return [t().vpThinking, ""];
+  if (state.listening) return [t().vpState, state.demoQueue ? t().vpStateDemo : t().vpStateLive];
+  if (state.assistantText) return [t().vpSpeaking, ""];
+  return [t().vpPaused, ""];
+}
+
+// Keeps the popup in step with the existing conversation state (mic, assistant line, heard text).
+function refreshVoicePopup() {
+  const pop = $("voice-popup");
+  if (!pop || pop.classList.contains("hidden")) return;
+  const [name, sub] = popupState();
+  $("vp-title").textContent = state.listening ? t().vpTitle : name;
+  $("vp-state").textContent = name;
+  $("vp-state-sub").textContent = sub;
+  $("vp-line").textContent = state.assistantText || "";
+  $("vp-heard").textContent = $("heard-line")?.textContent || "";
+  pop.classList.toggle("is-listening", !!state.listening);
+}
+
+function openPopup(which) {
+  const layer = $("popup-layer");
+  const other = which === "voice" ? "type-popup" : "voice-popup";
+  const target = which === "voice" ? "voice-popup" : "type-popup";
+  if (!popup.open) popup.opener = document.activeElement;
+  layer.classList.remove("hidden");
+  $(other).classList.add("hidden");
+  const el_ = $(target);
+  el_.classList.remove("hidden", "rise");
+  void el_.offsetWidth;
+  el_.classList.add("rise");
+  document.body.classList.add("popup-open");
+  popup.open = which;
+  renderRedesignCopyForPopup();
+  (which === "voice" ? $("vp-close") : $("tp-input")).focus();
+}
+
+function renderRedesignCopyForPopup() {
+  refreshVoicePopup();
+  $("tp-line").textContent = state.assistantText || "";
+}
+
+function closePopup(restoreFocus = true) {
+  if (!popup.open) return;
+  $("popup-layer").classList.add("hidden");
+  $("voice-popup").classList.add("hidden");
+  $("type-popup").classList.add("hidden");
+  document.body.classList.remove("popup-open");
+  popup.open = null;
+  if (restoreFocus && popup.opener && document.contains(popup.opener)) popup.opener.focus();
+  popup.opener = null;
+}
+
+function startVoiceFromPopup() {
+  state.demoQueue = null;
+  openPopup("voice");
+  startConversation();
+}
+
+// Close the popup and show the complaint card whenever the app has something to review or confirm.
+function maybeCloseForReview() {
+  if (popup.open && (state.phase === "confirming" || state.phase === "verifying" || state.phase === "photoAsk")) {
+    closePopup(false);
+  }
+}
+
+$("btn-tap-speak")?.addEventListener("click", startVoiceFromPopup);
+$("btn-type-instead")?.addEventListener("click", () => { stopConversation(); openPopup("type"); });
+$("vp-close")?.addEventListener("click", () => { stopConversation(); state.phase = "idle"; closePopup(); });
+$("tp-close")?.addEventListener("click", () => closePopup());
+$("tp-voice")?.addEventListener("click", startVoiceFromPopup);
+$("tp-send")?.addEventListener("click", async () => {
+  const text = $("tp-input").value.trim();
+  if (!text) { $("tp-input").focus(); return; }
+  $("tp-input").value = "";
+  closePopup(false);
+  await submitTextTurn(text);
+});
+$("tp-input")?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("tp-send").click();
+});
+$("btn-how-reports")?.addEventListener("click", () => showTab("history"));
+const goHome = () => showTab("home");
+$("brand-home")?.addEventListener("click", goHome);
+$("brand-home")?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); }
+});
+
+// Escape closes; Tab stays inside the open popup.
+document.addEventListener("keydown", (e) => {
+  if (!popup.open) return;
+  if (e.key === "Escape") {
+    if (popup.open === "voice") { stopConversation(); state.phase = "idle"; }
+    closePopup();
+    return;
+  }
+  if (e.key !== "Tab") return;
+  const root = $(popup.open === "voice" ? "voice-popup" : "type-popup");
+  const items = [...root.querySelectorAll("button, textarea")].filter((n) => !n.disabled);
+  if (!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 
 // ---------- Tabs ----------
 
@@ -1813,11 +2036,13 @@ $("btn-mic").addEventListener("click", () => {
     return;
   }
   state.demoQueue = null;
+  openPopup("voice");
   startConversation();
 });
 
 $("btn-demo").addEventListener("click", () => {
   state.demoQueue = [...DEMO_SCRIPTS[state.lang]];
+  openPopup("voice");
   startConversation();
 });
 
@@ -1828,6 +2053,8 @@ $("btn-reset").addEventListener("click", () => {
   state.phase = "idle";
   state.draft = null;
   resetUi();
+  // Inside the listening popup, starting over means listening again from the greeting.
+  if (popup.open === "voice") startConversation();
 });
 
 async function verifyFromButton(yes) {
