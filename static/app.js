@@ -108,8 +108,6 @@ const T = {
     sourceAi: "Understood with AI",
     sourceRules: "Basic matching",
     micProcessing: "Processing…",
-    tryLabel: "You can also say:",
-    tryChips: ["What happened to my complaint?", "Read my complaints", "Cancel"],
     tabHome: "Home",
     tabHistory: "History",
     historyTitle: "Past complaints",
@@ -137,8 +135,6 @@ const T = {
     vpThinking: "Understanding…",
     vpPaused: "Paused",
     vpNote: "Speak in Kannada, Hindi or English. Nothing is sent until you review and submit.",
-    vpFinish: "Finish and review",
-    vpType: "Type instead",
     popupClose: "Close",
     tpStep: "NEW REPORT / STEP 01 OF 03",
     tpTitle: "Type your report",
@@ -250,8 +246,6 @@ const T = {
     sourceAi: "AI ಮೂಲಕ ಅರ್ಥಮಾಡಿಕೊಂಡದ್ದು",
     sourceRules: "ಮೂಲ ಹೊಂದಾಣಿಕೆ",
     micProcessing: "ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇನೆ…",
-    tryLabel: "ನೀವು ಇದನ್ನೂ ಹೇಳಬಹುದು:",
-    tryChips: ["ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ ಏನು", "ನನ್ನ ದೂರುಗಳು", "ರದ್ದು ಮಾಡಿ"],
     tabHome: "ಮುಖ್ಯ",
     tabHistory: "ಇತಿಹಾಸ",
     historyTitle: "ಹಿಂದಿನ ದೂರುಗಳು",
@@ -279,8 +273,6 @@ const T = {
     vpThinking: "ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ…",
     vpPaused: "ನಿಲ್ಲಿಸಲಾಗಿದೆ",
     vpNote: "ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತನಾಡಿ. ನೀವು ಪರಿಶೀಲಿಸಿ ಸಲ್ಲಿಸುವವರೆಗೆ ಏನೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.",
-    vpFinish: "ಮುಗಿಸಿ, ಪರಿಶೀಲಿಸಿ",
-    vpType: "ಟೈಪ್ ಮಾಡಿ",
     popupClose: "ಮುಚ್ಚಿ",
     tpStep: "ಹೊಸ ದೂರು / ಹಂತ 01 / 03",
     tpTitle: "ನಿಮ್ಮ ದೂರು ಟೈಪ್ ಮಾಡಿ",
@@ -392,8 +384,6 @@ const T = {
     sourceAi: "AI से समझा गया",
     sourceRules: "बेसिक मिलान",
     micProcessing: "समझ रहा हूँ…",
-    tryLabel: "आप यह भी बोल सकते हैं:",
-    tryChips: ["मेरी शिकायत का क्या हुआ", "मेरी शिकायतें", "रद्द करो"],
     tabHome: "होम",
     tabHistory: "इतिहास",
     historyTitle: "पिछली शिकायतें",
@@ -421,8 +411,6 @@ const T = {
     vpThinking: "समझ रहा हूँ…",
     vpPaused: "रुका हुआ",
     vpNote: "कन्नड़, हिन्दी या अंग्रेज़ी में बोलिए। आपके जाँचने और जमा करने तक कुछ नहीं भेजा जाता।",
-    vpFinish: "पूरा करें और जाँचें",
-    vpType: "टाइप करें",
     popupClose: "बंद करें",
     tpStep: "नई शिकायत / चरण 01 / 03",
     tpTitle: "अपनी शिकायत टाइप करें",
@@ -562,20 +550,6 @@ function renderTiles() {
   });
 }
 
-function renderTryChips() {
-  const label = $("try-label");
-  const box = $("try-chips");
-  if (!label || !box) return;
-  label.textContent = t().tryLabel;
-  box.replaceChildren();
-  (t().tryChips || []).forEach((phrase) => {
-    const chip = el("button", "chip", phrase);
-    chip.type = "button";
-    chip.addEventListener("click", () => submitTextTurn(phrase));
-    box.appendChild(chip);
-  });
-}
-
 function renderHow() {
   $("how-title").textContent = t().howTitle;
   const list = $("how-steps");
@@ -665,7 +639,6 @@ function applyLanguage(lang) {
   renderRedesignCopy();
   renderHow();
   renderTiles();
-  renderTryChips();
   renderLast();
   $("mode-badge").textContent = $("mode-badge").dataset.ai === "1" ? t().badgeAi : t().badgeBasic;
   $("lbl-problem").textContent = t().lblProblem;
@@ -1612,8 +1585,6 @@ function renderRedesignCopy() {
   set("vp-step", t().vpStep);
   set("vp-sub", t().vpSub);
   set("vp-note", t().vpNote);
-  set("vp-finish-label", t().vpFinish);
-  set("vp-type-label", t().vpType);
   set("tp-step", t().tpStep);
   set("tp-title", t().tpTitle);
   set("tp-sub", t().tpSub);
@@ -1662,7 +1633,7 @@ function openPopup(which) {
   document.body.classList.add("popup-open");
   popup.open = which;
   renderRedesignCopyForPopup();
-  (which === "voice" ? $("vp-finish") : $("tp-input")).focus();
+  (which === "voice" ? $("vp-close") : $("tp-input")).focus();
 }
 
 function renderRedesignCopyForPopup() {
@@ -1698,14 +1669,7 @@ $("btn-tap-speak")?.addEventListener("click", startVoiceFromPopup);
 $("btn-type-instead")?.addEventListener("click", () => { stopConversation(); openPopup("type"); });
 $("vp-close")?.addEventListener("click", () => { stopConversation(); state.phase = "idle"; closePopup(); });
 $("tp-close")?.addEventListener("click", () => closePopup());
-$("vp-type")?.addEventListener("click", () => { stopConversation(); openPopup("type"); });
 $("tp-voice")?.addEventListener("click", startVoiceFromPopup);
-$("vp-finish")?.addEventListener("click", () => {
-  // Stop listening and review what was understood so far.
-  stopConversation();
-  closePopup(false);
-  if (state.draft) { renderDraft(state.draft); focusCard($("card")); }
-});
 $("tp-send")?.addEventListener("click", async () => {
   const text = $("tp-input").value.trim();
   if (!text) { $("tp-input").focus(); return; }
@@ -1796,6 +1760,8 @@ $("btn-reset").addEventListener("click", () => {
   state.phase = "idle";
   state.draft = null;
   resetUi();
+  // Inside the listening popup, starting over means listening again from the greeting.
+  if (popup.open === "voice") startConversation();
 });
 
 async function verifyFromButton(yes) {
