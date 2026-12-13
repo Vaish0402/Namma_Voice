@@ -119,8 +119,6 @@ const T = {
     typeInstead: "Type instead",
     howFoot: "Already reported an issue?",
     howReports: "My reports",
-    footHow: "How it works",
-    footDemo: "Try demo",
     vpStep: "NEW REPORT / STEP 01 OF 03",
     vpTitle: "Listening…",
     vpSub: "Tell us what happened and where.",
@@ -251,8 +249,6 @@ const T = {
     typeInstead: "ಟೈಪ್ ಮಾಡಿ",
     howFoot: "ಈಗಾಗಲೇ ದೂರು ನೀಡಿದ್ದೀರಾ?",
     howReports: "ನನ್ನ ದೂರುಗಳು",
-    footHow: "ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
-    footDemo: "ಡೆಮೊ ನೋಡಿ",
     vpStep: "ಹೊಸ ದೂರು / ಹಂತ 01 / 03",
     vpTitle: "ಕೇಳುತ್ತಿದ್ದೇನೆ…",
     vpSub: "ಏನಾಯಿತು, ಎಲ್ಲಿ ಎಂದು ಹೇಳಿ.",
@@ -383,8 +379,6 @@ const T = {
     typeInstead: "टाइप करें",
     howFoot: "पहले ही शिकायत कर चुके हैं?",
     howReports: "मेरी शिकायतें",
-    footHow: "यह कैसे काम करता है",
-    footDemo: "डेमो देखें",
     vpStep: "नई शिकायत / चरण 01 / 03",
     vpTitle: "सुन रहा हूँ…",
     vpSub: "बताइए क्या हुआ और कहाँ।",
@@ -577,8 +571,6 @@ function applyLanguage(lang) {
   $("type-link-label").textContent = t().typeLink;
   $("type-apply-label").textContent = t().typeApply;
   $("tagline").textContent = t().tagline;
-  $("top-tab-home-label").textContent = t().tabHome;
-  $("top-tab-history-label").textContent = t().tabHistory;
   $("page-heading").textContent = t().pageHeading;
   $("page-sub").textContent = t().subtitle;
   $("common-title").textContent = t().commonTitle;
@@ -1527,8 +1519,6 @@ function renderRedesignCopy() {
   set("type-instead-label", t().typeInstead);
   set("how-foot-text", t().howFoot);
   set("how-reports-label", t().howReports);
-  set("foot-how-label", t().footHow);
-  set("foot-demo-label", t().footDemo);
   set("vp-step", t().vpStep);
   set("vp-sub", t().vpSub);
   set("vp-note", t().vpNote);
@@ -1628,11 +1618,11 @@ $("tp-input")?.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("tp-send").click();
 });
 $("btn-how-reports")?.addEventListener("click", () => showTab("history"));
-$("btn-foot-how")?.addEventListener("click", () => {
-  showTab("home");
-  document.querySelector(".how-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+const goHome = () => showTab("home");
+$("brand-home")?.addEventListener("click", goHome);
+$("brand-home")?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); }
 });
-$("btn-foot-demo")?.addEventListener("click", () => { $("btn-demo").click(); });
 
 // Escape closes; Tab stays inside the open popup.
 document.addEventListener("keydown", (e) => {
