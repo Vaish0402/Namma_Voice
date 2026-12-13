@@ -217,44 +217,6 @@
       border-color: rgba(30, 58, 138, 0.38);
     }
 
-    .quick-bar {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      background: var(--bg);
-      padding: 5px;
-      border-radius: 999px;
-      border: 1.5px solid var(--line);
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .quick-bar:focus-within {
-      border-color: var(--brand);
-      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
-    }
-    .quick-bar input {
-      flex: 1;
-      min-width: 0;
-      border: 0;
-      background: transparent;
-      padding: 6px 12px;
-      font-size: 15px;
-      color: var(--ink);
-      outline: none;
-    }
-    .quick-bar button {
-      border: 0;
-      border-radius: 999px;
-      background: var(--brand);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      padding: 8px 16px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s;
-    }
-    .quick-bar button:hover { background: var(--brand-dark); }
-
     .chip-row {
       display: flex;
       flex-wrap: wrap;
@@ -514,7 +476,9 @@
       .layout, #history-grid, #history-empty { width: 100%; }
       /* Heading and subtitle stay on one line in every language, so their height never changes. */
       #page-heading, #page-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      #page-heading { font-size: clamp(24px, 3.4vh, 34px); line-height: 1.15; }
+      /* Taller line box and a little bottom padding: Kannada conjunct marks hang below the baseline
+         and were cut off by overflow:hidden. */
+      #page-heading { font-size: clamp(24px, 3.4vh, 34px); line-height: 1.4; padding-bottom: 4px; }
       #page-sub { margin-top: 2px; font-size: clamp(14px, 1.8vh, 16px); }
 
       .layout { flex: 1 1 auto; min-height: 0; margin-top: clamp(10px, 1.6vh, 16px); gap: 20px; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
@@ -522,7 +486,7 @@
 
       .voice-card { --mic: clamp(120px, 18.5vh, 176px); flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: clamp(12px, 2vh, 22px) 24px; }
       .voice-card > * { margin-top: 0 !important; margin-bottom: 0; }
-      .voice-card > p, .voice-card > .bubble, .voice-card > .voice-actions, .voice-card > .quick-bar, .voice-card > .chip-row { width: 100%; }
+      .voice-card > p, .voice-card > .bubble, .voice-card > .voice-actions, .voice-card > .chip-row { width: 100%; }
       .mic-wrap { width: calc(var(--mic) * 1.32); height: calc(var(--mic) * 1.32); flex: 0 0 auto; }
       .mic-btn, .mic-ring { width: var(--mic); height: var(--mic); }
       .mic-btn svg { width: 42%; height: 42%; }
@@ -653,25 +617,15 @@
 
             <p id="mic-label" class="mt-2 text-2xl font-extrabold brand-text whitespace-nowrap overflow-hidden" role="status" aria-live="polite">Tap to speak</p>
 
-            <div id="prompt-bubble" class="bubble mt-4 px-4 py-3 min-h-[4.5rem] flex items-center justify-center">
+            <div id="prompt-bubble" class="hidden bubble mt-4 px-4 py-3 min-h-[4.5rem] flex items-center justify-center">
               <p id="assistant-line" class="hidden text-lg leading-snug font-bold text-slate-900" role="status" aria-live="polite"></p>
-              <p id="assistant-placeholder" class="text-base italic muted">Your words will appear here…</p>
             </div>
 
             <p id="heard-line" class="mt-2 text-sm font-semibold muted truncate"></p>
             <p id="mic-status" class="mt-0.5 text-xs muted truncate" role="status" aria-live="polite"></p>
 
-            <!-- Direct Text Input Fallback -->
-            <form id="quick-form" class="quick-bar" autocomplete="off">
-              <input id="quick-input" type="text" placeholder="Or type your complaint here…" aria-label="Type your complaint" />
-              <button type="submit" id="btn-quick-send">Send</button>
-            </form>
-
-            <!-- Clickable Example Chips -->
-            <div id="quick-chips" class="chip-row" aria-label="Example complaints"></div>
-
             <!-- Other things the assistant understands, so they can be discovered -->
-            <p id="try-label" class="mt-3 text-xs font-bold uppercase tracking-wide muted"></p>
+            <p id="try-label" class="mt-2 text-xs font-bold uppercase tracking-wide muted"></p>
             <div id="try-chips" class="chip-row" aria-labelledby="try-label"></div>
 
             <div class="voice-actions mt-4 grid grid-cols-2 gap-3">

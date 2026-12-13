@@ -108,10 +108,6 @@ const T = {
     sourceAi: "Understood with AI",
     sourceRules: "Basic matching",
     micProcessing: "Processing…",
-    placeholder: "Your words will appear here…",
-    typePlaceholder: "Or type your complaint here…",
-    sendBtn: "Send",
-    chips: ["Pothole on my road", "Garbage not collected", "Streetlight not working", "Water is leaking"],
     tryLabel: "You can also say:",
     tryChips: ["What happened to my complaint?", "Read my complaints", "Cancel"],
     tabHome: "Home",
@@ -201,10 +197,6 @@ const T = {
     sourceAi: "AI ಮೂಲಕ ಅರ್ಥಮಾಡಿಕೊಂಡದ್ದು",
     sourceRules: "ಮೂಲ ಹೊಂದಾಣಿಕೆ",
     micProcessing: "ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇನೆ…",
-    placeholder: "ನೀವು ಹೇಳಿದ್ದು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ…",
-    typePlaceholder: "ಅಥವಾ ನಿಮ್ಮ ದೂರನ್ನು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ…",
-    sendBtn: "ಕಳುಹಿಸಿ",
-    chips: ["ರಸ್ತೆಯಲ್ಲಿ ಗುಂಡಿ ಇದೆ", "ಕಸ ತೆಗೆದಿಲ್ಲ", "ಬೀದಿ ದೀಪ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ", "ನೀರು ಸೋರುತ್ತಿದೆ"],
     tryLabel: "ನೀವು ಇದನ್ನೂ ಹೇಳಬಹುದು:",
     tryChips: ["ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ ಏನು", "ನನ್ನ ದೂರುಗಳು", "ರದ್ದು ಮಾಡಿ"],
     tabHome: "ಮುಖ್ಯ",
@@ -294,10 +286,6 @@ const T = {
     sourceAi: "AI से समझा गया",
     sourceRules: "बेसिक मिलान",
     micProcessing: "समझ रहा हूँ…",
-    placeholder: "आपके शब्द यहाँ दिखेंगे…",
-    typePlaceholder: "या अपनी शिकायत यहाँ लिखें…",
-    sendBtn: "भेजें",
-    chips: ["सड़क पर गड्ढा है", "कचरा नहीं उठा", "स्ट्रीट लाइट खराब है", "पानी लीक हो रहा है"],
     tryLabel: "आप यह भी बोल सकते हैं:",
     tryChips: ["मेरी शिकायत का क्या हुआ", "मेरी शिकायतें", "रद्द करो"],
     tabHome: "होम",
@@ -355,8 +343,8 @@ function setAssistant(text) {
   const line = $("assistant-line");
   line.textContent = state.assistantText;
   line.classList.toggle("hidden", !state.assistantText);
-  $("assistant-placeholder").textContent = t().placeholder;
-  $("assistant-placeholder").classList.toggle("hidden", !!state.assistantText);
+  // No empty box: the bubble only appears once the assistant has something to say.
+  $("prompt-bubble")?.classList.toggle("hidden", !state.assistantText);
   $("prompt-bubble")?.classList.toggle("active", !!state.assistantText);
 }
 
@@ -409,18 +397,6 @@ function renderTiles() {
       startConversation();
     });
     box.appendChild(tile);
-  });
-}
-
-function renderChips() {
-  const box = $("quick-chips");
-  if (!box) return;
-  box.replaceChildren();
-  (t().chips || []).forEach((phrase) => {
-    const chip = el("button", "chip", phrase);
-    chip.type = "button";
-    chip.addEventListener("click", () => submitTextTurn(phrase));
-    box.appendChild(chip);
   });
 }
 
@@ -506,8 +482,6 @@ function applyLanguage(lang) {
   $("card-title").textContent = t().cardTitle;
   $("said-label").textContent = t().said;
   setAssistant(state.assistantText);
-  if ($("quick-input")) $("quick-input").placeholder = t().typePlaceholder || t().placeholder;
-  if ($("btn-quick-send")) $("btn-quick-send").textContent = t().sendBtn || "Send";
   $("tab-home-label").textContent = t().tabHome;
   $("tab-history-label").textContent = t().tabHistory;
   $("history-title").textContent = t().historyTitle;
@@ -527,7 +501,6 @@ function applyLanguage(lang) {
   $("report-first-label").textContent = t().reportFirst;
   renderHow();
   renderTiles();
-  renderChips();
   renderTryChips();
   renderLast();
   $("mode-badge").textContent = $("mode-badge").dataset.ai === "1" ? t().badgeAi : t().badgeBasic;
@@ -1453,14 +1426,6 @@ function showTab(name) {
 
 document.querySelectorAll(".lang-btn").forEach((btn) => {
   btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
-});
-
-$("quick-form")?.addEventListener("submit", (e) => {
-  e.preventDefault();
-  const inp = $("quick-input");
-  const val = inp.value;
-  inp.value = "";
-  submitTextTurn(val);
 });
 
 $("btn-copy-ref")?.addEventListener("click", async () => {
