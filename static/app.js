@@ -159,6 +159,15 @@ const T = {
     tabHome: "Report an issue",
     tabHistory: "My reports",
     micIdle: "Tap to speak",
+    historyTitle: "My reports",
+    searchPlaceholder: "Search by ID, issue or place…",
+    noHistory: "No reports yet. Report an issue to see it here.",
+    latestUpdate: "Latest update",
+    lblDept: "Responsible department",
+    backToReports: "Back to my reports",
+    reportFirst: "Report an issue",
+    statusHelp: {"REGISTERED": "Report received · Awaiting department acknowledgment", "ACKNOWLEDGED": "Acknowledged · The department has seen your report", "IN_PROGRESS": "In progress · The department is working on it", "RESOLVED": "Resolved · The department marked this as done"},
+    close: "Back to my reports",
   },
   kn: {
     subtitle: "ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೇಳಿ",
@@ -292,6 +301,15 @@ const T = {
     tabHome: "ದೂರು ನೀಡಿ",
     tabHistory: "ನನ್ನ ದೂರುಗಳು",
     micIdle: "ಮಾತನಾಡಲು ಒತ್ತಿ",
+    historyTitle: "ನನ್ನ ದೂರುಗಳು",
+    searchPlaceholder: "ಸಂಖ್ಯೆ, ಸಮಸ್ಯೆ ಅಥವಾ ಸ್ಥಳ ಹುಡುಕಿ…",
+    noHistory: "ಇನ್ನೂ ದೂರುಗಳಿಲ್ಲ. ದೂರು ನೀಡಿದರೆ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.",
+    latestUpdate: "ಇತ್ತೀಚಿನ ಅಪ್‌ಡೇಟ್",
+    lblDept: "ಜವಾಬ್ದಾರಿ ಇಲಾಖೆ",
+    backToReports: "ನನ್ನ ದೂರುಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
+    reportFirst: "ದೂರು ನೀಡಿ",
+    statusHelp: {"REGISTERED": "ದೂರು ಸ್ವೀಕರಿಸಲಾಗಿದೆ · ಇಲಾಖೆಯ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತಿದೆ", "ACKNOWLEDGED": "ಇಲಾಖೆ ನಿಮ್ಮ ದೂರನ್ನು ನೋಡಿದೆ", "IN_PROGRESS": "ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ", "RESOLVED": "ಇಲಾಖೆ ಇದನ್ನು ಪರಿಹರಿಸಿದೆ"},
+    close: "ನನ್ನ ದೂರುಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
   },
   hi: {
     subtitle: "अपनी समस्या कन्नड़, हिंदी या अंग्रेज़ी में बोलिए",
@@ -425,6 +443,15 @@ const T = {
     tabHome: "शिकायत करें",
     tabHistory: "मेरी शिकायतें",
     micIdle: "बोलने के लिए दबाएं",
+    historyTitle: "मेरी शिकायतें",
+    searchPlaceholder: "आईडी, समस्या या जगह खोजें…",
+    noHistory: "अभी कोई शिकायत नहीं। शिकायत करने पर यहाँ दिखेगी।",
+    latestUpdate: "ताज़ा अपडेट",
+    lblDept: "ज़िम्मेदार विभाग",
+    backToReports: "मेरी शिकायतों पर वापस",
+    reportFirst: "शिकायत करें",
+    statusHelp: {"REGISTERED": "शिकायत मिल गई · विभाग की स्वीकृति का इंतज़ार", "ACKNOWLEDGED": "विभाग ने आपकी शिकायत देख ली है", "IN_PROGRESS": "काम चल रहा है", "RESOLVED": "विभाग ने इसे हल हुआ बताया है"},
+    close: "मेरी शिकायतों पर वापस",
   },
 };
 
@@ -633,6 +660,7 @@ function applyLanguage(lang) {
   $("common-title").textContent = t().commonTitle;
   $("footer-text").textContent = t().footer;
   $("history-empty-text").textContent = t().noHistory;
+  $("history-search")?.setAttribute("placeholder", t().searchPlaceholder);
   $("report-first-label").textContent = t().reportFirst;
   renderRedesignCopy();
   renderHow();
@@ -1394,21 +1422,37 @@ function escalationEl(item) {
   return box;
 }
 
+// What the status means, the latest update and who is responsible, before the full timeline.
+function statusSummary(item) {
+  const box = el("div", "status-summary");
+  box.appendChild(el("p", "status-help", (t().statusHelp || {})[item.status] || ""));
+  const events = item.timeline || [];
+  const last = events[events.length - 1];
+  const rows = el("dl", "status-rows");
+  const row = (label, value) => {
+    rows.appendChild(el("dt", "", label));
+    rows.appendChild(el("dd", "", value));
+  };
+  if (last) row(t().latestUpdate, `${t().statuses[last.status] || last.status} · ${formatDate(last.at)}`);
+  row(t().lblDept, item.department.agency_name);
+  box.appendChild(rows);
+  return box;
+}
+
 function sampleTag() {
   return el("span", "tag-sample", t().sample);
 }
 
 function historyCard(item) {
   const selected = item.reference_id === state.selectedRef;
-  const card = el("li", `card hist-item p-5 fade-in${selected ? " selected" : ""}`);
+  const card = el("li", `card hist-item p-4 fade-in${selected ? " selected" : ""}`);
   card.tabIndex = 0;
   card.setAttribute("role", "button");
   card.setAttribute("aria-pressed", selected ? "true" : "false");
   const select = () => {
     state.selectedRef = item.reference_id;
     renderHistory();
-    if (!isDesktop()) $("detail-pane").scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+      };
   card.addEventListener("click", select);
   card.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(); }
@@ -1417,23 +1461,21 @@ function historyCard(item) {
   const top = el("div", "flex items-start justify-between gap-3");
   const left = el("div", "flex items-center gap-3 min-w-0");
   left.appendChild(
-    el("div", "hist-icon w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center text-2xl",
+    el("div", "hist-icon w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-xl",
       CATEGORY_ICON[item.category] || "📋")
   );
   const titles = el("div", "min-w-0");
   titles.appendChild(el("p", "text-lg font-bold truncate", categoryName(item.category)));
-  const dateRow = el("div", "flex items-center gap-2");
-  dateRow.appendChild(el("p", "text-sm muted", formatDate(item.created_at)));
-  if (item.is_sample) dateRow.appendChild(sampleTag());
-  titles.appendChild(dateRow);
+  titles.appendChild(el("p", "text-base muted truncate", placeText(item)));
   left.appendChild(titles);
   top.appendChild(left);
   top.appendChild(el("span", `st shrink-0 ${STATUS_CLASS[item.status] || ""}`, t().statuses[item.status] || item.status));
   card.appendChild(top);
-  card.appendChild(progressBar(item));
 
-  card.appendChild(el("p", "mt-3 text-base truncate", `📍 ${placeText(item)}`));
-  card.appendChild(el("p", "mt-1.5 text-xs font-mono muted break-all", item.reference_id));
+  const meta = el("div", "flex items-center gap-2 mt-2");
+  meta.appendChild(el("p", "text-sm muted", formatDate(item.created_at)));
+  if (item.is_sample) meta.appendChild(sampleTag());
+  card.appendChild(meta);
   return card;
 }
 
@@ -1472,6 +1514,7 @@ function renderDetail(item) {
   head.appendChild(left);
   head.appendChild(el("span", `st shrink-0 ${STATUS_CLASS[item.status] || ""}`, t().statuses[item.status] || item.status));
   pane.appendChild(head);
+  pane.appendChild(statusSummary(item));
   pane.appendChild(timelineEl(item));
   const reminder = escalationEl(item);
   if (reminder) pane.appendChild(reminder);
@@ -1515,7 +1558,8 @@ function renderDetail(item) {
 }
 
 function renderHistory() {
-  const allItems = state.historyItems || [];
+  const mine = new Set(myRefs());
+  const allItems = (state.historyItems || []).filter((i) => i.is_sample || mine.has(i.reference_id));
   const q = ($("history-search")?.value || "").trim().toLowerCase();
   const items = allItems.filter((item) => {
     if (!q) return true;
@@ -1536,7 +1580,10 @@ function renderHistory() {
   const list = $("recent-list");
   list.replaceChildren();
   items.forEach((item) => list.appendChild(historyCard(item)));
-  renderDetail(items.find((i) => i.reference_id === state.selectedRef));
+  const selectedItem = items.find((i) => i.reference_id === state.selectedRef);
+  $("history-grid").classList.toggle("has-detail", !!selectedItem);
+  renderDetail(selectedItem);
+  if (selectedItem && !isDesktop()) window.scrollTo({ top: 0 });
 }
 
 async function loadRecentComplaints() {
