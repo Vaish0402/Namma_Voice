@@ -600,7 +600,6 @@
     .popup-head .sub { margin: 0; color: rgba(248, 246, 239, 0.8); font-size: 15px; }
     .popup-x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--forest-3); color: #fff; cursor: pointer; }
     .popup-body { display: grid; gap: 14px; padding: 20px 24px; background: #fff; }
-    .popup-note { margin: 0; font-size: 14px; color: var(--muted); }
     .popup-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 16px 24px 22px; background: var(--cream); }
     @media (max-width: 520px) { .popup-foot > button { flex: 1 1 100%; } .popup-head, .popup-body, .popup-foot { padding-left: 18px; padding-right: 18px; } }
     .vp-meter { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--pale); border-radius: 16px; }
@@ -1140,7 +1139,6 @@
       <div class="popup-body">
         <p id="tp-line" class="vp-line" role="status" aria-live="polite"></p>
         <textarea id="tp-input" class="tp-input" rows="4" aria-labelledby="tp-title"></textarea>
-        <p id="tp-note" class="popup-note"></p>
       </div>
       <div class="popup-foot">
         <button type="button" id="tp-voice" class="btn-white"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span id="tp-voice-label">Use voice instead</span></button>
