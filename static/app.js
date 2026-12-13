@@ -128,7 +128,6 @@ const T = {
     vpSpeaking: "Speaking",
     vpThinking: "Understanding…",
     vpPaused: "Paused",
-    vpNote: "Speak in Kannada, Hindi or English. Nothing is sent until you review and submit.",
     popupClose: "Close",
     tpStep: "NEW REPORT / STEP 01 OF 03",
     tpTitle: "Type your report",
@@ -258,7 +257,6 @@ const T = {
     vpSpeaking: "ಮಾತನಾಡುತ್ತಿದೆ",
     vpThinking: "ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ…",
     vpPaused: "ನಿಲ್ಲಿಸಲಾಗಿದೆ",
-    vpNote: "ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತನಾಡಿ. ನೀವು ಪರಿಶೀಲಿಸಿ ಸಲ್ಲಿಸುವವರೆಗೆ ಏನೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.",
     popupClose: "ಮುಚ್ಚಿ",
     tpStep: "ಹೊಸ ದೂರು / ಹಂತ 01 / 03",
     tpTitle: "ನಿಮ್ಮ ದೂರು ಟೈಪ್ ಮಾಡಿ",
@@ -388,7 +386,6 @@ const T = {
     vpSpeaking: "बोल रहा है",
     vpThinking: "समझ रहा हूँ…",
     vpPaused: "रुका हुआ",
-    vpNote: "कन्नड़, हिन्दी या अंग्रेज़ी में बोलिए। आपके जाँचने और जमा करने तक कुछ नहीं भेजा जाता।",
     popupClose: "बंद करें",
     tpStep: "नई शिकायत / चरण 01 / 03",
     tpTitle: "अपनी शिकायत टाइप करें",
@@ -1521,7 +1518,6 @@ function renderRedesignCopy() {
   set("how-reports-label", t().howReports);
   set("vp-step", t().vpStep);
   set("vp-sub", t().vpSub);
-  set("vp-note", t().vpNote);
   set("tp-step", t().tpStep);
   set("tp-title", t().tpTitle);
   set("tp-sub", t().tpSub);
