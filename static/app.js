@@ -133,7 +133,6 @@ const T = {
     tpTitle: "Type your report",
     tpSub: "Say what happened and where.",
     tpPlaceholder: "For example: There’s a water leak near the Jayanagar bus stand.",
-    tpNote: "Nothing is sent until you review and submit.",
     tpVoice: "Use voice instead",
     tpSend: "Review",
     pageHeading: "What needs fixing near you?",
@@ -262,7 +261,6 @@ const T = {
     tpTitle: "ನಿಮ್ಮ ದೂರು ಟೈಪ್ ಮಾಡಿ",
     tpSub: "ಏನಾಯಿತು, ಎಲ್ಲಿ ಎಂದು ಬರೆಯಿರಿ.",
     tpPlaceholder: "ಉದಾಹರಣೆ: ಜಯನಗರ ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ ನೀರು ಸೋರುತ್ತಿದೆ.",
-    tpNote: "ನೀವು ಪರಿಶೀಲಿಸಿ ಸಲ್ಲಿಸುವವರೆಗೆ ಏನೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.",
     tpVoice: "ಧ್ವನಿ ಬಳಸಿ",
     tpSend: "ಪರಿಶೀಲಿಸಿ",
     pageHeading: "ನಿಮ್ಮ ಹತ್ತಿರ ಏನು ಸರಿಪಡಿಸಬೇಕು?",
@@ -391,7 +389,6 @@ const T = {
     tpTitle: "अपनी शिकायत टाइप करें",
     tpSub: "बताइए क्या हुआ और कहाँ।",
     tpPlaceholder: "उदाहरण: जयनगर बस स्टैंड के पास पानी लीक हो रहा है।",
-    tpNote: "आपके जाँचने और जमा करने तक कुछ नहीं भेजा जाता।",
     tpVoice: "आवाज़ से बोलें",
     tpSend: "जाँचें",
     pageHeading: "आपके पास क्या ठीक होना चाहिए?",
@@ -1521,7 +1518,6 @@ function renderRedesignCopy() {
   set("tp-step", t().tpStep);
   set("tp-title", t().tpTitle);
   set("tp-sub", t().tpSub);
-  set("tp-note", t().tpNote);
   set("tp-voice-label", t().tpVoice);
   set("tp-send-label", t().tpSend);
   $("tp-input")?.setAttribute("placeholder", t().tpPlaceholder);
