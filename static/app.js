@@ -92,9 +92,6 @@ const T = {
       drains: { label: "Drains", say: "Drain is overflowing" },
       other: { label: "Something else", say: null },
     },
-    lastTitle: "Your last report",
-    nothingYet: "Nothing yet. Tap the mic to report an issue.",
-    viewHistory: "View history",
     footer: "Made for Bengaluru",
     reportFirst: "Report your first issue",
     close: "Close",
@@ -122,7 +119,6 @@ const T = {
     typeInstead: "Type instead",
     howFoot: "Already reported an issue?",
     howReports: "My reports",
-    commonHint: "Choose a category if you know what to report.",
     footHow: "How it works",
     footDemo: "Try demo",
     vpStep: "NEW REPORT / STEP 01 OF 03",
@@ -148,8 +144,6 @@ const T = {
     howTitle: "How it works",
     howSteps: [["Describe the issue", " Speak or type what happened."], ["Check the details", " Confirm the issue and its location."], ["Submit and track", " Get a reference ID to follow updates."]],
     commonTitle: "Start with a common issue",
-    lastTitle: "Your latest report",
-    viewHistory: "View report",
     footer: "NammaVoice / Bengaluru civic reporting",
     tagline: "Bengaluru civic reporting",
     tabHome: "Report an issue",
@@ -230,9 +224,6 @@ const T = {
       drains: { label: "ಚರಂಡಿ", say: "ಚರಂಡಿ ತುಂಬಿ ಹರಿಯುತ್ತಿದೆ" },
       other: { label: "ಬೇರೆ", say: null },
     },
-    lastTitle: "ನಿಮ್ಮ ಕೊನೆಯ ದೂರು",
-    nothingYet: "ಇನ್ನೂ ಇಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ದೂರು ನೀಡಿ.",
-    viewHistory: "ಇತಿಹಾಸ ನೋಡಿ",
     footer: "ಬೆಂಗಳೂರಿಗಾಗಿ ತಯಾರಿಸಲಾಗಿದೆ",
     reportFirst: "ನಿಮ್ಮ ಮೊದಲ ದೂರು ನೀಡಿ",
     close: "ಮುಚ್ಚಿ",
@@ -260,7 +251,6 @@ const T = {
     typeInstead: "ಟೈಪ್ ಮಾಡಿ",
     howFoot: "ಈಗಾಗಲೇ ದೂರು ನೀಡಿದ್ದೀರಾ?",
     howReports: "ನನ್ನ ದೂರುಗಳು",
-    commonHint: "ಏನೆಂದು ಗೊತ್ತಿದ್ದರೆ ವರ್ಗ ಆಯ್ಕೆಮಾಡಿ.",
     footHow: "ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
     footDemo: "ಡೆಮೊ ನೋಡಿ",
     vpStep: "ಹೊಸ ದೂರು / ಹಂತ 01 / 03",
@@ -286,8 +276,6 @@ const T = {
     howTitle: "ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
     howSteps: [["ಸಮಸ್ಯೆ ಹೇಳಿ", " ಏನಾಯಿತು ಎಂದು ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ."], ["ವಿವರ ಪರಿಶೀಲಿಸಿ", " ಸಮಸ್ಯೆ ಮತ್ತು ಸ್ಥಳವನ್ನು ದೃಢಪಡಿಸಿ."], ["ಸಲ್ಲಿಸಿ, ಟ್ರ್ಯಾಕ್ ಮಾಡಿ", " ಅಪ್‌ಡೇಟ್ ನೋಡಲು ಸಂಖ್ಯೆ ಪಡೆಯಿರಿ."]],
     commonTitle: "ಸಾಮಾನ್ಯ ಸಮಸ್ಯೆಯಿಂದ ಪ್ರಾರಂಭಿಸಿ",
-    lastTitle: "ನಿಮ್ಮ ಕೊನೆಯ ದೂರು",
-    viewHistory: "ದೂರು ನೋಡಿ",
     footer: "ನಮ್ಮ ಧ್ವನಿ / ಬೆಂಗಳೂರು ನಾಗರಿಕ ದೂರು",
     tagline: "ಬೆಂಗಳೂರು ನಾಗರಿಕ ದೂರು",
     tabHome: "ದೂರು ನೀಡಿ",
@@ -368,9 +356,6 @@ const T = {
       drains: { label: "नाली", say: "नाली भर गई है" },
       other: { label: "कुछ और", say: null },
     },
-    lastTitle: "आपकी पिछली शिकायत",
-    nothingYet: "अभी कुछ नहीं। माइक दबाकर शिकायत करें।",
-    viewHistory: "इतिहास देखें",
     footer: "बेंगलुरु के लिए बनाया गया",
     reportFirst: "अपनी पहली शिकायत दर्ज करें",
     close: "बंद करें",
@@ -398,7 +383,6 @@ const T = {
     typeInstead: "टाइप करें",
     howFoot: "पहले ही शिकायत कर चुके हैं?",
     howReports: "मेरी शिकायतें",
-    commonHint: "अगर पता है तो श्रेणी चुनिए।",
     footHow: "यह कैसे काम करता है",
     footDemo: "डेमो देखें",
     vpStep: "नई शिकायत / चरण 01 / 03",
@@ -424,8 +408,6 @@ const T = {
     howTitle: "यह कैसे काम करता है",
     howSteps: [["समस्या बताइए", " बोलकर या टाइप करके बताइए क्या हुआ।"], ["विवरण जाँचिए", " समस्या और जगह की पुष्टि कीजिए।"], ["जमा करें और ट्रैक करें", " अपडेट देखने के लिए संदर्भ नंबर पाइए।"]],
     commonTitle: "आम समस्या से शुरू करें",
-    lastTitle: "आपकी आखिरी शिकायत",
-    viewHistory: "शिकायत देखें",
     footer: "नम्मा वॉइस / बेंगलुरु नागरिक शिकायत",
     tagline: "बेंगलुरु नागरिक शिकायत",
     tabHome: "शिकायत करें",
@@ -564,38 +546,6 @@ function renderHow() {
   });
 }
 
-function renderLast() {
-  $("last-title").textContent = t().lastTitle;
-  const body = $("last-body");
-  body.replaceChildren();
-  const mine = new Set(myRefs());
-  const latest = state.historyItems && state.historyItems.find((i) => mine.has(i.reference_id));
-  if (!latest) {
-    body.appendChild(el("p", "text-base muted leading-snug", t().nothingYet));
-    return;
-  }
-  const row = el("div", "flex items-center justify-between gap-3");
-  const left = el("div", "flex items-center gap-3 min-w-0");
-  left.appendChild(
-    el("div", "hist-icon w-11 h-11 shrink-0 rounded-2xl flex items-center justify-center text-xl",
-      CATEGORY_ICON[latest.category] || "📋")
-  );
-  const text = el("div", "min-w-0");
-  text.appendChild(el("p", "text-lg font-bold truncate", categoryName(latest.category)));
-  text.appendChild(el("p", "text-sm muted truncate", formatDate(latest.created_at)));
-  left.appendChild(text);
-  row.appendChild(left);
-  row.appendChild(el("span", `st shrink-0 ${STATUS_CLASS[latest.status] || ""}`, t().statuses[latest.status] || latest.status));
-  body.appendChild(row);
-  const link = el("button", "mt-3 text-base underline underline-offset-4 brand-text font-semibold bg-transparent border-0 cursor-pointer", t().viewHistory);
-  link.type = "button";
-  link.addEventListener("click", () => {
-    state.selectedRef = latest.reference_id;
-    showTab("history");
-  });
-  body.appendChild(link);
-}
-
 function categoryName(cat) {
   return (t().categories && t().categories[cat]) || String(cat || "").replace(/_/g, " ");
 }
@@ -639,7 +589,6 @@ function applyLanguage(lang) {
   renderRedesignCopy();
   renderHow();
   renderTiles();
-  renderLast();
   $("mode-badge").textContent = $("mode-badge").dataset.ai === "1" ? t().badgeAi : t().badgeBasic;
   $("lbl-problem").textContent = t().lblProblem;
   $("lbl-urgency").textContent = t().lblUrgency;
@@ -1542,7 +1491,6 @@ function renderHistory() {
 
   $("history-empty").classList.toggle("hidden", allItems.length > 0);
   $("history-grid").classList.toggle("hidden", allItems.length === 0);
-  renderLast();
   if (!allItems.length) return;
 
   if (state.selectedRef && !items.some((i) => i.reference_id === state.selectedRef)) {
@@ -1579,7 +1527,6 @@ function renderRedesignCopy() {
   set("type-instead-label", t().typeInstead);
   set("how-foot-text", t().howFoot);
   set("how-reports-label", t().howReports);
-  set("common-hint", t().commonHint);
   set("foot-how-label", t().footHow);
   set("foot-demo-label", t().footDemo);
   set("vp-step", t().vpStep);
