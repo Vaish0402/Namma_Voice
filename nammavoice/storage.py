@@ -42,6 +42,8 @@ class ConfirmedComplaint(BaseModel):
     confirmation_message: str
     escalation: Optional[Escalation] = None
     priority: Priority = Field(default_factory=Priority)
+    # True when a photo was attached; it is served at /api/complaints/{reference_id}/photo.
+    has_photo: bool = False
 
 
 CONFIRMATION_TEMPLATES: dict[LanguageCode, str] = {
@@ -56,6 +58,14 @@ def get_db_path() -> Path:
     if custom:
         return Path(custom)
     return Path(__file__).resolve().parent.parent / "nammavoice.db"
+
+
+def get_photo_dir(db_path: Optional[Path] = None) -> Path:
+    """Photos are files on disk next to the database (or NAMMAVOICE_PHOTO_DIR)."""
+    custom = os.getenv("NAMMAVOICE_PHOTO_DIR")
+    if custom:
+        return Path(custom)
+    return (db_path or get_db_path()).parent / "photos"
 
 
 def _connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
@@ -154,6 +164,8 @@ def init_db(db_path: Optional[Path] = None) -> None:
         columns = {row["name"] for row in conn.execute("PRAGMA table_info(complaints)")}
         if "is_sample" not in columns:
             conn.execute("ALTER TABLE complaints ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0")
+        if "photo_file" not in columns:
+            conn.execute("ALTER TABLE complaints ADD COLUMN photo_file TEXT")
         if "similar_count" not in columns:
             conn.execute("ALTER TABLE complaints ADD COLUMN similar_count INTEGER NOT NULL DEFAULT 0")
         conn.execute(
@@ -207,7 +219,7 @@ def _build_confirmation_message(
 
 
 def save_complaint(
-    draft: ComplaintDraft, db_path: Optional[Path] = None
+    draft: ComplaintDraft, db_path: Optional[Path] = None, photo: Optional[bytes] = None
 ) -> ConfirmedComplaint:
     if not draft.is_complete or not draft.category or not draft.severity:
         raise ValueError("Cannot confirm an incomplete complaint draft.")
@@ -221,14 +233,59 @@ def save_complaint(
     created_at = datetime.now(timezone.utc).isoformat()
     lang: LanguageCode = draft.language if draft.language in ("en", "kn", "hi") else "en"
 
+    photo_file: Optional[str] = None
+    photo_path: Optional[Path] = None
+    if photo:
+        # The name comes from our own reference ID, never from the client.
+        photo_file = f"{ref_id}.jpg"
+        photo_dir = get_photo_dir(db_path)
+        photo_dir.mkdir(parents=True, exist_ok=True)
+        photo_path = photo_dir / photo_file
+        tmp = photo_path.with_suffix(".tmp")
+        tmp.write_bytes(photo)
+        tmp.replace(photo_path)
+
+    try:
+        _insert_complaint(db_path, ref_id, created_at, draft, dept, lang, photo_file)
+    except Exception:
+        if photo_path is not None:
+            photo_path.unlink(missing_ok=True)  # no row, so no orphan file
+        raise
+
+    return ConfirmedComplaint(
+        reference_id=ref_id,
+        timeline=[StatusEvent(status="REGISTERED", at=created_at)],
+        status="REGISTERED",
+        created_at=created_at,
+        transcript=draft.transcript,
+        language=lang,
+        category=draft.category,
+        severity=draft.severity,
+        location=draft.location,
+        department=dept,
+        confirmation_message=_build_confirmation_message(ref_id, lang, dept),
+        priority=draft.priority,
+        has_photo=photo_file is not None,
+    )
+
+
+def _insert_complaint(
+    db_path: Optional[Path],
+    ref_id: str,
+    created_at: str,
+    draft: ComplaintDraft,
+    dept: DepartmentInfo,
+    lang: LanguageCode,
+    photo_file: Optional[str],
+) -> None:
     with _connect(db_path) as conn:
         conn.execute(
             """
             INSERT INTO complaints (
                 reference_id, status, created_at, transcript, language,
                 category, severity, landmark, area, latitude, longitude,
-                location_source, agency_code, helpline, similar_count
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                location_source, agency_code, helpline, similar_count, photo_file
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 ref_id,
@@ -246,6 +303,7 @@ def save_complaint(
                 dept.agency_code,
                 dept.helpline,
                 max(0, draft.similar_count),
+                photo_file,
             ),
         )
         conn.execute(
@@ -253,21 +311,6 @@ def save_complaint(
             (ref_id, created_at),
         )
         conn.commit()
-
-    return ConfirmedComplaint(
-        reference_id=ref_id,
-        timeline=[StatusEvent(status="REGISTERED", at=created_at)],
-        status="REGISTERED",
-        created_at=created_at,
-        transcript=draft.transcript,
-        language=lang,
-        category=draft.category,
-        severity=draft.severity,
-        location=draft.location,
-        department=dept,
-        confirmation_message=_build_confirmation_message(ref_id, lang, dept),
-        priority=draft.priority,
-    )
 
 
 def _timelines(conn: sqlite3.Connection, ref_ids: list[str]) -> dict[str, list[StatusEvent]]:
@@ -342,6 +385,7 @@ def _row_to_complaint(
         confirmation_message=_build_confirmation_message(row["reference_id"], lang, dept),
         escalation=escalation,
         priority=priority,
+        has_photo=bool(row["photo_file"]),
     )
 
 
@@ -416,3 +460,20 @@ def save_escalation(
         )
         conn.commit()
     return Escalation(reference_id=reference_id, message=message, created_at=created_at)
+
+
+def get_photo_path(reference_id: str, db_path: Optional[Path] = None) -> Optional[Path]:
+    """The stored photo file for a complaint, or None. The name comes from the database."""
+    init_db(db_path)
+    with _connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT photo_file FROM complaints WHERE UPPER(reference_id) = UPPER(?)",
+            (reference_id.strip(),),
+        ).fetchone()
+    if not row or not row["photo_file"]:
+        return None
+    base = get_photo_dir(db_path).resolve()
+    path = (base / row["photo_file"]).resolve()
+    if path.parent != base or not path.is_file():  # never leave the photo folder
+        return None
+    return path

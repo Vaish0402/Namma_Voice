@@ -1,0 +1,388 @@
+[
+ {
+  "text": "There is a big pothole on 5th main near the park",
+  "lang": "en",
+  "expect": "pothole",
+  "landmark": "park"
+ },
+ {
+  "text": "Garbage has not been collected for three days near the temple",
+  "lang": "en",
+  "expect": "garbage",
+  "landmark": "temple"
+ },
+ {
+  "text": "Streetlight not working near the bus stop",
+  "lang": "en",
+  "expect": "streetlight",
+  "landmark": "bus stop"
+ },
+ {
+  "text": "Water is leaking from the pipe near the school",
+  "lang": "en",
+  "expect": "water_leak",
+  "landmark": "school"
+ },
+ {
+  "text": "Sewage is overflowing on our road near the market",
+  "lang": "en",
+  "expect": "sewage",
+  "landmark": "market"
+ },
+ {
+  "text": "The street light is out opposite the hospital",
+  "lang": "en",
+  "expect": "streetlight",
+  "landmark": "hospital"
+ },
+ {
+  "text": "Drain is blocked near the metro station",
+  "lang": "en",
+  "expect": "sewage",
+  "landmark": "metro station"
+ },
+ {
+  "text": "Pothole near the signal is causing accidents",
+  "lang": "en",
+  "expect": "pothole",
+  "landmark": "signal"
+ },
+ {
+  "text": "Trash dumped beside the lake",
+  "lang": "en",
+  "expect": "garbage",
+  "landmark": "lake"
+ },
+ {
+  "text": "Tap water is not coming since morning",
+  "lang": "en",
+  "expect": "water_leak"
+ },
+ {
+  "text": "The road is damaged with a big crater",
+  "lang": "en",
+  "expect": "pothole"
+ },
+ {
+  "text": "Bad smell from the garbage dump near my house",
+  "lang": "en",
+  "expect": "garbage",
+  "landmark": "my house"
+ },
+ {
+  "text": "Light pole broken near the park",
+  "lang": "en",
+  "expect": "streetlight",
+  "landmark": "park"
+ },
+ {
+  "text": "Water overflow near the market",
+  "lang": "en",
+  "expect": "ambiguous",
+  "landmark": "market"
+ },
+ {
+  "text": "The road light is out near the park",
+  "lang": "en",
+  "expect": "streetlight",
+  "landmark": "park"
+ },
+ {
+  "text": "Garbage truck did not come to our road",
+  "lang": "en",
+  "expect": "garbage"
+ },
+ {
+  "text": "ರಸ್ತೆಯಲ್ಲಿ ಗುಂಡಿ ಇದೆ",
+  "lang": "kn",
+  "expect": "pothole"
+ },
+ {
+  "text": "ಕಸ ತೆಗೆದಿಲ್ಲ",
+  "lang": "kn",
+  "expect": "garbage"
+ },
+ {
+  "text": "ಬೀದಿ ದೀಪ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ",
+  "lang": "kn",
+  "expect": "streetlight"
+ },
+ {
+  "text": "ನೀರು ಸೋರುತ್ತಿದೆ",
+  "lang": "kn",
+  "expect": "water_leak"
+ },
+ {
+  "text": "ಚರಂಡಿ ತುಂಬಿ ಹರಿಯುತ್ತಿದೆ",
+  "lang": "kn",
+  "expect": "sewage"
+ },
+ {
+  "text": "ಬಸ್ ನಿಲ್ದಾಣ ಹತ್ತಿರ ನೀರಿನ ಪೈಪ್ ಒಡೆದಿದೆ",
+  "lang": "kn",
+  "expect": "water_leak",
+  "landmark": "ಬಸ್ ನಿಲ್ದಾಣ"
+ },
+ {
+  "text": "ಶಾಲೆ ಬಳಿ ರಸ್ತೆ ಗುಂಡಿ ಇದೆ",
+  "lang": "kn",
+  "expect": "pothole",
+  "landmark": "ಶಾಲೆ"
+ },
+ {
+  "text": "ನಮ್ಮ ಮನೆ ಹತ್ತಿರ ಕಸದ ರಾಶಿ ಇದೆ",
+  "lang": "kn",
+  "expect": "garbage",
+  "landmark": "ಮನೆ"
+ },
+ {
+  "text": "सड़क पर गड्ढा है",
+  "lang": "hi",
+  "expect": "pothole"
+ },
+ {
+  "text": "कचरा नहीं उठा",
+  "lang": "hi",
+  "expect": "garbage"
+ },
+ {
+  "text": "स्ट्रीट लाइट खराब है",
+  "lang": "hi",
+  "expect": "streetlight"
+ },
+ {
+  "text": "पानी लीक हो रहा है",
+  "lang": "hi",
+  "expect": "water_leak"
+ },
+ {
+  "text": "नाली जाम हो गई है",
+  "lang": "hi",
+  "expect": "sewage"
+ },
+ {
+  "text": "बस स्टॉप के पास पानी का पाइप फट गया",
+  "lang": "hi",
+  "expect": "water_leak",
+  "landmark": "बस स्टॉप"
+ },
+ {
+  "text": "स्कूल के पास सड़क पर गड्ढा है",
+  "lang": "hi",
+  "expect": "pothole",
+  "landmark": "स्कूल"
+ },
+ {
+  "text": "मेरे घर के पास कूड़ा पड़ा है",
+  "lang": "hi",
+  "expect": "garbage"
+ },
+ {
+  "text": "Namma street alli neeru leak aagthide",
+  "lang": "mixed",
+  "expect": "water_leak"
+ },
+ {
+  "text": "bus stop hattira gundi ide",
+  "lang": "mixed",
+  "expect": "pothole",
+  "landmark": "bus stop"
+ },
+ {
+  "text": "Kasa tumbide Koramangala park hattira",
+  "lang": "mixed",
+  "expect": "garbage",
+  "landmark": "Koramangala park"
+ },
+ {
+  "text": "Beedhi deepa uriyutilla",
+  "lang": "mixed",
+  "expect": "streetlight"
+ },
+ {
+  "text": "Jayanagar bus stop ke paas pani leak ho raha hai",
+  "lang": "mixed",
+  "expect": "water_leak",
+  "landmark": "Jayanagar bus stop"
+ },
+ {
+  "text": "Sadak pe bada gaddha hai market ke paas",
+  "lang": "mixed",
+  "expect": "pothole",
+  "landmark": "market"
+ },
+ {
+  "text": "Kachra nahi utha aaj tak",
+  "lang": "mixed",
+  "expect": "garbage"
+ },
+ {
+  "text": "Naali overflow ho rahi hai school ke paas",
+  "lang": "mixed",
+  "expect": "sewage",
+  "landmark": "school"
+ },
+ {
+  "text": "Chokdi block aagide",
+  "lang": "mixed",
+  "expect": "sewage"
+ },
+ {
+  "text": "Raste mele gundi ide school hattira",
+  "lang": "mixed",
+  "expect": "pothole",
+  "landmark": "school"
+ },
+ {
+  "text": "Nal se paani leak ho raha hai",
+  "lang": "mixed",
+  "expect": "water_leak"
+ },
+ {
+  "text": "Light kharab hai street ki",
+  "lang": "mixed",
+  "expect": "streetlight"
+ },
+ {
+  "text": "Hamare yahan andhera hai batti nahi jal rahi",
+  "lang": "mixed",
+  "expect": "streetlight"
+ },
+ {
+  "text": "Our area has no street light and it is very dark",
+  "lang": "en",
+  "expect": "streetlight"
+ },
+ {
+  "text": "Stray dogs are barking all night",
+  "lang": "en",
+  "expect": "unsupported"
+ },
+ {
+  "text": "A tree has fallen on the road",
+  "lang": "en",
+  "expect": "unsupported"
+ },
+ {
+  "text": "There is a power cut in my area",
+  "lang": "en",
+  "expect": "unsupported"
+ },
+ {
+  "text": "Traffic signal is not working at the junction",
+  "lang": "en",
+  "expect": "unsupported"
+ },
+ {
+  "text": "Loud music from the wedding hall near my house",
+  "lang": "en",
+  "expect": "unsupported"
+ },
+ {
+  "text": "Shops have encroached on the footpath",
+  "lang": "en",
+  "expect": "unsupported"
+ },
+ {
+  "text": "ನಮ್ಮ ಏರಿಯಾದಲ್ಲಿ ಬೀದಿ ನಾಯಿಗಳ ಕಾಟ ಜಾಸ್ತಿ",
+  "lang": "kn",
+  "expect": "unsupported"
+ },
+ {
+  "text": "हमारे इलाके में बिजली नहीं है",
+  "lang": "hi",
+  "expect": "unsupported"
+ },
+ {
+  "text": "hmm",
+  "lang": "en",
+  "expect": "noise"
+ },
+ {
+  "text": "uh okay",
+  "lang": "en",
+  "expect": "noise"
+ },
+ {
+  "text": "asdf qwer",
+  "lang": "en",
+  "expect": "noise"
+ },
+ {
+  "text": "ok",
+  "lang": "en",
+  "expect": "noise"
+ },
+ {
+  "text": "There is a huge hole in the middle of the road",
+  "lang": "en",
+  "expect": "pothole",
+  "hard": true
+ },
+ {
+  "text": "Pipe has burst and water is flooding the street",
+  "lang": "en",
+  "expect": "water_leak",
+  "hard": true
+ },
+ {
+  "text": "Bulb has fused outside my gate",
+  "lang": "en",
+  "expect": "streetlight",
+  "hard": true
+ },
+ {
+  "text": "Nobody has picked up the waste in weeks",
+  "lang": "en",
+  "expect": "garbage",
+  "hard": true
+ },
+ {
+  "text": "My locality has no light at night",
+  "lang": "en",
+  "expect": "streetlight",
+  "hard": true
+ },
+ {
+  "text": "The lamp near my gate keeps flickering",
+  "lang": "en",
+  "expect": "streetlight",
+  "hard": true
+ },
+ {
+  "text": "Rain water has stagnated in front of my house",
+  "lang": "en",
+  "expect": "sewage",
+  "hard": true
+ },
+ {
+  "text": "The pothole is full of water",
+  "lang": "en",
+  "expect": "pothole",
+  "hard": true
+ },
+ {
+  "text": "Cow dung all over the road",
+  "lang": "en",
+  "expect": "unsupported",
+  "hard": true
+ },
+ {
+  "text": "Neeru baratilla since two days",
+  "lang": "mixed",
+  "expect": "water_leak",
+  "hard": true
+ },
+ {
+  "text": "Gutter water is flowing onto the road",
+  "lang": "en",
+  "expect": "ambiguous",
+  "hard": true
+ },
+ {
+  "text": "Mere ghar ke saamne bada sa khadda hai",
+  "lang": "mixed",
+  "expect": "pothole",
+  "hard": true
+ }
+]

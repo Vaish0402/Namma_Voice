@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from nammavoice.departments import BENGALURU_DEPARTMENTS
 from nammavoice.duplicates import count_similar
 from nammavoice.extractor import looks_unsupported
+from nammavoice.places import is_inside_private, place_kind
 from nammavoice.llm import LOW_CONFIDENCE, extract_best, llm_enabled
 from nammavoice.followup import (
     SPOKEN_CATEGORY,
@@ -19,9 +20,11 @@ from nammavoice.followup import (
     LocationData,
     evaluate_draft,
 )
+from nammavoice.photos import PhotoError, decode_photo
 from nammavoice.storage import (
     ConfirmedComplaint,
     get_complaint_by_id,
+    get_photo_path,
     get_escalation,
     init_db,
     list_complaints,
@@ -93,6 +96,8 @@ class StatusQueryRequest(BaseModel):
 
 class ConfirmRequest(BaseModel):
     draft: ComplaintDraft
+    # Optional JPEG, base64 (a data: URL is fine). Rejected if invalid, never silently dropped.
+    photo: Optional[str] = None
 
 
 def asset_version() -> str:
@@ -127,8 +132,13 @@ async def get_config():
 async def analyze_complaint(payload: AnalyzeRequest):
     cleaned = payload.transcript.strip()[:MAX_TRANSCRIPT_CHARS]
     locale = LOCALE_MAP.get(payload.language, "en-IN")
+    # An answer to the ward question is only a place name: it must not change the problem type
+    # or location, so it skips extraction (and the AI call) entirely.
+    answering_ward = payload.answer_for == "ward"
     extracted = (
-        await extract_best(cleaned, lang=locale, focus=payload.answer_for) if cleaned else {}
+        await extract_best(cleaned, lang=locale, focus=payload.answer_for)
+        if cleaned and not answering_ward
+        else {}
     )
 
     if payload.existing_draft:
@@ -142,10 +152,18 @@ async def analyze_complaint(payload: AnalyzeRequest):
             language=payload.language,
         )
 
+    if answering_ward:
+        # Asked once, whatever the answer: if it names a ward the route is exact, otherwise the
+        # complaint goes to the corporation and the ward stays unknown.
+        draft.ward_asked = True
+        if cleaned:
+            draft.location.area = cleaned.strip(" ,.-")
     draft.needs_confirmation = False  # set again below only if this turn is uncertain
     draft.clarify = None  # likewise: only set when this turn fits two categories equally
+    draft.location_hint = None  # likewise: only set when this turn's place was not usable
     if payload.correcting == "location":
         draft.location = LocationData()
+        draft.ward_asked = False  # a new place may need the ward question again
     elif payload.correcting == "category":
         draft.category = None
 
@@ -187,9 +205,17 @@ async def analyze_complaint(payload: AnalyzeRequest):
     if payload.manual_category in SPOKEN_CATEGORY:
         draft.category = payload.manual_category
 
-    if extracted.get("landmark") and not draft.location.landmark:
-        draft.location.landmark = extracted["landmark"]
-        draft.location.source = "voice"
+    # A place that is not something an authority can act on is not saved: the user is asked again.
+    if cleaned and not answering_ward and not draft.location.has_valid_location():
+        if is_inside_private(cleaned):
+            draft.location_hint = "private"  # "garbage in my office"
+    if extracted.get("landmark") and not draft.location.landmark and not draft.location_hint:
+        kind = place_kind(extracted["landmark"], from_answer=False)  # "near my house"
+        if kind:
+            draft.location_hint = kind
+        else:
+            draft.location.landmark = extracted["landmark"]
+            draft.location.source = "voice"
 
     # A short spoken answer to "Where is it?" is taken as the landmark itself.
     if (
@@ -198,8 +224,12 @@ async def analyze_complaint(payload: AnalyzeRequest):
         and not draft.location.landmark
         and not draft.location.has_valid_location()
     ):
-        draft.location.landmark = cleaned.strip(" ,.-")
-        draft.location.source = "voice"
+        kind = place_kind(cleaned) or ("private" if is_inside_private(cleaned) else None)
+        if kind:
+            draft.location_hint = kind  # "my office", "here", "I don't know"
+        else:
+            draft.location.landmark = cleaned.strip(" ,.-")
+            draft.location.source = "voice"
 
     if payload.manual_landmark and payload.manual_landmark.strip():
         draft.location.landmark = payload.manual_landmark.strip()
@@ -215,6 +245,8 @@ async def analyze_complaint(payload: AnalyzeRequest):
         draft.location.longitude = payload.longitude
         draft.location.source = "gps"
 
+    if draft.location.has_valid_location():
+        draft.location_hint = None  # a usable place (or GPS) arrived: nothing left to explain
     # Counted before evaluate_draft so the spoken summary can mention it.
     draft.similar_count = count_similar(draft)
     return evaluate_draft(draft)
@@ -281,6 +313,7 @@ async def escalate_complaint(reference_id: str, payload: EscalateRequest):
 @app.post("/api/complaints/confirm", response_model=ConfirmedComplaint)
 async def confirm_complaint(payload: ConfirmRequest):
     draft = payload.draft.model_copy(deep=True)
+    draft.ward_asked = True  # the ward question is optional, never a reason to refuse filing
     # Recounted here: the client's number is never trusted for ranking.
     draft.similar_count = count_similar(draft)
     evaluated = evaluate_draft(draft)
@@ -293,7 +326,13 @@ async def confirm_complaint(payload: ConfirmRequest):
                 "followup_question": evaluated.followup_question,
             },
         )
-    return save_complaint(evaluated)
+    photo_bytes = None
+    if payload.photo:
+        try:
+            photo_bytes = decode_photo(payload.photo)
+        except PhotoError as exc:
+            raise HTTPException(status_code=400, detail={"message": str(exc), "field": "photo"})
+    return save_complaint(evaluated, photo=photo_bytes)
 
 
 @app.get("/api/complaints", response_model=list[ConfirmedComplaint])
@@ -306,6 +345,18 @@ async def get_recent_complaints(limit: int = 10, sort: str = "recent"):
         items.sort(key=lambda c: (-c.priority.score, c.created_at))
         return items[:n]
     return list_complaints(limit=n)
+
+
+@app.get("/api/complaints/{reference_id}/photo")
+async def complaint_photo(reference_id: str):
+    path = get_photo_path(reference_id)
+    if not path:
+        raise HTTPException(status_code=404, detail="No photo for this complaint.")
+    return FileResponse(
+        path,
+        media_type="image/jpeg",
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600"},
+    )
 
 
 @app.get("/api/complaints/{reference_id}", response_model=ConfirmedComplaint)

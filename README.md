@@ -71,6 +71,7 @@ The header badge shows **Basic mode** with no key, or **AI mode** when a Gemini 
   A small typed fallback exists for people who cannot use voice right now.
 - **Voice for History.** Saying "read my complaints" reads out this device's complaints (newest
   first, up to three, with their status) and opens the History tab.
+- **Optional photo.** Before the final read-back the app asks "Do you want to attach a picture?". On yes it opens the camera (by voice: "take photo", "yes", "retake", "skip", or the buttons), shows a preview, and attaches the picture. The browser shrinks it to a JPEG and drops EXIF data (such as GPS tags). Photos are stored as files on disk, not in the database, and are not sent to any AI service.
 - **Duplicate detection.** Before asking for approval, the app says how many other open complaints
   of the same kind were reported at the same place (GPS within 150 m, or the same landmark),
   for example "2 others have reported this nearby". The count is also shown on the complaint card.
@@ -126,6 +127,7 @@ model name first and look for an `LLM call failed` line in the server log.
 | Google Gemini API | only if `GEMINI_API_KEY` is set | the spoken transcript |
 | OpenStreetMap Nominatim | when the user taps *Use my location* | GPS coordinates |
 | OpenStreetMap map embed | History detail of a complaint that has GPS | the map area for those coordinates |
+| Camera | when the user says yes to adding a photo | nothing leaves the device until the complaint is filed; then the photo is saved on this server |
 | Browser speech recognition | when the mic is used | audio, handled by the browser vendor (Chrome uses Google) |
 | Google Fonts, Tailwind CDN | page load | normal browser requests |
 
@@ -144,6 +146,7 @@ All optional.
 | `GEMINI_MODEL` | `gemini-2.0-flash` | Gemini model name (use a current one) |
 | `NAMMAVOICE_DB_PATH` | `./nammavoice.db` | where the SQLite file lives |
 | `NAMMAVOICE_SEED` | on | set to `0` to skip the three sample complaints |
+| `NAMMAVOICE_PHOTO_DIR` | `photos/` next to the database | where attached photos are saved (git-ignored) |
 
 ---
 
@@ -157,7 +160,10 @@ nammavoice/
   followup.py              complaint draft, follow-up questions, spoken summary
   departments.py           category -> department table (placeholder data)
   duplicates.py            counts similar open complaints nearby
-  zones.py                 which city corporation a place falls in (approximate data)
+  zones.py                 which city corporation and ward a place falls in (GPS polygons, then place names)
+  data/gba_wards.csv       369 GBA wards: corporation > zone > division > sub-division > ward
+  data/ward_boundaries.json  ward polygons for exact GPS-to-ward lookup
+scripts/build_ward_boundaries.py   rebuilds that JSON from the boundary parquet (needs pyarrow)
   priority.py              explainable 0-100 priority score
   status.py                spoken status lookup ("what happened to my complaint?")
   storage.py               SQLite storage, reference IDs, status timeline, sample data
@@ -173,12 +179,17 @@ Dockerfile, docker-compose.yml, .env.example, requirements.txt
 |---|---|---|
 | GET | `/api/config` | whether AI mode is on |
 | POST | `/api/analyze` | add a spoken turn to a complaint draft; returns the next question or the summary |
-| POST | `/api/complaints/confirm` | file a complete draft; returns the reference ID |
+| POST | `/api/complaints/confirm` | file a complete draft (optional `photo`: base64 JPEG, max about 1.5 MB); returns the reference ID |
+| GET | `/api/complaints/{id}/photo` | the attached photo, if any |
 | GET | `/api/complaints` | list complaints with status timelines; `?sort=priority` gives the open work queue, most urgent first |
 | GET | `/api/complaints/{id}` | one complaint |
 | GET | `/api/departments` | the (placeholder) routing table |
 | POST | `/api/status/query` | answer a spoken "what happened to my complaint?" for the complaints this browser filed (sent as `reference_ids`) |
 | POST | `/api/complaints/{id}/escalate` | after the user approves (or declines) a reminder for a complaint with no update for 7+ days |
+
+## Benchmark
+
+`python benchmarks/run_benchmark.py` scores the understanding step on 70 test sentences in Kannada, Hindi, English and code-mixed speech. Results and known gaps are in [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 
 ## Tests
 
@@ -192,5 +203,4 @@ The tests never call the real Gemini API, even if a key is set in your environme
 
 ## Not built yet
 
-- Photo upload
 - Real government portal integration, user accounts and admin dashboards (out of scope)

@@ -1,8 +1,8 @@
 from typing import Literal, Optional
 from pydantic import BaseModel, Field
-from nammavoice.departments import DepartmentInfo, lookup_department
+from nammavoice.departments import DepartmentInfo, is_zoned, lookup_department
 from nammavoice.priority import Priority, compute_priority
-from nammavoice.zones import resolve_zone
+from nammavoice.zones import resolve_zone, ward_choices
 
 LanguageCode = Literal["en", "kn", "hi"]
 
@@ -53,6 +53,12 @@ class ComplaintDraft(BaseModel):
     clarify: Optional[Literal["water_or_sewage"]] = None
     department: DepartmentInfo = Field(default_factory=lambda: lookup_department(None))
     priority: Priority = Field(default_factory=Priority)
+    # Optional ward question: asked at most once, and only for city-corporation work whose place
+    # is a wide area (a division) rather than one ward. Never asked when GPS is known.
+    ward_asked: bool = False
+    # Why the place was not accepted: "private" (inside a home or office) or "vague" ("here").
+    location_hint: Optional[Literal["private", "vague"]] = None
+    ward_options: list[str] = Field(default_factory=list)
 
 FOLLOWUP_PROMPTS: dict[str, dict[LanguageCode, str]] = {
     "category": {
@@ -66,6 +72,49 @@ FOLLOWUP_PROMPTS: dict[str, dict[LanguageCode, str]] = {
         "hi": "यह कहाँ है? पास का कोई लैंडमार्क बोलिए, या 'मेरी लोकेशन' दबाइए।",
     },
 }
+
+LOCATION_HINT_PROMPTS: dict[str, dict[LanguageCode, str]] = {
+    "private": {
+        "en": "That sounds like private property, and city complaints work best for public places. "
+              "Is there a public spot nearby, like the street outside or a landmark? "
+              "Say it, or tap Use My Location.",
+        "kn": "ಇದು ಖಾಸಗಿ ಜಾಗದಂತೆ ಕಾಣುತ್ತದೆ. ನಗರ ದೂರುಗಳು ಸಾರ್ವಜನಿಕ ಸ್ಥಳಗಳಿಗೆ ಉತ್ತಮ. "
+              "ಹತ್ತಿರದ ರಸ್ತೆ ಅಥವಾ ಗುರುತು ಹೇಳಿ, ಅಥವಾ 'ನನ್ನ ಸ್ಥಳ' ಒತ್ತಿ.",
+        "hi": "यह निजी जगह लगती है, और शहर की शिकायतें सार्वजनिक जगहों के लिए ठीक रहती हैं। "
+              "पास की सड़क या कोई लैंडमार्क बताइए, या 'मेरी लोकेशन' दबाइए।",
+    },
+    "vague": {
+        "en": "I need a street name or a landmark, like a bus stop or a temple. "
+              "Say it, or tap Use My Location.",
+        "kn": "ನನಗೆ ರಸ್ತೆಯ ಹೆಸರು ಅಥವಾ ಬಸ್ ನಿಲ್ದಾಣ, ದೇವಸ್ಥಾನದಂತಹ ಗುರುತು ಬೇಕು. "
+              "ಹೇಳಿ, ಅಥವಾ 'ನನ್ನ ಸ್ಥಳ' ಒತ್ತಿ.",
+        "hi": "मुझे सड़क का नाम या कोई लैंडमार्क चाहिए, जैसे बस स्टॉप या मंदिर। "
+              "बोलिए, या 'मेरी लोकेशन' दबाइए।",
+    },
+}
+
+# Offered by name only when there are few; otherwise the user is just asked for a nearby area.
+MAX_SPOKEN_WARD_OPTIONS = 4
+
+WARD_PROMPTS: dict[LanguageCode, str] = {
+    "en": "Which area exactly? Say a nearby area name, or tap Use My Location.",
+    "kn": "ಯಾವ ಪ್ರದೇಶ? ಹತ್ತಿರದ ಪ್ರದೇಶದ ಹೆಸರು ಹೇಳಿ, ಅಥವಾ 'ನನ್ನ ಸ್ಥಳ' ಒತ್ತಿ.",
+    "hi": "ठीक कौन सा इलाका? पास के इलाके का नाम बोलिए, या 'मेरी लोकेशन' दबाइए।",
+}
+WARD_PROMPTS_WITH_OPTIONS: dict[LanguageCode, str] = {
+    "en": "Which area is it: {options}? Or tap Use My Location.",
+    "kn": "ಯಾವ ಪ್ರದೇಶ: {options}? ಅಥವಾ 'ನನ್ನ ಸ್ಥಳ' ಒತ್ತಿ.",
+    "hi": "कौन सा इलाका: {options}? या 'मेरी लोकेशन' दबाइए।",
+}
+OR_WORD: dict[LanguageCode, str] = {"en": "or", "kn": "ಅಥವಾ", "hi": "या"}
+
+
+def build_ward_question(options: list[str], lang: LanguageCode) -> str:
+    if 2 <= len(options) <= MAX_SPOKEN_WARD_OPTIONS:
+        listed = ", ".join(options[:-1]) + f" {OR_WORD[lang]} {options[-1]}"
+        return WARD_PROMPTS_WITH_OPTIONS[lang].format(options=listed)
+    return WARD_PROMPTS[lang]
+
 
 CLARIFY_PROMPTS: dict[str, dict[LanguageCode, str]] = {
     "water_or_sewage": {
@@ -185,12 +234,25 @@ def evaluate_draft(draft: ComplaintDraft) -> ComplaintDraft:
         inferred = infer_severity(draft.transcript)
         draft.severity = inferred or "medium"
 
-    draft.missing_fields = missing
-    draft.is_complete = len(missing) == 0
     loc = draft.location
     draft.department = lookup_department(
         draft.category, resolve_zone(loc.landmark, loc.area, loc.latitude, loc.longitude)
     )
+    # Optional ward question: only once the problem and place are known, and only when the place
+    # is wider than one ward and GPS could not pin it down.
+    draft.ward_options = []
+    if (
+        not missing
+        and not draft.ward_asked
+        and is_zoned(draft.department.agency_code)
+        and draft.department.ward_no is None
+        and loc.latitude is None
+    ):
+        draft.ward_options = ward_choices(loc.landmark, loc.area)
+        if draft.ward_options:
+            missing.append("ward")
+    draft.missing_fields = missing
+    draft.is_complete = len(missing) == 0
     draft.priority = compute_priority(
         draft.category,
         draft.severity,
@@ -204,6 +266,10 @@ def evaluate_draft(draft: ComplaintDraft) -> ComplaintDraft:
         lang = draft.language if draft.language in ("en", "kn", "hi") else "en"
         if first_missing == "category" and draft.clarify in CLARIFY_PROMPTS:
             draft.followup_question = CLARIFY_PROMPTS[draft.clarify][lang]
+        elif first_missing == "ward":
+            draft.followup_question = build_ward_question(draft.ward_options, lang)
+        elif first_missing == "location" and draft.location_hint in LOCATION_HINT_PROMPTS:
+            draft.followup_question = LOCATION_HINT_PROMPTS[draft.location_hint][lang]
         else:
             draft.followup_question = FOLLOWUP_PROMPTS[first_missing][lang]
         draft.spoken_summary = None

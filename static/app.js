@@ -41,6 +41,23 @@ const T = {
     retry: "Sorry, I did not catch that. Please try again.",
     giveUp: "I am having trouble hearing. Please try Demo mode.",
     tooMany: "I could not get all the details. Please start over.",
+    locationRetry: "I couldn't get your location. Can you repeat that?",
+    locationGiveUp: "I still could not get the location. Please tap Use My Location.",
+    photoAsk: "Do you want to attach a picture?",
+    photoAttached: "Photo attached.",
+    photoLabel: "Photo",
+    photoTake: "Take photo",
+    photoSkip: "Skip",
+    camTitle: "Take a photo of the problem",
+    camHintLive: "Point the camera at the problem and say take photo, or tap the button.",
+    camHintPreview: "Say yes to use this photo, or say retake to try again.",
+    camDenied: "I could not open the camera. Tap Open camera app, or Skip.",
+    camTake: "Take photo",
+    camUse: "Use photo",
+    camRetake: "Retake",
+    camSkip: "Skip",
+    camApp: "Open camera app",
+    photoRejected: "The photo could not be saved, so I removed it. Shall I submit without it?",
     yesNo: "Please say yes or no.",
     tapButton: "Please tap the green button to submit.",
     restart: "Okay, let us start again. What is the problem?",
@@ -72,6 +89,7 @@ const T = {
     lblUrgency: "Urgency",
     lblLocation: "Location",
     lblGoesTo: "Goes to",
+    wardWord: "Ward",
     registered: "Complaint registered",
     keepAsIs: "Keep as is",
     editProblem: "Problem",
@@ -130,6 +148,23 @@ const T = {
     retry: "ಕ್ಷಮಿಸಿ, ಅರ್ಥವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     giveUp: "ಕೇಳಿಸಲು ತೊಂದರೆ ಆಗುತ್ತಿದೆ. ಡೆಮೊ ಮೋಡ್ ಬಳಸಿ.",
     tooMany: "ಎಲ್ಲಾ ವಿವರ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಶುರು ಮಾಡಿ.",
+    locationRetry: "ನಿಮ್ಮ ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೊಮ್ಮೆ ಹೇಳಬಹುದೇ?",
+    locationGiveUp: "ಸ್ಥಳ ಇನ್ನೂ ಸಿಗಲಿಲ್ಲ. 'ನನ್ನ ಸ್ಥಳ' ಒತ್ತಿ.",
+    photoAsk: "ಚಿತ್ರ ಸೇರಿಸಬೇಕೇ?",
+    photoAttached: "ಚಿತ್ರ ಸೇರಿಸಲಾಗಿದೆ.",
+    photoLabel: "ಚಿತ್ರ",
+    photoTake: "ಫೋಟೋ ತೆಗೆಯಿರಿ",
+    photoSkip: "ಬೇಡ",
+    camTitle: "ಸಮಸ್ಯೆಯ ಫೋಟೋ ತೆಗೆಯಿರಿ",
+    camHintLive: "ಕ್ಯಾಮೆರಾವನ್ನು ಸಮಸ್ಯೆಯ ಕಡೆಗೆ ಹಿಡಿದು 'ಫೋಟೋ ತೆಗೆ' ಎನ್ನಿ, ಅಥವಾ ಬಟನ್ ಒತ್ತಿ.",
+    camHintPreview: "ಈ ಫೋಟೋ ಬಳಸಲು 'ಹೌದು' ಎನ್ನಿ, ಮತ್ತೆ ತೆಗೆಯಲು 'ಮತ್ತೆ' ಎನ್ನಿ.",
+    camDenied: "ಕ್ಯಾಮೆರಾ ತೆರೆಯಲಾಗಲಿಲ್ಲ. 'ಕ್ಯಾಮೆರಾ ಆಪ್ ತೆರೆಯಿರಿ' ಅಥವಾ 'ಬೇಡ' ಒತ್ತಿ.",
+    camTake: "ಫೋಟೋ ತೆಗೆಯಿರಿ",
+    camUse: "ಈ ಫೋಟೋ ಬಳಸಿ",
+    camRetake: "ಮತ್ತೆ ತೆಗೆಯಿರಿ",
+    camSkip: "ಬೇಡ",
+    camApp: "ಕ್ಯಾಮೆರಾ ಆಪ್ ತೆರೆಯಿರಿ",
+    photoRejected: "ಫೋಟೋ ಉಳಿಸಲಾಗಲಿಲ್ಲ, ತೆಗೆದಿದ್ದೇನೆ. ಫೋಟೋ ಇಲ್ಲದೆ ಸಲ್ಲಿಸಲೇ?",
     yesNo: "ದಯವಿಟ್ಟು ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.",
     tapButton: "ಸಲ್ಲಿಸಲು ಹಸಿರು ಬಟನ್ ಒತ್ತಿ.",
     restart: "ಸರಿ, ಮತ್ತೆ ಶುರು ಮಾಡೋಣ. ಏನು ಸಮಸ್ಯೆ?",
@@ -161,6 +196,7 @@ const T = {
     lblUrgency: "ತುರ್ತು",
     lblLocation: "ಸ್ಥಳ",
     lblGoesTo: "ಇವರಿಗೆ ಹೋಗುತ್ತದೆ",
+    wardWord: "ವಾರ್ಡ್",
     registered: "ದೂರು ನೋಂದಾಯಿಸಲಾಗಿದೆ",
     keepAsIs: "ಹಾಗೆಯೇ ಇರಲಿ",
     editProblem: "ಸಮಸ್ಯೆ",
@@ -219,6 +255,23 @@ const T = {
     retry: "माफ़ कीजिए, समझ नहीं आया। फिर कोशिश कीजिए।",
     giveUp: "सुनने में दिक्कत हो रही है। डेमो मोड आज़माइए।",
     tooMany: "पूरी जानकारी नहीं मिली। फिर से शुरू कीजिए।",
+    locationRetry: "मुझे आपकी लोकेशन समझ नहीं आई। क्या आप दोबारा बोल सकते हैं?",
+    locationGiveUp: "लोकेशन अब भी नहीं मिली। कृपया 'मेरी लोकेशन' दबाइए।",
+    photoAsk: "क्या आप तस्वीर जोड़ना चाहते हैं?",
+    photoAttached: "तस्वीर जोड़ दी गई।",
+    photoLabel: "तस्वीर",
+    photoTake: "फोटो लें",
+    photoSkip: "छोड़ें",
+    camTitle: "समस्या की फोटो लें",
+    camHintLive: "कैमरा समस्या की ओर करें और 'फोटो लो' बोलिए, या बटन दबाइए।",
+    camHintPreview: "यह फोटो रखने के लिए 'हाँ' बोलिए, दोबारा लेने के लिए 'दोबारा' बोलिए।",
+    camDenied: "कैमरा नहीं खुल सका। 'कैमरा ऐप खोलें' दबाइए, या 'छोड़ें'।",
+    camTake: "फोटो लें",
+    camUse: "यह फोटो रखें",
+    camRetake: "दोबारा लें",
+    camSkip: "छोड़ें",
+    camApp: "कैमरा ऐप खोलें",
+    photoRejected: "फोटो सेव नहीं हो सकी, इसलिए हटा दी। बिना फोटो के जमा करूँ?",
     yesNo: "कृपया हाँ या नहीं बोलिए।",
     tapButton: "जमा करने के लिए हरा बटन दबाइए।",
     restart: "ठीक है, फिर से शुरू करते हैं। क्या समस्या है?",
@@ -250,6 +303,7 @@ const T = {
     lblUrgency: "गंभीरता",
     lblLocation: "जगह",
     lblGoesTo: "इन्हें जाएगी",
+    wardWord: "वार्ड",
     registered: "शिकायत दर्ज हो गई",
     keepAsIs: "जैसा है वैसा रहने दें",
     editProblem: "समस्या",
@@ -303,6 +357,10 @@ const state = {
   draft: null,
   gps: { latitude: null, longitude: null },
   questions: 0,
+  locationMisses: 0,
+  photo: null,
+  photoDecided: false,
+  cam: null,
   retries: 0,
   pending: null,
   demoQueue: null,
@@ -505,6 +563,16 @@ function applyLanguage(lang) {
   renderLast();
   $("mode-badge").textContent = $("mode-badge").dataset.ai === "1" ? t().badgeAi : t().badgeBasic;
   $("lbl-problem").textContent = t().lblProblem;
+  $("lbl-photo").textContent = t().photoLabel;
+  $("btn-photo-yes").textContent = t().photoTake;
+  $("btn-photo-skip").textContent = t().photoSkip;
+  $("camera-title").textContent = t().camTitle;
+  $("btn-cam-take").textContent = t().camTake;
+  $("btn-cam-use").textContent = t().camUse;
+  $("btn-cam-retake").textContent = t().camRetake;
+  $("btn-cam-skip").textContent = t().camSkip;
+  $("btn-cam-app").textContent = t().camApp;
+  if (state.cam) $("camera-hint").textContent = state.cam.stage === "live" ? t().camHintLive : t().camHintPreview;
   $("lbl-urgency").textContent = t().lblUrgency;
   $("lbl-location").textContent = t().lblLocation;
   $("lbl-goesto").textContent = t().lblGoesTo;
@@ -517,6 +585,10 @@ function applyLanguage(lang) {
   setMic(state.recognition !== null);
   if (state.draft && !$("card").classList.contains("hidden")) renderDraft(state.draft);
   if (state.historyItems) renderHistory();
+}
+
+function wardText(dept) {
+  return dept && dept.ward_name ? `${t().wardWord} ${dept.ward_no} ${dept.ward_name}` : "";
 }
 
 function priorityText(p, withReasons) {
@@ -539,7 +611,9 @@ function renderDraft(draft) {
   }
   $("field-location").textContent = parts.length ? parts.join(" • ") : "—";
   $("field-dept").textContent = draft.department
-    ? `${draft.department.agency_name} — ${draft.department.department}`
+    ? [`${draft.department.agency_name} — ${draft.department.department}`, wardText(draft.department)]
+        .filter(Boolean)
+        .join(" • ")
     : "—";
   if ($("field-helpline")) {
     $("field-helpline").textContent = draft.department?.helpline
@@ -561,6 +635,7 @@ function renderDraft(draft) {
   $("field-source").textContent = draft.extraction_source === "llm" ? t().sourceAi : t().sourceRules;
   $("field-source").classList.toggle("ai", draft.extraction_source === "llm");
   $("confirm-row").classList.toggle("hidden", !(reviewing || asking));
+  $("photo-row").classList.toggle("hidden", state.phase !== "photoAsk");
   $("review-row").classList.toggle("hidden", !reviewing);
   if (!reviewing) $("type-panel").classList.add("hidden");
 }
@@ -572,6 +647,9 @@ function focusCard(el) {
 }
 
 function resetUi() {
+  state.photoDecided = false;
+  setPhoto(null);
+  $("photo-row").classList.add("hidden");
   $("card").classList.add("hidden");
   $("confirm-row").classList.add("hidden");
   $("review-row").classList.add("hidden");
@@ -879,9 +957,22 @@ async function submitComplaint() {
     const res = await fetch("/api/complaints/confirm", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ draft }),
+      body: JSON.stringify({ draft, photo: state.photo }),
     });
-    if (!res.ok) throw new Error("confirm failed");
+    if (!res.ok) {
+      const detail = (await res.json().catch(() => null))?.detail;
+      if (res.status === 400 && detail?.field === "photo") {
+        // The server refused the picture: drop it and offer to file without it.
+        setPhoto(null);
+        state.phase = "confirming";
+        renderDraft(draft);
+        const session = state.session;
+        await say(t().photoRejected);
+        if (session === state.session) runLoop(session);
+        return;
+      }
+      throw new Error("confirm failed");
+    }
     const confirmed = await res.json();
     $("confirm-row").classList.add("hidden");
     $("review-row").classList.add("hidden");
@@ -892,16 +983,200 @@ async function submitComplaint() {
     rememberRef(confirmed.reference_id);
     loadRecentComplaints();
     state.draft = null;
+    setPhoto(null);
+    state.photoDecided = false;
     await say(t().submitted);
   } catch {
     await say(t().submitFail);
   }
 }
 
+// ---------- Photo ----------
+
+const MAX_PHOTO_SIDE = 1024;
+const MAX_PHOTO_CHARS = 1900000; // server limit is about 2,000,000 characters of base64
+const TAKE_PHOTO_WORDS = [
+  "take photo", "take a photo", "take picture", "take a picture", "capture", "click", "snap",
+  "cheese", "photo le", "photo tegi", "फोटो लो", "फोटो ले", "फोटो खींच", "खींचो",
+  "ಫೋಟೋ ತೆಗೆ", "ಫೋಟೋ", "ಕ್ಲಿಕ್",
+];
+const RETAKE_WORDS = ["retake", "again", "another", "fir se", "phir se", "matte", "दोबारा", "फिर से", "ಮತ್ತೆ"];
+const SKIP_WORDS = ["skip", "cancel", "no photo", "not now", "छोड़", "ಬೇಡ"];
+
+// Re-encoding through a canvas shrinks the picture and drops EXIF data (such as GPS tags).
+function toJpegDataUrl(source, width, height) {
+  const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
+  let quality = 0.8;
+  let url = canvas.toDataURL("image/jpeg", quality);
+  while (url.length > MAX_PHOTO_CHARS && quality > 0.4) {
+    quality -= 0.1;
+    url = canvas.toDataURL("image/jpeg", quality);
+  }
+  return url;
+}
+
+function fileToJpegDataUrl(file) {
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(toJpegDataUrl(img, img.naturalWidth, img.naturalHeight));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(null);
+    };
+    img.src = objectUrl;
+  });
+}
+
+function setPhoto(url) {
+  state.photo = url || null;
+  const box = $("photo-box");
+  const img = $("card-photo");
+  if (state.photo) {
+    img.src = state.photo;
+    box.classList.remove("hidden");
+  } else {
+    img.removeAttribute("src");
+    box.classList.add("hidden");
+  }
+}
+
+// Opens the camera screen. Resolves with a JPEG data URL, or null if the user skipped.
+// Voice ("take photo", "yes", "retake", "skip") and the buttons both work.
+function openCamera(session) {
+  return new Promise((resolve) => {
+    const overlay = $("camera-overlay");
+    const video = $("camera-video");
+    const shotImg = $("camera-shot");
+    const cam = { stage: "live", shot: null, stream: null, done: false, announce: null };
+    state.cam = cam;
+
+    const stopStream = () => {
+      if (cam.stream) cam.stream.getTracks().forEach((track) => track.stop());
+      cam.stream = null;
+      video.srcObject = null;
+    };
+    const interruptListening = () => {
+      try { state.recognition?.abort(); } catch { /* ignore */ }
+    };
+    const setStage = (stage) => {
+      cam.stage = stage;
+      const live = stage === "live";
+      video.classList.toggle("hidden", !live || !cam.stream);
+      shotImg.classList.toggle("hidden", live);
+      $("cam-live-row").classList.toggle("hidden", !live);
+      $("cam-preview-row").classList.toggle("hidden", live);
+      $("btn-cam-app").classList.toggle("hidden", !live || !!cam.stream);
+      $("camera-hint").textContent = live ? t().camHintLive : t().camHintPreview;
+    };
+    const showShot = (url) => {
+      cam.shot = url;
+      shotImg.src = url;
+      setStage("preview");
+      cam.announce = t().camHintPreview;
+      interruptListening();
+    };
+
+    cam.finish = (photo) => {
+      if (cam.done) return;
+      cam.done = true;
+      stopStream();
+      overlay.classList.add("hidden");
+      if (state.cam === cam) state.cam = null;
+      interruptListening();
+      resolve(photo);
+    };
+    cam.take = () => {
+      if (cam.done || cam.stage !== "live") return;
+      if (!cam.stream || !video.videoWidth) {
+        cam.announce = t().camDenied;
+        interruptListening();
+        return;
+      }
+      showShot(toJpegDataUrl(video, video.videoWidth, video.videoHeight));
+    };
+    cam.use = () => cam.finish(cam.shot);
+    cam.retake = () => {
+      if (cam.done) return;
+      cam.shot = null;
+      setStage("live");
+      cam.announce = t().camHintLive;
+      interruptListening();
+    };
+    cam.fromFile = async (file) => {
+      const url = await fileToJpegDataUrl(file);
+      if (url && !cam.done) showShot(url);
+    };
+
+    overlay.classList.remove("hidden");
+    setStage("live");
+
+    (async () => {
+      try {
+        cam.stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false,
+        });
+        if (cam.done) { stopStream(); return; }
+        video.srcObject = cam.stream;
+        await video.play();
+      } catch {
+        cam.stream = null; // no camera, no permission, or not a secure page: use the fallback button
+      }
+      if (cam.done) return;
+      setStage("live");
+      await say(cam.stream ? t().camHintLive : t().camDenied);
+
+      while (!cam.done) {
+        if (session !== state.session) { cam.finish(null); return; }
+        const text = await listen();
+        if (cam.done) return;
+        if (session !== state.session) { cam.finish(null); return; }
+        if (cam.announce) {
+          const line = cam.announce;
+          cam.announce = null;
+          await say(line);
+          if (text === null) continue;
+        }
+        if (text === null) { await delay(300); continue; }
+
+        const lowered = text.toLowerCase();
+        if (cam.stage === "live") {
+          if (TAKE_PHOTO_WORDS.some((w) => lowered.includes(w))) cam.take();
+          else if (SKIP_WORDS.some((w) => lowered.includes(w)) || parseYesNo(text) === "no") { cam.finish(null); return; }
+          else cam.announce = t().camHintLive;
+        } else if (RETAKE_WORDS.some((w) => lowered.includes(w))) {
+          cam.retake();
+        } else {
+          const answer = parseYesNo(text);
+          if (answer === "yes") { cam.use(); return; }
+          if (answer === "no") cam.retake();
+          else cam.announce = t().camHintPreview;
+        }
+      }
+    })();
+  });
+}
+
+// The photo question is answered (yes and photo taken, yes and skipped, or no): move on to the
+// read-back and the "submit?" question.
+async function afterPhotoStep(session) {
+  state.photoDecided = true;
+  return respond(state.draft, session);
+}
+
 // ---------- Conversation ----------
 
 function stopConversation() {
   state.session += 1;
+  if (state.cam) state.cam.finish(null);
   if (state.recognition) {
     try { state.recognition.abort(); } catch { /* ignore */ }
     state.recognition = null;
@@ -950,8 +1225,17 @@ async function respond(draft, session) {
   }
 
   if (draft.is_complete) {
-    state.phase = "confirming";
+    state.pending = null;
     state.confirmMisses = 0;
+    // Demo mode has no camera step: its scripted answers are for the submit question.
+    if (!state.photoDecided && !state.demoQueue) {
+      state.phase = "photoAsk";
+      renderDraft(draft);
+      focusCard($("card"));
+      await say(t().photoAsk);
+      return "continue";
+    }
+    state.phase = "confirming";
     renderDraft(draft);
     focusCard($("card"));
     await say(draft.spoken_summary || "");
@@ -960,12 +1244,30 @@ async function respond(draft, session) {
 
   state.phase = "collecting";
   renderDraft(draft);
-  if (state.questions >= MAX_QUESTIONS) {
+  const next = draft.missing_fields[0] || null;
+  // Asked for the location and still do not have it: just ask them to repeat it, a few times,
+  // instead of telling them to start over.
+  if (next === "location" && state.pending === "location") {
+    state.locationMisses += 1;
+    if (state.locationMisses > MAX_RETRIES) {
+      state.phase = "idle";
+      await say(t().locationGiveUp);
+      return "stop";
+    }
+    // When the place was refused (private property, "here"), the server's own explanation fits
+    // better than a plain "repeat that".
+    await say(draft.location_hint ? draft.followup_question : t().locationRetry);
+    return "continue";
+  }
+  // The ward and location questions have their own limits, so they never count toward the
+  // general question limit (which would otherwise end a nearly complete complaint).
+  const ownLimit = next === "ward" || next === "location";
+  if (!ownLimit && state.questions >= MAX_QUESTIONS) {
     state.phase = "idle";
     await say(t().tooMany);
     return "stop";
   }
-  state.questions += 1;
+  if (!ownLimit) state.questions += 1;
   state.pending = draft.missing_fields[0] || null;
   await say(draft.followup_question || t().retry);
   return "continue";
@@ -997,7 +1299,7 @@ async function runLoop(session) {
         await say(t().giveUp);
         return;
       }
-      await say(t().retry);
+      await say(state.phase === "collecting" && state.pending === "location" ? t().locationRetry : t().retry);
       continue;
     }
     state.retries = 0;
@@ -1015,6 +1317,31 @@ async function runLoop(session) {
         continue;
       }
       if ((await handleVerifyAnswer(answer === "yes", session)) === "stop") return;
+      continue;
+    }
+
+    if (state.phase === "photoAsk") {
+      // "take photo" answers the question too, not just "yes".
+      const wantsPhoto = TAKE_PHOTO_WORDS.some((w) => text.toLowerCase().includes(w));
+      const answer = wantsPhoto ? "yes" : parseYesNo(text);
+      if (answer === "unclear") {
+        state.confirmMisses += 1;
+        if (state.confirmMisses >= 2) {
+          await say(t().tapButton);
+          return;
+        }
+        await say(t().photoAsk);
+        continue;
+      }
+      if (answer === "yes") {
+        const photo = await openCamera(session);
+        if (session !== state.session) return;
+        if (photo) {
+          setPhoto(photo);
+          await say(t().photoAttached);
+        }
+      }
+      if ((await afterPhotoStep(session)) === "stop") return;
       continue;
     }
 
@@ -1036,6 +1363,11 @@ async function runLoop(session) {
       }
       await say(t().yesNo);
       continue;
+    }
+
+    if (state.phase === "collecting" && state.pending === "location" && isUseLocationCommand(text)) {
+      await useMyLocation();
+      return;
     }
 
     const command = await handleCommand(text, session);
@@ -1104,9 +1436,13 @@ async function submitTextTurn(text) {
 }
 
 function beginFresh() {
+  state.photoDecided = false;
+  setPhoto(null);
+  $("photo-row").classList.add("hidden");
   state.phase = "collecting";
   state.draft = null;
   state.questions = 0;
+  state.locationMisses = 0;
   state.retries = 0;
   state.pending = null;
   state.confirmMisses = 0;
@@ -1131,6 +1467,7 @@ async function correctByVoice(field) {
   stopConversation();
   const session = state.session;
   state.questions = 0;
+  state.locationMisses = 0;
   state.retries = 0;
   state.demoQueue = null;
   await say(field === "location" ? t().askLocation : t().askCategory);
@@ -1162,6 +1499,7 @@ async function applyTypedCorrection() {
   stopConversation();
   const session = state.session;
   state.questions = 0;
+  state.locationMisses = 0;
   state.retries = 0;
   const extra = {};
   if (category) extra.manual_category = category;
@@ -1348,12 +1686,22 @@ function renderDetail(item) {
   said.appendChild(el("p", "text-base italic mt-0.5", item.transcript ? `“${item.transcript}”` : "—"));
   grid.appendChild(said);
   grid.appendChild(detailRow(t().lblLocation, placeText(item)));
-  grid.appendChild(detailRow(t().lblGoesTo, `${item.department.agency_name} (${item.department.helpline})`));
+  grid.appendChild(detailRow(t().lblGoesTo, [`${item.department.agency_name} (${item.department.helpline})`, wardText(item.department)].filter(Boolean).join(" • ")));
   grid.appendChild(detailRow(t().lblUrgency, t().urgency[item.severity] || item.severity));
   const prio = priorityText(item.priority, true);
   if (prio) grid.appendChild(detailRow(t().prioLabel, prio));
   grid.appendChild(el("p", "text-xs font-mono muted break-all", item.reference_id));
   pane.appendChild(grid);
+
+  if (item.has_photo) {
+    const img = el("img", "mt-4 rounded-2xl border w-full object-cover");
+    img.style.maxHeight = "18rem";
+    img.style.borderColor = "var(--line)";
+    img.loading = "lazy";
+    img.alt = t().photoLabel;
+    img.src = `/api/complaints/${encodeURIComponent(item.reference_id)}/photo`;
+    pane.appendChild(img);
+  }
 
   const loc = item.location || {};
   if (loc.latitude !== null && loc.latitude !== undefined && loc.longitude !== null && loc.longitude !== undefined) {
@@ -1420,6 +1768,22 @@ function showTab(name) {
   });
   if (name === "history") loadRecentComplaints();
   window.scrollTo({ top: 0 });
+}
+
+// Saying "use my location" while asked for the location means "use the GPS", the same as
+// tapping the button: it must never be saved as the place itself.
+const LOCATION_COMMANDS = [
+  "my location", "current location", "use gps", "my gps", "meri location", "meri lokesan",
+  "nanna location", "nanna sthala",
+  "मेरी लोकेशन", "मेरा स्थान", "लोकेशन का इस्तेमाल", "जीपीएस",
+  "ನನ್ನ ಸ್ಥಳ", "ನನ್ನ ಲೊಕೇಶನ್", "ನನ್ನ ಲೋಕೇಶನ್", "ಜಿಪಿಎಸ್", "ಲೊಕೇಶನ್ ಬಳಸಿ",
+];
+
+function isUseLocationCommand(text) {
+  const lowered = text.toLowerCase();
+  const words = lowered.split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+  if (words.length > 6) return false; // a real place name is never a command
+  return words.includes("gps") || LOCATION_COMMANDS.some((p) => lowered.includes(p));
 }
 
 // ---------- Events ----------
@@ -1489,7 +1853,7 @@ $("btn-no").addEventListener("click", async () => {
   if (session === state.session) runLoop(session);
 });
 
-$("btn-gps").addEventListener("click", () => {
+async function useMyLocation() {
   if (!navigator.geolocation) {
     $("mic-status").textContent = t().gpsFail;
     return;
@@ -1529,7 +1893,9 @@ $("btn-gps").addEventListener("click", () => {
       runLoop(session);
     }
   );
-});
+}
+
+$("btn-gps").addEventListener("click", useMyLocation);
 
 $("btn-change-category").addEventListener("click", () => correctByVoice("category"));
 $("btn-change-location").addEventListener("click", () => correctByVoice("location"));
@@ -1542,6 +1908,36 @@ $("btn-refresh-list").addEventListener("click", loadRecentComplaints);
 $("btn-report-first").addEventListener("click", () => showTab("home"));
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => showTab(btn.dataset.tab));
+});
+
+// Camera screen buttons (the same actions the voice commands trigger).
+$("btn-cam-take").addEventListener("click", () => state.cam?.take());
+$("btn-cam-use").addEventListener("click", () => state.cam?.use());
+$("btn-cam-retake").addEventListener("click", () => state.cam?.retake());
+$("btn-cam-skip").addEventListener("click", () => state.cam?.finish(null));
+$("btn-cam-app").addEventListener("click", () => $("camera-file").click());
+$("camera-file").addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (file) state.cam?.fromFile(file);
+});
+
+// Tap versions of the "attach a picture?" question.
+$("btn-photo-yes").addEventListener("click", async () => {
+  stopConversation();
+  const session = state.session;
+  const photo = await openCamera(session);
+  if (session !== state.session) return;
+  if (photo) {
+    setPhoto(photo);
+    await say(t().photoAttached);
+  }
+  if ((await afterPhotoStep(session)) === "continue") runLoop(session);
+});
+$("btn-photo-skip").addEventListener("click", async () => {
+  stopConversation();
+  const session = state.session;
+  if ((await afterPhotoStep(session)) === "continue") runLoop(session);
 });
 
 applyLanguage("kn");

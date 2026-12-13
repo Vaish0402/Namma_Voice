@@ -15,6 +15,8 @@ class DepartmentInfo(BaseModel):
     sla_hours: int
     # Set for city-corporation work once the place is known (see zones.py).
     zone: Optional[str] = None
+    ward_no: Optional[int] = None
+    ward_name: Optional[str] = None
 
 
 BENGALURU_DEPARTMENTS: dict[str, DepartmentInfo] = {
@@ -103,12 +105,24 @@ DEFAULT_DEPARTMENT = DepartmentInfo(
 )
 
 
+def is_zoned(agency_code: str) -> bool:
+    """City-corporation work: roads, streetlights, drains (GBA) and garbage (BSWML)."""
+    return agency_code.startswith("GBA") or agency_code == "BSWML"
+
+
 def lookup_department(category: str | None, zone: Optional[ZoneInfo] = None) -> DepartmentInfo:
     """Department for a category. City-corporation (GBA) work is narrowed to the zone's corporation."""
     if not category:
         base = DEFAULT_DEPARTMENT
     else:
         base = BENGALURU_DEPARTMENTS.get(category.strip().lower(), DEFAULT_DEPARTMENT)
-    if zone and base.agency_code.startswith("GBA"):
-        return base.model_copy(update={"agency_name": f"{zone.name} (GBA)", "zone": zone.short})
+    if zone and is_zoned(base.agency_code):
+        return base.model_copy(
+            update={
+                "agency_name": f"{zone.name} (GBA)",
+                "zone": zone.short,
+                "ward_no": zone.ward_no,
+                "ward_name": zone.ward_name,
+            }
+        )
     return base
