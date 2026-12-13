@@ -668,6 +668,102 @@
     @media (max-width: 959px) {
       #history-grid.has-detail #detail-pane { display: flex; flex-direction: column; }
     }
+  
+    /* ---------- Compact home: everything fits one screen on desktop ---------- */
+    .page-intro { margin-top: 14px; }
+    .page-eyebrow { margin-bottom: 4px; }
+    #page-heading { font-size: clamp(28px, 4.2vw, 40px); line-height: 1.2; padding-bottom: 2px; }
+    #page-sub { margin-top: 4px; font-size: 16px; }
+    .layout { margin-top: 14px; gap: 14px; }
+    .tiles-panel h2 { margin: 0 0 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 800; }
+    .tiles { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tile { flex-direction: column; justify-content: center; height: 76px; padding: 0 6px; gap: 6px; text-align: center; font-size: 13px; }
+    .tile .icon { width: 30px; height: 30px; padding: 6px; }
+    .site-footer { margin-top: 20px; }
+    @media (min-width: 960px) {
+      .layout { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); grid-template-rows: auto 1fr; }
+      .col-main { grid-column: 1; grid-row: 1 / span 2; }
+      .how-panel { grid-column: 2; grid-row: 1; }
+      .tiles-panel { grid-column: 2; grid-row: 2; }
+      .site-footer { padding-bottom: 0; }
+      .site-footer .foot-inner { padding-top: 10px; }
+      .site-footer .foot-copy { padding-bottom: 8px; }
+    }
+  
+    /* ---------- Fit-to-screen pass (desktop) ---------- */
+    @media (min-width: 960px) {
+      .hero-wrap { padding-top: 10px; }
+      .hero { padding-top: 0; padding-bottom: 0; }
+      .topbar { height: 62px; }
+      .page-intro { margin-top: 10px; }
+      .page-eyebrow { margin-bottom: 2px; font-size: 11px; }
+      #page-heading { font-size: clamp(26px, 3.6vw, 36px); line-height: 1.15; }
+      #page-sub { margin-top: 2px; font-size: 15px; }
+      .layout { margin-top: 10px; gap: 12px; }
+      .panel { padding: 14px 18px; }
+      .how-panel h2, .tiles-panel h2 { margin-bottom: 10px; }
+      .steps { gap: 8px; }
+      .steps li { font-size: 13px; line-height: 1.35; }
+      .steps li b { font-size: 15px; }
+      .how-foot { margin-top: 10px; padding-top: 8px; }
+      .how-foot button { min-height: 32px; }
+      .tile { height: 58px; flex-direction: row; justify-content: flex-start; gap: 8px; padding: 0 10px; text-align: left; font-size: 13px; }
+      .tile .icon { width: 30px; height: 30px; padding: 6px; flex: none; }
+      .hero-grid { padding-top: 24px; }
+      .site-footer { margin-top: 12px; }
+      .site-footer .foot-inner { padding-top: 4px; padding-bottom: 0; }
+      .foot-links button { min-height: 32px; }
+      .site-footer .foot-copy { padding-bottom: 6px; margin-top: -4px; }
+    }
+  
+    /* Tiles must stay inside their panel: allow shrinking and let long labels wrap or clip. */
+    .tiles > .tile { min-width: 0; }
+    .tile span { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+    @media (min-width: 960px) {
+      .tiles { gap: 6px; }
+      .tile { padding: 0 8px; gap: 6px; }
+      .tile .icon { width: 26px; height: 26px; padding: 5px; }
+      .hero-grid { padding-top: 18px; }
+      .hero-extras { padding-bottom: 20px; }
+    }
+    @media (min-width: 960px) and (max-height: 700px) {
+      .hero-grid { padding-top: 12px; }
+      .hero-title { margin: 8px 0 10px; font-size: clamp(28px, 3.4vw, 40px); }
+      .hero-actions { margin-top: 14px; }
+      .hero-mic .mic-wrap { width: 170px; height: 170px; }
+      .mic-btn { width: 92px; height: 92px; }
+      .mic-ring { width: 124px; height: 124px; }
+    }
+  
+    /* ---------- Final fit pass ---------- */
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+    main.shell { width: 100%; flex: 1 0 auto; }
+    .site-footer { margin-top: auto; width: 100%; }
+    .tile span { text-overflow: clip; }
+    @media (min-width: 960px) {
+      .layout { grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); }
+      .tile { padding: 0 7px; gap: 5px; }
+      .tile .icon { width: 24px; height: 24px; padding: 5px; }
+    }
+    @media (min-width: 960px) and (max-height: 700px) {
+      #page-sub { display: none; }
+      .topbar { height: 56px; }
+      .panel { padding: 11px 16px; }
+      .how-panel h2, .tiles-panel h2 { margin-bottom: 8px; }
+      .steps { gap: 6px; }
+      .how-foot { margin-top: 8px; padding-top: 6px; }
+      .tile { height: 48px; }
+      .site-footer .foot-inner { padding-top: 2px; }
+      .foot-links button { min-height: 26px; }
+      .site-footer .foot-copy { font-size: 11px; margin-top: -6px; padding-bottom: 4px; }
+    }
+  
+    @media (min-width: 960px) and (max-height: 700px) {
+      .topbar { height: 62px; }
+      .hero-grid { padding-top: 8px; }
+      .hero-title { margin: 6px 0 8px; }
+      .page-intro { margin-top: 6px; }
+    }
   </style>
 </head>
 <body class="min-h-screen text-lg">
@@ -914,13 +1010,8 @@
           </div>
 
           <div class="panel tiles-panel">
-            <div class="panel-head"><h2 id="common-title">Common issues</h2><p id="common-hint" class="hint"></p></div>
+            <h2 id="common-title">Common issues</h2>
             <div id="tiles" class="tiles"></div>
-          </div>
-
-          <div class="panel last-panel">
-            <h2 id="last-title">Your last report</h2>
-            <div id="last-body" class="last-body"></div>
           </div>
         </aside>
       </div>
