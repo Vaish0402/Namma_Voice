@@ -460,57 +460,174 @@
       .close-mobile { display: none; }
     }
 
-    @media (min-width: 960px) and (min-height: 660px) {
-      html, body { height: 100%; overflow: hidden; }
-      body { display: flex; flex-direction: column; }
-      .hero-wrap { flex: 0 0 auto; }
-      .site-footer { display: none; }
+    @media (prefers-reduced-motion: reduce) { .mic-ring, .wave span, .fade-in { animation: none; } }
+  </style>
+  <style id="theme-forest">
+    /* ===== NammaVoice theme: forest green, warm cream, lime ===== */
+    :root {
+      --forest: #11372F; --forest-2: #1C4A40; --forest-3: #2A5D50;
+      --cream: #F8F6EF; --lime: #DDF47F; --pale: #E8EFE6;
+      --brand: #11372F; --brand-dark: #0B2A23; --brand-mid: #1C4A40; --brand-tint: #E8EFE6;
+      --accent: #DDF47F; --accent-soft: #EFF6C8; --submit: #11372F; --submit-dark: #0B2A23;
+      --bg: #F8F6EF; --surface: #FFFEFA; --ink: #10302A; --muted: #566860; --line: #DAE1D4; --danger: #B5442A;
+    }
+    body { background: var(--bg); }
+    :focus-visible { outline: 3px solid #3B7F6E; outline-offset: 2px; }
+    .voice-card :focus-visible, .popup-head :focus-visible, .btn-lime:focus-visible { outline-color: var(--lime); }
+    .card { box-shadow: 0 10px 28px -18px rgba(17, 55, 47, 0.25); }
+    .panel { box-shadow: none; border-radius: 20px; }
+    .panel h2 { color: var(--forest); letter-spacing: 0.1em; }
 
-      main.shell { width: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-bottom: 18px; }
-      #view-home:not(.hidden), #view-history:not(.hidden) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    /* ---------- Header ---------- */
+    .hero { background: var(--forest); box-shadow: none; border-radius: 20px; }
+    .greeting, .hero-sub { display: none !important; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--lime); color: var(--forest); display: grid; place-items: center; flex: none; }
+    #tagline { color: rgba(248, 246, 239, 0.72) !important; font-weight: 500; }
+    .badge { background: transparent; color: var(--cream); box-shadow: none; min-width: 0; font-size: 14px; font-weight: 700; padding: 5px 4px; }
+    .badge.ai { background: rgba(221, 244, 127, 0.18); color: var(--lime); padding: 5px 12px; }
+    .lang { background: var(--forest-2); border: 0; }
+    .lang-btn { color: rgba(248, 246, 239, 0.9); }
+    .lang-btn.is-active { background: var(--cream); color: var(--forest); box-shadow: none; }
+    .top-tab:hover { background: rgba(255, 255, 255, 0.1); }
+    .top-tab.active { background: var(--lime); color: var(--forest); box-shadow: none; }
 
-      .page-intro { margin-top: clamp(10px, 1.8vh, 20px); }
+    /* ---------- Intro ---------- */
+    .page-intro { display: block; margin-top: 26px; }
+    .page-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest); margin: 0 0 8px; }
+    #page-heading { font-size: clamp(30px, 5.2vw, 52px); line-height: 1.15; letter-spacing: -0.02em; white-space: normal; overflow: visible; text-overflow: clip; padding-bottom: 4px; }
+    #page-sub { white-space: normal; font-size: 17px; margin-top: 8px; }
 
-      /* Fixed widths: these blocks have margin-inline:auto and sit inside flex columns, which
-         would shrink them to their content, so their size would change with the language. */
-      .layout, #history-grid, #history-empty { width: 100%; }
-      /* Heading and subtitle stay on one line in every language, so their height never changes. */
-      #page-heading, #page-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      /* Taller line box and a little bottom padding: Kannada conjunct marks hang below the baseline
-         and were cut off by overflow:hidden. */
-      #page-heading { font-size: clamp(24px, 3.4vh, 34px); line-height: 1.4; padding-bottom: 4px; }
-      #page-sub { margin-top: 2px; font-size: clamp(14px, 1.8vh, 16px); }
-
-      .layout { flex: 1 1 auto; min-height: 0; margin-top: clamp(10px, 1.6vh, 16px); gap: 20px; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
-      .layout .col-main { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; padding: 2px 4px 6px 2px; }
-
-      .voice-card { --mic: clamp(120px, 18.5vh, 176px); flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: clamp(12px, 2vh, 22px) 24px; }
-      .voice-card > * { margin-top: 0 !important; margin-bottom: 0; }
-      .voice-card > p, .voice-card > .bubble, .voice-card > .voice-actions, .voice-card > .chip-row { width: 100%; }
-      .mic-wrap { width: calc(var(--mic) * 1.32); height: calc(var(--mic) * 1.32); flex: 0 0 auto; }
-      .mic-btn, .mic-ring { width: var(--mic); height: var(--mic); }
-      .mic-btn svg { width: 42%; height: 42%; }
-      #wave { height: clamp(20px, 2.8vh, 28px); }
-      #wave.hidden { display: flex; visibility: hidden; }
-      #mic-label { font-size: clamp(18px, 2.5vh, 24px); }
-      .voice-card .bubble { min-height: 62px; max-height: 80px; padding: 8px 14px; }
-      #assistant-line { font-size: clamp(15px, 2.1vh, 19px); }
-
-      .side { min-height: 0; overflow-y: auto; gap: 14px; grid-template-rows: auto auto auto; align-content: start; padding: 2px 4px 6px 2px; }
-      .panel { padding: clamp(14px, 1.8vh, 20px) 20px; }
-      .side .panel:nth-child(2) { display: flex; flex-direction: column; flex-shrink: 0; }
-      /* Each side panel takes only the height it needs. Tile height follows the window height,
-         so tiles are comfortable in tall windows and still fit in short ones. */
-      .tiles { grid-template-rows: repeat(2, clamp(58px, 9vh, 104px)); }
-      .tile { height: auto; min-height: 0; padding: 8px; }
-
-      #view-history > section:first-child { margin-top: clamp(10px, 2vh, 18px); flex: 0 0 auto; }
-      #history-grid { flex: 1 1 auto; min-height: 0; margin-top: clamp(10px, 1.8vh, 16px); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
-      #recent-list { min-height: 0; overflow-y: auto; padding: 2px 6px 6px 2px; }
-      #detail-pane { align-self: start; max-height: 100%; overflow-y: auto; }
+    /* ---------- Page layout ---------- */
+    .layout { max-width: 1140px; margin: 22px auto 0; display: grid; grid-template-columns: 1fr; gap: 18px; }
+    .side { display: contents; }
+    @media (min-width: 960px) {
+      .layout { max-width: none; grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); align-items: start; }
+      .col-main { grid-column: 1; grid-row: 1; }
+      .how-panel { grid-column: 2; grid-row: 1; }
+      .tiles-panel { grid-column: 1 / -1; grid-row: 2; }
+      .last-panel { grid-column: 1 / -1; grid-row: 3; }
     }
 
-    @media (prefers-reduced-motion: reduce) { .mic-ring, .wave span, .fade-in { animation: none; } }
+    /* ---------- Hero card ---------- */
+    .voice-card { background: var(--forest); border-color: var(--forest); border-radius: 28px; padding: 0; text-align: left; color: var(--cream); overflow: hidden; box-shadow: none; }
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 28px 24px 6px; align-items: center; }
+    .hero-eyebrow { margin: 0; color: var(--lime); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+    .hero-title { margin: 12px 0 14px; color: #fff; font-size: clamp(32px, 4.4vw, 52px); line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; text-transform: none; }
+    .hero-example { margin: 0; max-width: 34ch; font-size: 16px; line-height: 1.5; color: rgba(248, 246, 239, 0.76); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .hero-mic { display: flex; flex-direction: column; align-items: center; padding: 6px 0 0; }
+    .hero-mic-label { margin: 0; min-height: 22px; text-align: center; color: var(--lime); font-size: 15px; font-weight: 700; }
+    .hero-extras { display: grid; gap: 12px; padding: 8px 24px 26px; }
+    @media (min-width: 700px) {
+      .hero-grid { grid-template-columns: 1.25fr 0.75fr; padding: 34px 36px 6px; }
+      .hero-extras { padding: 8px 36px 30px; }
+    }
+    .btn-lime, .btn-ghost, .btn-white { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; border: 0; transition: filter 0.15s, transform 0.15s, background 0.15s; }
+    .btn-lime { background: var(--lime); color: var(--forest); }
+    .btn-lime:hover { filter: brightness(1.04); }
+    .btn-ghost { background: var(--forest-2); color: var(--cream); }
+    .btn-ghost:hover { background: var(--forest-3); }
+    .btn-white { background: #fff; color: var(--forest); border: 1.5px solid var(--line); }
+    .btn-white:hover { background: var(--pale); }
+    .btn-lime:active, .btn-ghost:active, .btn-white:active { transform: scale(0.98); }
+
+    .hero-mic .mic-wrap { width: 210px; height: 210px; margin: 0; }
+    .mic-ring { width: 150px; height: 150px; border: 1.5px solid rgba(221, 244, 127, 0.4); }
+    .mic-btn { width: 112px; height: 112px; background: var(--lime); color: var(--forest); border: 0; box-shadow: 0 0 0 14px var(--forest-3), 0 0 0 15px rgba(221, 244, 127, 0.28); }
+    .mic-btn:hover { filter: brightness(1.04); }
+    .mic-wrap.listening .mic-ring { border-color: rgba(221, 244, 127, 0.8); }
+    .mic-wrap.listening .mic-btn { background: #EBFB9F; box-shadow: 0 0 0 14px #2F7060, 0 0 0 18px rgba(221, 244, 127, 0.45); }
+    .voice-card .wave { margin-top: 2px; }
+
+    .voice-card .muted { color: rgba(248, 246, 239, 0.74); }
+    .voice-card .bubble { background: rgba(255, 255, 255, 0.07); border-color: rgba(248, 246, 239, 0.18); border-radius: 16px; }
+    .voice-card .bubble.active { background: rgba(221, 244, 127, 0.12); border-color: rgba(221, 244, 127, 0.4); }
+    .voice-card #assistant-line { color: var(--cream); }
+    .voice-card .chip { background: rgba(255, 255, 255, 0.08); border-color: rgba(248, 246, 239, 0.2); color: var(--cream); min-height: 36px; padding: 6px 14px; }
+    .voice-card .chip:hover { background: rgba(221, 244, 127, 0.18); border-color: var(--lime); color: #fff; }
+    .voice-card .chip-row { margin-top: 6px; }
+    .voice-card .btn-outline { background: transparent; border-color: rgba(248, 246, 239, 0.3); color: var(--cream); }
+    .voice-card .btn-outline:hover { background: rgba(255, 255, 255, 0.08); }
+    .voice-card #btn-demo { background: transparent; border: 1.5px dashed rgba(221, 244, 127, 0.55); color: var(--lime); }
+    .voice-card #btn-demo:hover { background: rgba(221, 244, 127, 0.12); }
+
+    /* ---------- Complaint card + receipt ---------- */
+    .btn-submit { background: var(--forest); color: var(--cream); }
+    #receipt-box { background: var(--pale) !important; border-color: var(--forest) !important; }
+
+    /* ---------- How it works ---------- */
+    .steps li { grid-template-columns: 34px 1fr; gap: 12px; font-size: 14px; color: var(--muted); }
+    .steps li::before { content: counter(step, decimal-leading-zero); width: 34px; height: 34px; border-radius: 10px; background: var(--pale); color: var(--forest); font-size: 12px; }
+    .steps li b { display: block; color: var(--forest); font-size: 16px; font-weight: 700; }
+    .how-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+    .how-foot button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--forest); font-size: 14px; font-weight: 800; cursor: pointer; min-height: 40px; }
+
+    /* ---------- Common issues ---------- */
+    .tiles-panel .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 14px; }
+    .tiles-panel h2 { margin: 0; font-size: clamp(20px, 2.4vw, 26px); text-transform: none; letter-spacing: -0.01em; color: var(--forest); font-weight: 800; }
+    .tiles-panel .hint { margin: 0; font-size: 14px; color: var(--muted); }
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 640px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 960px) { .tiles { grid-template-columns: repeat(6, 1fr); } }
+    .tile { flex-direction: row; justify-content: flex-start; height: 64px; padding: 0 12px; gap: 10px; border-radius: 14px; font-size: 14px; text-align: left; }
+    .tile .icon { width: 38px; height: 38px; padding: 9px; border-radius: 10px; background: var(--pale); color: var(--forest); }
+    .tile:hover { background: var(--pale); border-color: var(--forest); transform: none; box-shadow: none; }
+
+    /* ---------- Latest report ---------- */
+    .last-panel { background: var(--pale); border-color: transparent; padding: 14px 20px; }
+    .last-panel h2 { margin: 0 0 8px; }
+
+    /* ---------- Footer ---------- */
+    .site-footer { margin-top: 36px; padding: 0 0 calc(92px + env(safe-area-inset-bottom)); background: var(--pale); text-align: left; }
+    .site-footer .foot-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; padding-top: 18px; padding-bottom: 4px; }
+    .site-footer p { color: var(--forest); font-size: 14px; font-weight: 700; }
+    .foot-links { display: flex; gap: 18px; }
+    .foot-links button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--forest); font-size: 14px; font-weight: 700; cursor: pointer; min-height: 44px; }
+    .site-footer .foot-copy { font-size: 12px; font-weight: 500; opacity: 0.75; padding-bottom: 12px; }
+    @media (min-width: 960px) { .site-footer { padding-bottom: 6px; } }
+
+    /* ---------- Popups ---------- */
+    .popup-layer { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(11, 42, 35, 0.58); backdrop-filter: blur(3px); }
+    .popup-layer.hidden, .popup.hidden { display: none !important; }
+    body.popup-open { overflow: hidden; }
+    .popup { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; border-radius: 28px; background: #fff; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.5); }
+    .popup.rise { animation: popup-rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    @keyframes popup-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+    @keyframes popup-fade { from { opacity: 0; } to { opacity: 1; } }
+    .popup-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 24px 24px 20px; background: var(--forest); color: #fff; }
+    .popup-eyebrow { margin: 0; color: var(--lime); font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+    .popup-head h2 { margin: 10px 0 4px; font-size: clamp(28px, 5vw, 36px); line-height: 1.12; font-weight: 800; }
+    .popup-head .sub { margin: 0; color: rgba(248, 246, 239, 0.8); font-size: 15px; }
+    .popup-x { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--forest-3); color: #fff; cursor: pointer; }
+    .popup-body { display: grid; gap: 14px; padding: 20px 24px; background: #fff; }
+    .popup-note { margin: 0; font-size: 14px; color: var(--muted); }
+    .popup-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 16px 24px 22px; background: var(--cream); }
+    @media (max-width: 520px) { .popup-foot > button { flex: 1 1 100%; } .popup-head, .popup-body, .popup-foot { padding-left: 18px; padding-right: 18px; } }
+    .vp-meter { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--pale); border-radius: 16px; }
+    .vp-mic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--lime); color: var(--forest); }
+    .vp-wave { flex: 1; height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .vp-wave span { width: 4px; height: var(--h); border-radius: 3px; background: var(--forest); transform-origin: center; }
+    .vp-wave span:nth-child(odd) { opacity: 0.55; }
+    .is-listening .vp-wave span { animation: vp-bar 1s ease-in-out infinite; }
+    @keyframes vp-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+    .vp-state { text-align: right; line-height: 1.25; }
+    .vp-state b { display: block; font-size: 15px; color: var(--forest); }
+    .vp-state span { font-size: 12px; color: var(--muted); }
+    .vp-line { margin: 0; min-height: 1.4em; font-size: 17px; font-weight: 700; color: var(--forest); }
+    .vp-heard { margin: 0; font-size: 14px; font-style: italic; color: var(--muted); }
+    .popup-light .popup-head { background: var(--cream); color: var(--forest); }
+    .popup-light .popup-eyebrow { color: var(--forest-3); }
+    .popup-light .popup-head .sub { color: var(--muted); }
+    .popup-light .popup-x { background: var(--pale); color: var(--forest); }
+    .popup-light .popup-head :focus-visible { outline-color: #3B7F6E; }
+    .popup-light .btn-lime { background: var(--forest); color: var(--cream); }
+    .tp-input { width: 100%; min-height: 120px; resize: vertical; padding: 14px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; }
+    .tp-input:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 3px rgba(17, 55, 47, 0.14); }
+    @media (prefers-reduced-motion: reduce) {
+      .popup.rise { animation: popup-fade 280ms ease both; }
+      .is-listening .vp-wave span { animation: none; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen text-lg">
@@ -551,9 +668,7 @@
         <p id="hero-greeting" class="greeting">ನಮಸ್ಕಾರ 👋</p>
 
         <div class="brand">
-          <span class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2)" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-          </span>
+          <span class="brand-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span>
           <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold leading-none tracking-tight">NammaVoice</h1>
             <p id="tagline" class="mt-1 text-xs sm:text-sm font-semibold whitespace-nowrap" style="color: #FDBA74">Speak. Report. Resolve.</p>
@@ -590,6 +705,7 @@
     <div id="view-home">
 
       <div class="page-intro">
+        <p id="page-eyebrow" class="page-eyebrow"></p>
         <h2 id="page-heading" class="text-3xl font-extrabold truncate tracking-tight" style="color: var(--brand-dark)">What's the problem near you?</h2>
         <p id="page-sub" class="mt-0.5 text-base muted truncate">Speak your Bengaluru civic problem in Kannada, Hindi or English</p>
       </div>
@@ -597,8 +713,19 @@
       <div class="layout">
         <div class="col-main grid gap-4 content-start">
 
-          <section class="card voice-card p-6 text-center">
-            <div id="mic-wrap" class="mic-wrap">
+          <section class="card voice-card hero-card">
+            <div class="hero-grid">
+              <div class="hero-copy">
+                <p id="hero-eyebrow" class="hero-eyebrow">Report by voice</p>
+                <h2 id="hero-title" class="hero-title">Tell us what happened.</h2>
+                <p id="hero-example" class="hero-example"></p>
+                <div class="hero-actions">
+                  <button id="btn-tap-speak" type="button" class="btn-lime"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span id="tap-speak-label">Tap to speak</span></button>
+                  <button id="btn-type-instead" type="button" class="btn-ghost"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="12" x="3" y="6" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg><span id="type-instead-label">Type instead</span></button>
+                </div>
+              </div>
+              <div class="hero-mic">
+                <div id="mic-wrap" class="mic-wrap">
               <span class="mic-ring" aria-hidden="true"></span>
               <span class="mic-ring" aria-hidden="true"></span>
               <span class="mic-ring" aria-hidden="true"></span>
@@ -615,9 +742,13 @@
               <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
 
-            <p id="mic-label" class="mt-2 text-2xl font-extrabold brand-text whitespace-nowrap overflow-hidden" role="status" aria-live="polite">Tap to speak</p>
+            <p id="mic-label" class="hero-mic-label" role="status" aria-live="polite">Tap to speak</p>
 
-            <div id="prompt-bubble" class="hidden bubble mt-4 px-4 py-3 min-h-[4.5rem] flex items-center justify-center">
+            
+              </div>
+            </div>
+            <div class="hero-extras">
+              <div id="prompt-bubble" class="hidden bubble mt-4 px-4 py-3 min-h-[4.5rem] flex items-center justify-center">
               <p id="assistant-line" class="hidden text-lg leading-snug font-bold text-slate-900" role="status" aria-live="polite"></p>
             </div>
 
@@ -644,6 +775,8 @@
                 <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
                 <span id="demo-label">Demo mode</span>
               </button>
+            </div>
+          
             </div>
           </section>
 
@@ -749,17 +882,18 @@
 
         <!-- Supporting Column -->
         <aside class="side">
-          <div class="panel">
+          <div class="panel how-panel">
             <h2 id="how-title">How it works</h2>
             <ol id="how-steps" class="steps"></ol>
+            <div class="how-foot"><span id="how-foot-text"></span><button type="button" id="btn-how-reports"><span id="how-reports-label"></span><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
           </div>
 
-          <div class="panel">
-            <h2 id="common-title">Common issues</h2>
+          <div class="panel tiles-panel">
+            <div class="panel-head"><h2 id="common-title">Common issues</h2><p id="common-hint" class="hint"></p></div>
             <div id="tiles" class="tiles"></div>
           </div>
 
-          <div class="panel">
+          <div class="panel last-panel">
             <h2 id="last-title">Your last report</h2>
             <div id="last-body" class="last-body"></div>
           </div>
@@ -797,8 +931,14 @@
   </main>
 
   <footer class="site-footer">
-    <svg class="skyline-art" viewBox="0 0 600 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><use href="#skyline-g"/></svg>
-    <p id="footer-text">Made for Bengaluru</p>
+    <div class="shell foot-inner">
+      <p id="footer-text">NammaVoice / Bengaluru civic reporting</p>
+      <div class="foot-links">
+        <button type="button" id="btn-foot-how"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span id="foot-how-label">How it works</span></button>
+        <button type="button" id="btn-foot-demo"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span id="foot-demo-label">Try demo</span></button>
+      </div>
+    </div>
+    <p class="shell foot-copy">Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved.</p>
   </footer>
 
   <!-- Bottom Nav (Mobile) -->
@@ -814,6 +954,53 @@
       </button>
     </div>
   </nav>
+
+  <div id="popup-layer" class="popup-layer hidden">
+    <div id="voice-popup" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="vp-title">
+      <div class="popup-head">
+        <div>
+          <p id="vp-step" class="popup-eyebrow"></p>
+          <h2 id="vp-title">Listening…</h2>
+          <p id="vp-sub" class="sub"></p>
+        </div>
+        <button type="button" id="vp-close" class="popup-x" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="popup-body">
+        <div class="vp-meter">
+          <span class="vp-mic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span>
+          <div class="vp-wave" aria-hidden="true"><span style="--h:8px;animation-delay:0.00s"></span><span style="--h:12px;animation-delay:0.09s"></span><span style="--h:18px;animation-delay:0.18s"></span><span style="--h:28px;animation-delay:0.27s"></span><span style="--h:14px;animation-delay:0.36s"></span><span style="--h:32px;animation-delay:0.45s"></span><span style="--h:22px;animation-delay:0.54s"></span><span style="--h:30px;animation-delay:0.63s"></span><span style="--h:18px;animation-delay:0.72s"></span><span style="--h:14px;animation-delay:0.81s"></span><span style="--h:12px;animation-delay:0.90s"></span><span style="--h:9px;animation-delay:0.09s"></span><span style="--h:7px;animation-delay:0.18s"></span></div>
+          <div class="vp-state"><b id="vp-state"></b><span id="vp-state-sub"></span></div>
+        </div>
+        <p id="vp-line" class="vp-line" role="status" aria-live="polite"></p>
+        <p id="vp-heard" class="vp-heard"></p>
+        <p id="vp-note" class="popup-note"></p>
+      </div>
+      <div class="popup-foot">
+        <button type="button" id="vp-type" class="btn-white"><span id="vp-type-label">Type instead</span></button>
+        <button type="button" id="vp-finish" class="btn-lime"><span id="vp-finish-label">Finish and review</span><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+
+    <div id="type-popup" class="popup popup-light hidden" role="dialog" aria-modal="true" aria-labelledby="tp-title">
+      <div class="popup-head">
+        <div>
+          <p id="tp-step" class="popup-eyebrow"></p>
+          <h2 id="tp-title">Type your report</h2>
+          <p id="tp-sub" class="sub"></p>
+        </div>
+        <button type="button" id="tp-close" class="popup-x" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="popup-body">
+        <p id="tp-line" class="vp-line" role="status" aria-live="polite"></p>
+        <textarea id="tp-input" class="tp-input" rows="4" aria-labelledby="tp-title"></textarea>
+        <p id="tp-note" class="popup-note"></p>
+      </div>
+      <div class="popup-foot">
+        <button type="button" id="tp-voice" class="btn-white"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span id="tp-voice-label">Use voice instead</span></button>
+        <button type="button" id="tp-send" class="btn-lime"><span id="tp-send-label">Review</span><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
 
   <script src="/static/app.js?v={{ asset_version }}"></script>
 </body>
