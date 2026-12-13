@@ -764,6 +764,10 @@
       .hero-title { margin: 6px 0 8px; }
       .page-intro { margin-top: 6px; }
     }
+  
+    .brand { cursor: pointer; border-radius: 12px; }
+    .brand:focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
+    .site-footer .foot-inner { justify-content: flex-start; }
   </style>
 </head>
 <body class="min-h-screen text-lg">
@@ -803,24 +807,13 @@
       <div class="topbar">
         <p id="hero-greeting" class="greeting">ನಮಸ್ಕಾರ 👋</p>
 
-        <div class="brand">
+        <div class="brand" id="brand-home" role="link" tabindex="0" aria-label="NammaVoice home">
           <span class="brand-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span>
           <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold leading-none tracking-tight">NammaVoice</h1>
             <p id="tagline" class="mt-1 text-xs sm:text-sm font-semibold whitespace-nowrap" style="color: #FDBA74">Speak. Report. Resolve.</p>
           </div>
         </div>
-
-        <nav class="top-tabs" aria-label="Main">
-          <button type="button" data-tab="home" class="tab-btn top-tab active">
-            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-            <span id="top-tab-home-label">Home</span>
-          </button>
-          <button type="button" data-tab="history" class="tab-btn top-tab">
-            <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-            <span id="top-tab-history-label">History</span>
-          </button>
-        </nav>
 
         <span id="mode-badge" data-ai="{% if ai_enabled %}1{% else %}0{% endif %}" class="badge {% if ai_enabled %}ai{% endif %}">{% if ai_enabled %}AI mode{% else %}Basic mode{% endif %}</span>
 
@@ -1049,12 +1042,8 @@
   <footer class="site-footer">
     <div class="shell foot-inner">
       <p id="footer-text">NammaVoice / Bengaluru civic reporting</p>
-      <div class="foot-links">
-        <button type="button" id="btn-foot-how"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span id="foot-how-label">How it works</span></button>
-        <button type="button" id="btn-foot-demo"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span id="foot-demo-label">Try demo</span></button>
-      </div>
     </div>
-    <p class="shell foot-copy">Copyright (c) 2026 ReLU Technologies Private Limited. All rights reserved.</p>
+    <p class="shell foot-copy">Copyright (c) 2026 Code, Coffee &amp; Chaos. All rights reserved.</p>
   </footer>
 
   <!-- Bottom Nav (Mobile) -->
