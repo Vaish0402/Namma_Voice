@@ -57,20 +57,46 @@ def test_a_landmark_taken_from_near_my_house_is_only_ever_vague():
 
 # ---- the conversation ----
 
-def test_garbage_in_my_office_asks_for_a_public_spot_and_does_not_save_it():
+def test_garbage_in_my_office_asks_whether_it_is_public_or_private():
     d = analyze("There is garbage in my office")
-    assert d["category"] == "garbage" and d["location_hint"] == "private"
-    assert d["missing_fields"] == ["location"] and not d["location"]["landmark"]
-    assert "private property" in d["followup_question"]
+    assert d["category"] == "garbage" and d["privacy_check"] == "pending"
+    assert d["missing_fields"][0] == "privacy" and not d["location"]["landmark"]
+    assert "public" in d["followup_question"] and "private" in d["followup_question"]
 
 
-def test_repeating_my_office_keeps_asking_but_a_real_place_completes_it():
+def test_saying_private_ends_the_report_and_it_can_never_be_filed():
     d = analyze("There is garbage in my office")
-    d = analyze("my office", existing_draft=d, answer_for="location")
-    assert d["location_hint"] == "private" and not d["is_complete"]
+    d = analyze("it's private", existing_draft=d, answer_for="privacy")
+    assert d["privacy_check"] == "private" and not d["is_complete"]
+    assert "private property" in d["followup_question"] and "can't" in d["followup_question"]
+    assert client.post("/api/complaints/confirm", json={"draft": d}).status_code == 400
+    assert client.get("/api/complaints").json() == []
+
+
+def test_saying_public_carries_on_and_asks_for_the_place():
+    d = analyze("There is garbage in my office")
+    d = analyze("public, it is on the street", existing_draft=d, answer_for="privacy")
+    assert d["privacy_check"] == "public" and d["missing_fields"] == ["location"]
+    assert "Where is it" in d["followup_question"]
     d = analyze("5th main road near the temple", existing_draft=d, answer_for="location")
-    assert d["is_complete"] and d["location_hint"] is None
-    assert d["location"]["landmark"]
+    assert d["is_complete"] and d["location"]["landmark"]
+    assert client.post("/api/complaints/confirm", json={"draft": d}).status_code == 200
+
+
+def test_an_unclear_answer_asks_again_and_does_not_change_the_problem():
+    d = analyze("There is garbage in my office")
+    d = analyze("hmm I am not sure about the water leak", existing_draft=d, answer_for="privacy")
+    assert d["privacy_check"] == "pending" and d["missing_fields"][0] == "privacy"
+    assert d["category"] == "garbage"  # the answer is never read as a new problem
+
+
+def test_my_office_as_the_location_answer_also_asks_public_or_private():
+    d = analyze("garbage is piling up")
+    d = analyze("my office", existing_draft=d, answer_for="location")
+    assert d["privacy_check"] == "pending" and not d["location"]["landmark"]
+    d = analyze("public", existing_draft=d, answer_for="privacy")
+    d = analyze("my office", existing_draft=d, answer_for="location")  # still not a place
+    assert d["location_hint"] == "vague" and d["privacy_check"] == "public"
 
 
 def test_vague_answers_are_not_filed_as_the_place():
@@ -85,16 +111,34 @@ def test_near_my_house_asks_for_the_street_instead_of_saving_my_house():
     assert d["location_hint"] == "vague" and not d["is_complete"]
 
 
-def test_gps_satisfies_a_private_place_complaint():
+def test_gps_does_not_skip_the_public_or_private_question():
+    # A GPS pin can be inside a building, so "in my office" is still confirmed.
     d = analyze("There is garbage in my office", latitude=12.9352, longitude=77.6245)
-    assert d["is_complete"] and d["location_hint"] is None
+    assert d["privacy_check"] == "pending" and not d["is_complete"]
+    d = analyze("public", existing_draft=d, answer_for="privacy", latitude=12.9352, longitude=77.6245)
+    assert d["is_complete"]
 
 
-def test_hint_is_translated():
+def test_questions_are_translated():
     d = analyze("ಆಫೀಸ್‌ನಲ್ಲಿ ಕಸ ಇದೆ", language="kn")
-    assert d["location_hint"] == "private" and "ಖಾಸಗಿ" in d["followup_question"]
+    assert d["privacy_check"] == "pending" and "ಸಾರ್ವಜನಿಕ" in d["followup_question"]
     d = analyze("ऑफिस में कचरा है", language="hi")
-    assert d["location_hint"] == "private" and "निजी" in d["followup_question"]
+    assert d["privacy_check"] == "pending" and "सार्वजनिक" in d["followup_question"]
+    d = analyze("निजी है", language="hi", existing_draft=d, answer_for="privacy")
+    assert d["privacy_check"] == "private" and "निजी" in d["followup_question"]
+
+
+@pytest.mark.parametrize(
+    "text, answer",
+    [("private", "private"), ("it is inside my office", "private"), ("not public", "private"),
+     ("public", "public"), ("on the street outside", "public"), ("not private", "public"),
+     ("निजी", "private"), ("सार्वजनिक", "public"), ("ಖಾಸಗಿ", "private"), ("ಸಾರ್ವಜನಿಕ", "public"),
+     ("hmm", None), ("public and private", None), ("", None)],
+)
+def test_classify_privacy_answer(text, answer):
+    from nammavoice.places import classify_privacy_answer
+
+    assert classify_privacy_answer(text) == answer
 
 
 # ---- garbage is now routed to a corporation and ward ----

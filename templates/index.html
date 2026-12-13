@@ -73,7 +73,7 @@
     .layout { display: grid; gap: 22px; grid-template-columns: 1fr; margin-top: 18px; max-width: 580px; margin-inline: auto; }
     .side { display: grid; gap: 16px; align-content: start; }
     .page-intro { display: none; }
-    .top-tabs { display: none; }
+    
     .bottom-nav { display: block; }
 
     /* ---------- Floating Header ---------- */
@@ -93,24 +93,11 @@
       grid-template-areas: "greet greet" "brand badge" "sub sub" "lang lang";
       align-items: center;
     }
-    .greeting { grid-area: greet; font-size: 14px; font-weight: 700; color: #FDBA74; margin-bottom: 2px; }
+    
     .brand { grid-area: brand; display: flex; align-items: center; gap: 12px; }
-    .badge {
-      grid-area: badge;
-      min-width: 102px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #FFFFFF;
-      white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-    }
-    .badge.ai { background: #DBEAFE; color: var(--brand-dark); }
-    .hero-sub { grid-area: sub; margin-top: 10px; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, 0.88); max-width: 32rem; }
+    
+    
+    
     .lang {
       grid-area: lang;
       display: grid;
@@ -142,23 +129,9 @@
       color: var(--brand-dark);
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
     }
-    .top-tab {
-      height: 40px;
-      padding: 0 18px;
-      border-radius: 999px;
-      border: 0;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.84);
-      font-size: 15px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .top-tab:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
-    .top-tab.active { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
+    
+    
+    
 
     /* ---------- Mic Stage ---------- */
     .mic-wrap { position: relative; width: 13.5rem; height: 13.5rem; margin: 0.4rem auto; display: flex; align-items: center; justify-content: center; }
@@ -217,29 +190,9 @@
       border-color: rgba(30, 58, 138, 0.38);
     }
 
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .chip {
-      border: 1.5px solid var(--line);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .chip:hover {
-      border-color: var(--brand);
-      background: var(--brand-tint);
-      color: var(--brand-dark);
-    }
+    
+    
+    
 
     /* ---------- Buttons ---------- */
     #btn-demo {
@@ -388,7 +341,7 @@
     }
     .tile:active { transform: scale(0.97); }
     .tile .icon { width: 26px; height: 26px; color: var(--brand); }
-    .last-body { min-height: 64px; }
+    
 
     /* ---------- History ---------- */
     .hist-layout { display: grid; gap: 20px; grid-template-columns: 1fr; margin-top: 20px; max-width: 580px; margin-inline: auto; }
@@ -407,9 +360,9 @@
     .tag-source.ai { background: var(--brand-tint); color: var(--brand); }
 
     /* ---------- Progress + Timeline ---------- */
-    .prog { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-    .prog .seg { height: 6px; border-radius: 999px; background: var(--line); }
-    .prog .seg.done { background: var(--brand); }
+    
+    
+    
     .tag-sample { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: #9A3412; white-space: nowrap; }
 
     .tl { list-style: none; margin: 0; padding: 0; }
@@ -431,7 +384,7 @@
     /* ---------- Footer & Bottom Nav ---------- */
     .site-footer { position: relative; overflow: hidden; margin-top: 48px; padding: 56px 0 calc(104px + env(safe-area-inset-bottom)); text-align: center; --hero-bg: var(--bg); }
     .site-footer p { position: relative; z-index: 1; font-size: 14px; font-weight: 600; color: var(--muted); }
-    .skyline-art { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(640px, 110%); height: 110px; color: var(--brand); opacity: 0.08; pointer-events: none; -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 100%); mask-image: linear-gradient(to top, #000 30%, transparent 100%); }
+    
 
     .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1.5px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
     .nav-inner { max-width: 520px; margin: 0 auto; display: flex; }
@@ -449,9 +402,9 @@
       .hero-wrap { padding: 14px 18px 0; }
       .hero { padding: 0 22px; border-radius: 1.35rem; }
       .topbar { height: 70px; grid-template-columns: auto 1fr auto auto; grid-template-areas: "brand tabs lang badge"; column-gap: 20px; }
-      .greeting, .hero-sub { display: none; }
+      
       .lang { width: 290px; margin-top: 0; }
-      .top-tabs { display: flex; gap: 6px; grid-area: tabs; justify-self: center; }
+      
       .bottom-nav { display: none; }
       .page-intro { display: block; margin-top: 20px; }
       .layout { max-width: none; grid-template-columns: minmax(420px, 540px) 1fr; align-items: start; }
@@ -480,16 +433,16 @@
 
     /* ---------- Header ---------- */
     .hero { background: var(--forest); box-shadow: none; border-radius: 20px; }
-    .greeting, .hero-sub { display: none !important; }
+    
     .brand-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--lime); color: var(--forest); display: grid; place-items: center; flex: none; }
     #tagline { color: rgba(248, 246, 239, 0.72) !important; font-weight: 500; }
-    .badge { background: transparent; color: var(--cream); box-shadow: none; min-width: 0; font-size: 14px; font-weight: 700; padding: 5px 4px; }
-    .badge.ai { background: rgba(221, 244, 127, 0.18); color: var(--lime); padding: 5px 12px; }
+    
+    
     .lang { background: var(--forest-2); border: 0; }
     .lang-btn { color: rgba(248, 246, 239, 0.9); }
     .lang-btn.is-active { background: var(--cream); color: var(--forest); box-shadow: none; }
-    .top-tab:hover { background: rgba(255, 255, 255, 0.1); }
-    .top-tab.active { background: var(--lime); color: var(--forest); box-shadow: none; }
+    
+    
 
     /* ---------- Intro ---------- */
     .page-intro { display: block; margin-top: 26px; }
@@ -505,7 +458,7 @@
       .col-main { grid-column: 1; grid-row: 1; }
       .how-panel { grid-column: 2; grid-row: 1; }
       .tiles-panel { grid-column: 1 / -1; grid-row: 2; }
-      .last-panel { grid-column: 1 / -1; grid-row: 3; }
+      
     }
 
     /* ---------- Hero card ---------- */
@@ -522,14 +475,14 @@
       .hero-grid { grid-template-columns: 1.25fr 0.75fr; padding: 34px 36px 6px; }
       .hero-extras { padding: 8px 36px 30px; }
     }
-    .btn-lime, .btn-ghost, .btn-white { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; border: 0; transition: filter 0.15s, transform 0.15s, background 0.15s; }
+    .btn-lime, .btn-white { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; border: 0; transition: filter 0.15s, transform 0.15s, background 0.15s; }
     .btn-lime { background: var(--lime); color: var(--forest); }
     .btn-lime:hover { filter: brightness(1.04); }
-    .btn-ghost { background: var(--forest-2); color: var(--cream); }
-    .btn-ghost:hover { background: var(--forest-3); }
+    
+    
     .btn-white { background: #fff; color: var(--forest); border: 1.5px solid var(--line); }
     .btn-white:hover { background: var(--pale); }
-    .btn-lime:active, .btn-ghost:active, .btn-white:active { transform: scale(0.98); }
+    .btn-lime:active, .btn-white:active { transform: scale(0.98); }
 
     .hero-mic .mic-wrap { width: 210px; height: 210px; margin: 0; }
     .mic-ring { width: 150px; height: 150px; border: 1.5px solid rgba(221, 244, 127, 0.4); }
@@ -543,9 +496,9 @@
     .voice-card .bubble { background: rgba(255, 255, 255, 0.07); border-color: rgba(248, 246, 239, 0.18); border-radius: 16px; }
     .voice-card .bubble.active { background: rgba(221, 244, 127, 0.12); border-color: rgba(221, 244, 127, 0.4); }
     .voice-card #assistant-line { color: var(--cream); }
-    .voice-card .chip { background: rgba(255, 255, 255, 0.08); border-color: rgba(248, 246, 239, 0.2); color: var(--cream); min-height: 36px; padding: 6px 14px; }
-    .voice-card .chip:hover { background: rgba(221, 244, 127, 0.18); border-color: var(--lime); color: #fff; }
-    .voice-card .chip-row { margin-top: 6px; }
+    
+    
+    
     .voice-card .btn-outline { background: transparent; border-color: rgba(248, 246, 239, 0.3); color: var(--cream); }
     .voice-card .btn-outline:hover { background: rgba(255, 255, 255, 0.08); }
     .voice-card #btn-demo { background: transparent; border: 1.5px dashed rgba(221, 244, 127, 0.55); color: var(--lime); }
@@ -563,9 +516,9 @@
     .how-foot button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--forest); font-size: 14px; font-weight: 800; cursor: pointer; min-height: 40px; }
 
     /* ---------- Common issues ---------- */
-    .tiles-panel .panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 14px; }
+    
     .tiles-panel h2 { margin: 0; font-size: clamp(20px, 2.4vw, 26px); text-transform: none; letter-spacing: -0.01em; color: var(--forest); font-weight: 800; }
-    .tiles-panel .hint { margin: 0; font-size: 14px; color: var(--muted); }
+    
     .tiles { grid-template-columns: repeat(2, 1fr); }
     @media (min-width: 640px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 960px) { .tiles { grid-template-columns: repeat(6, 1fr); } }
@@ -574,15 +527,15 @@
     .tile:hover { background: var(--pale); border-color: var(--forest); transform: none; box-shadow: none; }
 
     /* ---------- Latest report ---------- */
-    .last-panel { background: var(--pale); border-color: transparent; padding: 14px 20px; }
-    .last-panel h2 { margin: 0 0 8px; }
+    
+    
 
     /* ---------- Footer ---------- */
     .site-footer { margin-top: 36px; padding: 0 0 calc(92px + env(safe-area-inset-bottom)); background: var(--pale); text-align: left; }
     .site-footer .foot-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; padding-top: 18px; padding-bottom: 4px; }
     .site-footer p { color: var(--forest); font-size: 14px; font-weight: 700; }
-    .foot-links { display: flex; gap: 18px; }
-    .foot-links button { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--forest); font-size: 14px; font-weight: 700; cursor: pointer; min-height: 44px; }
+    
+    
     .site-footer .foot-copy { font-size: 12px; font-weight: 500; opacity: 0.75; padding-bottom: 12px; }
     @media (min-width: 960px) { .site-footer { padding-bottom: 6px; } }
 
@@ -614,14 +567,14 @@
     .vp-state span { font-size: 12px; color: var(--muted); }
     .vp-line { margin: 0; min-height: 1.4em; font-size: 17px; font-weight: 700; color: var(--forest); }
     .vp-heard { margin: 0; font-size: 14px; font-style: italic; color: var(--muted); }
-    .popup-light .popup-head { background: var(--cream); color: var(--forest); }
-    .popup-light .popup-eyebrow { color: var(--forest-3); }
-    .popup-light .popup-head .sub { color: var(--muted); }
-    .popup-light .popup-x { background: var(--pale); color: var(--forest); }
-    .popup-light .popup-head :focus-visible { outline-color: #3B7F6E; }
-    .popup-light .btn-lime { background: var(--forest); color: var(--cream); }
-    .tp-input { width: 100%; min-height: 120px; resize: vertical; padding: 14px; border: 1.5px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; }
-    .tp-input:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 3px rgba(17, 55, 47, 0.14); }
+    
+    
+    
+    
+    
+    
+    
+    
     @media (prefers-reduced-motion: reduce) {
       .popup.rise { animation: popup-fade 280ms ease both; }
       .is-listening .vp-wave span { animation: none; }
@@ -711,7 +664,7 @@
       .hero-grid { padding-top: 24px; }
       .site-footer { margin-top: 12px; }
       .site-footer .foot-inner { padding-top: 4px; padding-bottom: 0; }
-      .foot-links button { min-height: 32px; }
+      
       .site-footer .foot-copy { padding-bottom: 6px; margin-top: -4px; }
     }
   
@@ -753,7 +706,7 @@
       .how-foot { margin-top: 8px; padding-top: 6px; }
       .tile { height: 48px; }
       .site-footer .foot-inner { padding-top: 2px; }
-      .foot-links button { min-height: 26px; }
+      
       .site-footer .foot-copy { font-size: 11px; margin-top: -6px; padding-bottom: 4px; }
     }
   
@@ -810,6 +763,166 @@
       .mic-ring { width: 138px; height: 138px; }
       .mic-btn { width: 110px; height: 110px; }
     }
+
+    /* ---------- Home alignment (desktop): green card matches the right column ---------- */
+    @media (min-width: 960px) {
+      /* The hero column is as tall as the two right-hand panels, so the bottoms line up.
+         While a complaint card is open below it, the hero keeps its natural height. */
+      .col-main { align-self: stretch; align-content: stretch; grid-template-rows: minmax(min-content, 1fr); }
+      /* If the hero's content is taller than the two panels, the panels grow with it, so the
+         bottom edges still line up. */
+      .how-panel, .tiles-panel { align-self: stretch; }
+      .col-main > .voice-card.hero-card { display: flex; flex-direction: column; }
+      /* The copy and the mic share the free height and sit in its vertical middle; the
+         Demo mode button stays at the bottom. */
+      .voice-card.hero-card .hero-grid { flex: 1; align-items: center; padding-top: 26px; padding-bottom: 14px; }
+      .voice-card.hero-card .hero-extras { margin-top: auto; padding-top: 0; }
+    }
+
+    /* ---------- Hero polish (desktop) ---------- */
+    @media (min-width: 700px) {
+      /* One size drives the whole mic: button, rings and glow scale together. */
+      .voice-card.hero-card .hero-mic { --mic: clamp(140px, min(12vw, 22vh), 178px); }
+      .voice-card.hero-card .hero-mic .mic-wrap { width: calc(var(--mic) * 1.65); height: calc(var(--mic) * 1.65); }
+      .voice-card.hero-card .hero-mic .mic-ring { width: calc(var(--mic) * 1.25); height: calc(var(--mic) * 1.25); }
+      .voice-card.hero-card .hero-mic .mic-btn {
+        width: var(--mic); height: var(--mic);
+        box-shadow: 0 0 0 calc(var(--mic) * 0.11) var(--forest-3), 0 0 0 calc(var(--mic) * 0.115) rgba(221, 244, 127, 0.28);
+      }
+      .voice-card.hero-card .hero-mic .mic-wrap.listening .mic-btn {
+        box-shadow: 0 0 0 calc(var(--mic) * 0.11) #2F7060, 0 0 0 calc(var(--mic) * 0.14) rgba(221, 244, 127, 0.45);
+      }
+      .voice-card.hero-card .hero-mic .mic-btn svg { width: 42%; height: 42%; }
+    }
+    /* Small, quiet Demo mode button. */
+    .voice-card #btn-demo { padding: 3px 10px; font-size: 11px; gap: 4px; border-width: 1px; min-height: 0; }
+    .voice-card #btn-demo .icon { width: 0.75rem; height: 0.75rem; }
+    @media (min-width: 960px) {
+      /* The copy and the mic are centred in the whole green card. Demo mode floats in the
+         bottom-left corner so it does not pull the centre upwards. */
+      .col-main > .voice-card.hero-card { position: relative; }
+      .voice-card.hero-card .hero-grid { padding-top: 28px; padding-bottom: 44px; }
+      .voice-card.hero-card .hero-extras { margin-top: 0; padding: 0 36px; }
+      .voice-card.hero-card .hero-extras > .mt-3 { position: absolute; left: 36px; bottom: 20px; margin: 0; }
+    }
+
+    /* ---------- Report details ---------- */
+    .status-rows dd.status-desc { font-weight: 500; font-style: italic; }
+    .more-details-btn { display: inline-flex; align-items: center; margin-top: 14px; padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--forest); background: #fff; color: var(--forest); font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.15s; }
+    .more-details-btn:hover { background: var(--pale); }
+    #details-popup .popup-head h2 { font-size: clamp(22px, 4vw, 28px); }
+    #details-popup .popup-eyebrow { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.04em; text-transform: none; word-break: break-all; }
+
+    /* Details popup: dark green with lime accents, like the voice popup. */
+    #details-popup { background: var(--forest-2); }
+    #details-popup .popup-head { background: var(--forest); color: #fff; border-bottom: 1px solid rgba(221, 244, 127, 0.18); }
+    #details-popup .popup-eyebrow { color: var(--lime); }
+    #details-popup .popup-head .sub { color: rgba(248, 246, 239, 0.75); }
+    #details-popup .popup-x { background: var(--forest-3); color: var(--lime); }
+    #details-popup .popup-x:hover { background: #356E5F; }
+    #details-popup .popup-body { background: var(--forest-2); gap: 0; padding-top: 8px; }
+    #details-popup .popup-body > .grid > div { padding: 14px 0; border-bottom: 1px solid rgba(221, 244, 127, 0.16); }
+    #details-popup .popup-body > .grid > div:last-child { border-bottom: 0; }
+    #details-popup .popup-body .muted { color: var(--lime); letter-spacing: 0.1em; }
+    #details-popup .popup-body p:not(.muted) { color: var(--cream); }
+    #details-popup .popup-body img { border: 1.5px solid rgba(221, 244, 127, 0.45) !important; margin-top: 6px; }
+    #details-popup .popup-body .map-frame { border-color: rgba(221, 244, 127, 0.45); margin-top: 14px; background: #fff; }
+    #details-popup .popup-foot { background: var(--forest); border-top: 1px solid rgba(221, 244, 127, 0.18); justify-content: flex-end; }
+    #details-popup :focus-visible { outline-color: var(--lime); }
+
+    /* ---------- My reports: more colour ---------- */
+    /* A soft green page tint, on every page, so the white cards stand out. */
+    body { background: #E9F0E3; }
+    .hist-item { background: #fff; }
+    .hist-item.selected { background: var(--forest); color: var(--cream); border-color: var(--forest); box-shadow: 0 10px 24px -14px rgba(17, 55, 47, 0.6); }
+    .hist-item.selected .muted { color: rgba(248, 246, 239, 0.72); }
+    /* Status pills: all the same pale green. */
+    .st, .st-registered, .st-acknowledged, .st-in_progress, .st-resolved { background: var(--pale); color: var(--forest); border: 1px solid rgba(17, 55, 47, 0.14); }
+    .tag-sample { background: var(--pale); color: var(--forest); border: 1px solid rgba(17, 55, 47, 0.14); }
+    /* Category icon tiles tinted by type. */
+    .hist-icon { background: var(--pale); }
+    .cat-pothole, .cat-roads { background: #E3E7EE; }
+    .cat-garbage { background: #FCE6D2; }
+    .cat-water_leak { background: #D8EDFB; }
+    .cat-streetlight { background: #FFF1BC; }
+    .cat-sewage, .cat-drainage { background: #D3EFE8; }
+    .cat-power_outage { background: #FDE2C8; }
+    .cat-traffic_signal { background: #F9D9D9; }
+    /* Progress: finished steps in dark green with a lime tick, the current step in lime. */
+    .tl-step.done .tl-dot { background: var(--forest); border-color: var(--forest); }
+    .tl-step.done .tl-dot svg { stroke: var(--lime); }
+    .tl-step.current .tl-dot { background: var(--lime); border-color: var(--forest); box-shadow: 0 0 0 4px rgba(221, 244, 127, 0.45); }
+    .tl-step.current .tl-dot::after { background: var(--forest); }
+    /* Resolution popup (same theme): dark green with lime accents, like the voice popup. */
+    #resolution-popup { background: var(--forest-2); }
+    #resolution-popup .popup-head { background: var(--forest); color: #fff; border-bottom: 1px solid rgba(221, 244, 127, 0.18); }
+    #resolution-popup .popup-eyebrow { color: var(--lime); }
+    #resolution-popup .popup-head .sub { color: rgba(248, 246, 239, 0.75); }
+    #resolution-popup .popup-x { background: var(--forest-3); color: var(--lime); }
+    #resolution-popup .popup-x:hover { background: #356E5F; }
+    #resolution-popup .popup-body { background: var(--forest-2); gap: 0; padding-top: 8px; }
+    #resolution-popup .popup-body > .grid > div { padding: 14px 0; border-bottom: 1px solid rgba(221, 244, 127, 0.16); }
+    #resolution-popup .popup-body > .grid > div:last-child { border-bottom: 0; }
+    #resolution-popup .popup-body .muted { color: var(--lime); letter-spacing: 0.1em; }
+    #resolution-popup .popup-body p:not(.muted) { color: var(--cream); }
+    #resolution-popup .popup-body img { border: 1.5px solid rgba(221, 244, 127, 0.45) !important; margin-top: 6px; }
+    #resolution-popup .popup-body .map-frame { border-color: rgba(221, 244, 127, 0.45); margin-top: 14px; background: #fff; }
+    #resolution-popup .popup-foot { background: var(--forest); border-top: 1px solid rgba(221, 244, 127, 0.18); justify-content: flex-end; }
+    #resolution-popup :focus-visible { outline-color: var(--lime); }
+
+    /* ---------- My reports: more colour ---------- */
+    /* A soft green page tint, on every page, so the white cards stand out. */
+    body { background: #E9F0E3; }
+    .hist-item { background: #fff; }
+    .hist-item.selected { background: var(--forest); color: var(--cream); border-color: var(--forest); box-shadow: 0 10px 24px -14px rgba(17, 55, 47, 0.6); }
+    .hist-item.selected .muted { color: rgba(248, 246, 239, 0.72); }
+    /* Status pills: all the same pale green. */
+    .st, .st-registered, .st-acknowledged, .st-in_progress, .st-resolved { background: var(--pale); color: var(--forest); border: 1px solid rgba(17, 55, 47, 0.14); }
+    .tag-sample { background: var(--pale); color: var(--forest); border: 1px solid rgba(17, 55, 47, 0.14); }
+    /* Category icon tiles tinted by type. */
+    .hist-icon { background: var(--pale); }
+    .cat-pothole, .cat-roads { background: #E3E7EE; }
+    .cat-garbage { background: #FCE6D2; }
+    .cat-water_leak { background: #D8EDFB; }
+    .cat-streetlight { background: #FFF1BC; }
+    .cat-sewage, .cat-drainage { background: #D3EFE8; }
+    .cat-power_outage { background: #FDE2C8; }
+    .cat-traffic_signal { background: #F9D9D9; }
+    /* Progress: finished steps in dark green with a lime tick, the current step in lime. */
+    .tl-step.done .tl-dot { background: var(--forest); border-color: var(--forest); }
+    .tl-step.done .tl-dot svg { stroke: var(--lime); }
+    .tl-step.current .tl-dot { background: var(--lime); border-color: var(--forest); box-shadow: 0 0 0 4px rgba(221, 244, 127, 0.45); }
+    .tl-step.current .tl-dot::after { background: var(--forest); }
+    #resolution-popup .popup-body .muted { color: var(--lime); }
+    .res-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 4px; }
+    .res-stat { padding: 12px 14px; border-radius: 14px; background: var(--forest); border: 1px solid rgba(221, 244, 127, 0.25); }
+    .res-stat-label { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lime) !important; }
+    .res-stat-value { margin: 4px 0 0; font-size: 20px; font-weight: 800; color: #fff !important; line-height: 1.2; }
+    .res-stat-note { margin: 2px 0 0; font-size: 12px; color: rgba(248, 246, 239, 0.7) !important; }
+    #resolution-popup .res-sub { color: rgba(248, 246, 239, 0.7) !important; margin-top: 2px; }
+    #details-popup .res-call, #resolution-popup .res-call { display: inline-block; margin-top: 2px; font-weight: 700; color: var(--lime); text-decoration: underline; text-underline-offset: 3px; }
+    .res-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .res-photos.single { grid-template-columns: 1fr; }
+    .res-photo { margin: 0; }
+    #resolution-popup .res-photo img { width: 100%; height: 150px; object-fit: cover; border-radius: 14px; border: 1.5px solid rgba(221, 244, 127, 0.45) !important; margin: 0; }
+    .res-photo figcaption { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--lime); letter-spacing: 0.06em; text-transform: uppercase; }
+    .res-note { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(221, 244, 127, 0.12); color: var(--cream) !important; font-size: 13px; }
+    /* "View details" next to Resolved in the progress flow. */
+    .tl-label-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .tl-details-btn { padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--forest); background: #fff; color: var(--forest); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tl-details-btn:hover { background: var(--pale); }
+    /* Reference number at the bottom of each report card. */
+    .hist-ref { margin: 8px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 0.03em; color: var(--muted); word-break: break-all; }
+    .hist-item.selected .hist-ref { color: rgba(248, 246, 239, 0.72); }
+    .detail-ref { margin: 0 0 3px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: 0.03em; color: var(--muted); word-break: break-all; }
+
+    /* The assistant's line and "You said" live in the listening popup, not in the hero card. */
+    .hero-extras #prompt-bubble, .hero-extras #heard-line { display: none !important; }
+    @media (min-width: 960px) {
+      /* Demo mode (and any short status message above it) sits in the bottom-left corner. */
+      .voice-card.hero-card .hero-extras { position: absolute; left: 36px; right: 36px; bottom: 20px; margin: 0; padding: 0; }
+      .voice-card.hero-card .hero-extras > .mt-3 { position: static; margin-top: 6px; }
+    }
   </style>
 </head>
 <body class="min-h-screen text-lg">
@@ -847,7 +960,6 @@
   <div class="hero-wrap">
     <header class="hero">
       <div class="topbar">
-        <p id="hero-greeting" class="greeting">ನಮಸ್ಕಾರ 👋</p>
 
         <div class="brand" id="brand-home" role="link" tabindex="0" aria-label="NammaVoice home">
           <span class="brand-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span>
@@ -857,9 +969,7 @@
           </div>
         </div>
 
-        <span id="mode-badge" data-ai="{% if ai_enabled %}1{% else %}0{% endif %}" class="badge {% if ai_enabled %}ai{% endif %}">{% if ai_enabled %}AI mode{% else %}Basic mode{% endif %}</span>
 
-        <p id="subtitle-text" class="hero-sub">Speak your Bengaluru civic problem in Kannada, Hindi or English</p>
 
         <div class="lang" role="group" aria-label="Language">
           <button type="button" data-lang="kn" class="lang-btn">ಕನ್ನಡ</button>
@@ -892,7 +1002,6 @@
                 <p id="hero-example" class="hero-example"></p>
                 <div class="hero-actions">
                   <button id="btn-tap-speak" type="button" class="btn-lime"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span id="tap-speak-label">Tap to speak</span></button>
-                  <button id="btn-type-instead" type="button" class="btn-ghost"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="12" x="3" y="6" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg><span id="type-instead-label">Type instead</span></button>
                 </div>
               </div>
               <div class="hero-mic">
@@ -1137,24 +1246,36 @@
       </div>
     </div>
 
-    <div id="type-popup" class="popup popup-light hidden" role="dialog" aria-modal="true" aria-labelledby="tp-title">
+    <div id="details-popup" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="dp-title">
       <div class="popup-head">
         <div>
-          <p id="tp-step" class="popup-eyebrow"></p>
-          <h2 id="tp-title">Type your report</h2>
-          <p id="tp-sub" class="sub"></p>
+          <p id="dp-eyebrow" class="popup-eyebrow"></p>
+          <h2 id="dp-title"></h2>
+          <p id="dp-sub" class="sub"></p>
         </div>
-        <button type="button" id="tp-close" class="popup-x" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        <button type="button" id="dp-close" class="popup-x" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
-      <div class="popup-body">
-        <p id="tp-line" class="vp-line" role="status" aria-live="polite"></p>
-        <textarea id="tp-input" class="tp-input" rows="4" aria-labelledby="tp-title"></textarea>
-      </div>
+      <div id="dp-body" class="popup-body"></div>
       <div class="popup-foot">
-        <button type="button" id="tp-voice" class="btn-white"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span id="tp-voice-label">Use voice instead</span></button>
-        <button type="button" id="tp-send" class="btn-lime"><span id="tp-send-label">Review</span><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button type="button" id="dp-close-btn" class="btn-lime">Close</button>
       </div>
     </div>
+
+    <div id="resolution-popup" class="popup hidden" role="dialog" aria-modal="true" aria-labelledby="rp-title">
+      <div class="popup-head">
+        <div>
+          <p id="rp-eyebrow" class="popup-eyebrow"></p>
+          <h2 id="rp-title"></h2>
+          <p id="rp-sub" class="sub"></p>
+        </div>
+        <button type="button" id="rp-close" class="popup-x" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div id="rp-body" class="popup-body"></div>
+      <div class="popup-foot">
+        <button type="button" id="rp-close-btn" class="btn-lime">Close</button>
+      </div>
+    </div>
+
   </div>
 
   <!-- Camera: opened by saying yes to "attach a picture?". Works by voice or by tapping. -->

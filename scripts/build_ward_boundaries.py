@@ -1,8 +1,9 @@
 """One-time conversion: ward boundary parquet -> compact JSON the app reads at runtime.
 
     pip install pyarrow            # needed only for this script, not for the app
-    python scripts/build_ward_boundaries.py wards_bengaluru_gba.bbox.parquet
+    python scripts/build_ward_boundaries.py data-source/wards_bengaluru_gba.bbox.parquet
 
+The parquet file lives in data-source/ (kept out of git; only the JSON below is committed).
 Writes nammavoice/data/ward_boundaries.json. Each ward is keyed by corporation + ward number
 (numbers restart in every corporation). Coordinates are rounded to 5 decimals (about 1 m).
 """

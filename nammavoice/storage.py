@@ -13,6 +13,7 @@ from nammavoice.priority import Priority, compute_priority
 from nammavoice.zones import resolve_zone
 
 
+
 STATUS_FLOW = ["REGISTERED", "ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED"]
 
 
@@ -25,6 +26,23 @@ class Escalation(BaseModel):
     reference_id: str
     message: str
     created_at: str
+
+
+class Resolution(BaseModel):
+    """What the department reports once it has fixed the problem (shown for resolved reports)."""
+    resolved_at: str
+    hours_taken: float
+    target_hours: int
+    fixed_by_name: str
+    fixed_by_role: str
+    fixed_by_phone: str
+    team: str
+    office_name: str
+    office_helpline: str
+    verified_by: str
+    work_done: str
+    # True when an after-repair photo is stored (served at .../resolution/photo).
+    has_photo: bool = False
 
 
 class ConfirmedComplaint(BaseModel):
@@ -41,6 +59,7 @@ class ConfirmedComplaint(BaseModel):
     department: DepartmentInfo
     confirmation_message: str
     escalation: Optional[Escalation] = None
+    resolution: Optional[Resolution] = None
     priority: Priority = Field(default_factory=Priority)
     # True when a photo was attached; it is served at /api/complaints/{reference_id}/photo.
     has_photo: bool = False
@@ -81,7 +100,19 @@ def _connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
 # (a candidate for the 7-day follow-up flow).
 SAMPLE_COMPLAINTS = [
     {
-        "n": 1, "category": "pothole", "severity": "high", "language": "en",
+        "n": 1, "category": "pothole", "severity": "high", "language": "en", "photo": "pothole.jpg",
+        # Demo data: the people and numbers below are fictional.
+        "resolution": {
+            "photo": "pothole_fixed.jpg",
+            "fixed_by_name": "Manjunath R.",
+            "fixed_by_role": "Road repair technician, Roads & Infrastructure",
+            "fixed_by_phone": "+91 90000 00000",
+            "team": "Pothole repair crew 4, Indiranagar sub-division",
+            "office_name": "Bengaluru Central City Corporation (GBA), Roads & Infrastructure, Ward 15 Indiranagar",
+            "office_helpline": "1533",
+            "verified_by": "Kavitha N., Assistant Engineer",
+            "work_done": "The pothole was cleaned out, filled with hot-mix asphalt, then compacted and levelled with the road.",
+        },
         "transcript": "Big pothole near Indiranagar metro station, it is dangerous",
         "landmark": "Indiranagar metro station", "created_days": 12,
         "events": [("REGISTERED", 12), ("ACKNOWLEDGED", 11), ("IN_PROGRESS", 8), ("RESOLVED", 5)],
@@ -99,6 +130,86 @@ SAMPLE_COMPLAINTS = [
         "events": [("REGISTERED", 8)],
     },
 ]
+
+
+SAMPLE_PHOTO_DIR = Path(__file__).resolve().parent / "data" / "sample_photos"
+
+
+def _attach_sample_photos(conn: sqlite3.Connection, db_path: Optional[Path] = None) -> None:
+    """Give the sample complaints their demo photo (also for databases created before photos).
+
+    The file is copied next to the database like any other photo, and only if the sample has none
+    yet, so a photo removed or replaced later is left alone.
+    """
+    if os.getenv("NAMMAVOICE_SEED", "1") == "0":
+        return
+    for sample in SAMPLE_COMPLAINTS:
+        source = SAMPLE_PHOTO_DIR / sample["photo"] if sample.get("photo") else None
+        if source is None or not source.is_file():
+            continue
+        row = conn.execute(
+            "SELECT reference_id FROM complaints WHERE is_sample = 1 AND photo_file IS NULL "
+            "AND reference_id LIKE ?",
+            (f"%-SMP{sample['n']}",),
+        ).fetchone()
+        if not row:
+            continue
+        photo_dir = get_photo_dir(db_path)
+        photo_dir.mkdir(parents=True, exist_ok=True)
+        name = f"{row['reference_id']}.jpg"
+        (photo_dir / name).write_bytes(source.read_bytes())
+        conn.execute(
+            "UPDATE complaints SET photo_file = ? WHERE reference_id = ?", (name, row["reference_id"])
+        )
+
+
+def _attach_sample_resolutions(conn: sqlite3.Connection, db_path: Optional[Path] = None) -> None:
+    """Give the resolved sample report its department details and after-repair photo.
+
+    Also fills in databases made earlier. Only samples that are resolved and have no details yet.
+    """
+    if os.getenv("NAMMAVOICE_SEED", "1") == "0":
+        return
+    for sample in SAMPLE_COMPLAINTS:
+        info = sample.get("resolution")
+        if not info:
+            continue
+        row = conn.execute(
+            "SELECT c.reference_id FROM complaints c WHERE c.is_sample = 1 AND c.status = 'RESOLVED' "
+            "AND c.reference_id LIKE ? AND NOT EXISTS "
+            "(SELECT 1 FROM resolutions r WHERE r.reference_id = c.reference_id)",
+            (f"%-SMP{sample['n']}",),
+        ).fetchone()
+        if not row:
+            continue
+        ref = row["reference_id"]
+        done = conn.execute(
+            "SELECT changed_at FROM status_history WHERE reference_id = ? AND status = 'RESOLVED' "
+            "ORDER BY id DESC LIMIT 1",
+            (ref,),
+        ).fetchone()
+        if not done:
+            continue
+        photo_file = None
+        source = SAMPLE_PHOTO_DIR / info["photo"] if info.get("photo") else None
+        if source is not None and source.is_file():
+            photo_dir = get_photo_dir(db_path)
+            photo_dir.mkdir(parents=True, exist_ok=True)
+            photo_file = f"{ref}-resolved.jpg"
+            (photo_dir / photo_file).write_bytes(source.read_bytes())
+        conn.execute(
+            """
+            INSERT INTO resolutions (
+                reference_id, resolved_at, fixed_by_name, fixed_by_role, fixed_by_phone, team,
+                office_name, office_helpline, verified_by, work_done, photo_file
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                ref, done["changed_at"], info["fixed_by_name"], info["fixed_by_role"],
+                info["fixed_by_phone"], info["team"], info["office_name"], info["office_helpline"],
+                info["verified_by"], info["work_done"], photo_file,
+            ),
+        )
 
 
 def _seed_samples(conn: sqlite3.Connection) -> None:
@@ -187,6 +298,23 @@ def init_db(db_path: Optional[Path] = None) -> None:
             )
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS resolutions (
+                reference_id TEXT PRIMARY KEY,
+                resolved_at TEXT NOT NULL,
+                fixed_by_name TEXT NOT NULL,
+                fixed_by_role TEXT NOT NULL,
+                fixed_by_phone TEXT NOT NULL,
+                team TEXT NOT NULL,
+                office_name TEXT NOT NULL,
+                office_helpline TEXT NOT NULL,
+                verified_by TEXT NOT NULL,
+                work_done TEXT NOT NULL,
+                photo_file TEXT
+            )
+            """
+        )
         # Older complaints get a "registered" event so every timeline has a start.
         conn.execute(
             """
@@ -196,6 +324,8 @@ def init_db(db_path: Optional[Path] = None) -> None:
             """
         )
         _seed_samples(conn)
+        _attach_sample_photos(conn, db_path)
+        _attach_sample_resolutions(conn, db_path)
         conn.commit()
 
 
@@ -339,10 +469,21 @@ def _escalations(conn: sqlite3.Connection, ref_ids: list[str]) -> dict[str, Esca
     return {r["reference_id"]: Escalation(**dict(r)) for r in rows}
 
 
+def _resolutions(conn: sqlite3.Connection, ref_ids: list[str]) -> dict[str, sqlite3.Row]:
+    if not ref_ids:
+        return {}
+    marks = ",".join("?" for _ in ref_ids)
+    rows = conn.execute(
+        f"SELECT * FROM resolutions WHERE reference_id IN ({marks})", ref_ids
+    ).fetchall()
+    return {r["reference_id"]: r for r in rows}
+
+
 def _row_to_complaint(
     row: sqlite3.Row,
     timeline: Optional[list[StatusEvent]] = None,
     escalation: Optional[Escalation] = None,
+    resolution: Optional[sqlite3.Row] = None,
 ) -> ConfirmedComplaint:
     lang: LanguageCode = row["language"] if row["language"] in ("en", "kn", "hi") else "en"
     loc = LocationData(
@@ -370,6 +511,28 @@ def _row_to_complaint(
         sla_hours=dept.sla_hours,
         resolved=row["status"] == "RESOLVED",
     )
+    resolved: Optional[Resolution] = None
+    if resolution is not None and row["status"] == "RESOLVED":
+        try:
+            hours = (
+                datetime.fromisoformat(resolution["resolved_at"]) - datetime.fromisoformat(row["created_at"])
+            ).total_seconds() / 3600
+        except ValueError:
+            hours = 0.0
+        resolved = Resolution(
+            resolved_at=resolution["resolved_at"],
+            hours_taken=max(0.0, round(hours, 1)),
+            target_hours=dept.sla_hours,
+            fixed_by_name=resolution["fixed_by_name"],
+            fixed_by_role=resolution["fixed_by_role"],
+            fixed_by_phone=resolution["fixed_by_phone"],
+            team=resolution["team"],
+            office_name=resolution["office_name"],
+            office_helpline=resolution["office_helpline"],
+            verified_by=resolution["verified_by"],
+            work_done=resolution["work_done"],
+            has_photo=bool(resolution["photo_file"]),
+        )
     return ConfirmedComplaint(
         reference_id=row["reference_id"],
         is_sample=bool(row["is_sample"]),
@@ -384,6 +547,7 @@ def _row_to_complaint(
         department=dept,
         confirmation_message=_build_confirmation_message(row["reference_id"], lang, dept),
         escalation=escalation,
+        resolution=resolved,
         priority=priority,
         has_photo=bool(row["photo_file"]),
     )
@@ -403,7 +567,8 @@ def get_complaint_by_id(
         ref = row["reference_id"]
         timeline = _timelines(conn, [ref]).get(ref, [])
         escalation = _escalations(conn, [ref]).get(ref)
-    return _row_to_complaint(row, timeline, escalation)
+        resolution = _resolutions(conn, [ref]).get(ref)
+    return _row_to_complaint(row, timeline, escalation, resolution)
 
 
 def list_complaints(
@@ -417,8 +582,14 @@ def list_complaints(
         ).fetchall()
         timelines = _timelines(conn, [r["reference_id"] for r in rows])
         escalations = _escalations(conn, [r["reference_id"] for r in rows])
+        resolutions = _resolutions(conn, [r["reference_id"] for r in rows])
     return [
-        _row_to_complaint(r, timelines.get(r["reference_id"], []), escalations.get(r["reference_id"]))
+        _row_to_complaint(
+            r,
+            timelines.get(r["reference_id"], []),
+            escalations.get(r["reference_id"]),
+            resolutions.get(r["reference_id"]),
+        )
         for r in rows
     ]
 
@@ -475,5 +646,23 @@ def get_photo_path(reference_id: str, db_path: Optional[Path] = None) -> Optiona
     base = get_photo_dir(db_path).resolve()
     path = (base / row["photo_file"]).resolve()
     if path.parent != base or not path.is_file():  # never leave the photo folder
+        return None
+    return path
+
+
+def get_resolution_photo_path(reference_id: str, db_path: Optional[Path] = None) -> Optional[Path]:
+    """The after-repair photo for a resolved complaint, or None."""
+    init_db(db_path)
+    with _connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT r.photo_file FROM resolutions r JOIN complaints c ON c.reference_id = r.reference_id "
+            "WHERE UPPER(r.reference_id) = UPPER(?) AND c.status = 'RESOLVED'",
+            (reference_id.strip(),),
+        ).fetchone()
+    if not row or not row["photo_file"]:
+        return None
+    base = get_photo_dir(db_path).resolve()
+    path = (base / row["photo_file"]).resolve()
+    if path.parent != base or not path.is_file():
         return None
     return path

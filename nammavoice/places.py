@@ -77,3 +77,40 @@ def place_kind(text: str, from_answer: bool = True) -> Optional[PlaceKind]:
     if all(w in _PRIVATE_TOKENS or w in _VAGUE_TOKENS for w in words):
         return "vague"
     return None
+
+
+# ---- the "is it public or private?" question ----
+
+_PRIVATE_ANSWER = {
+    "private", "privately", "inside", "indoor", "indoors", "personal", "own",
+    "office", "house", "home", "flat", "apartment", "room", "shop", "building", "workplace",
+    "factory", "hostel", "campus", "kitchen", "bathroom", "toilet",
+    "निजी", "प्राइवेट", "अंदर", "घर", "ऑफिस", "ऑफ़िस", "दफ्तर", "दफ़्तर", "फ्लैट", "दुकान", "कमरा", "बिल्डिंग",
+    "ಖಾಸಗಿ", "ಒಳಗೆ", "ಒಳಗಡೆ", "ಮನೆ", "ಆಫೀಸ್", "ಆಫೀಸು", "ಫ್ಲಾಟ್", "ಅಂಗಡಿ", "ಕೊಠಡಿ", "ಕಟ್ಟಡ",
+}
+_PUBLIC_ANSWER = {
+    "public", "outside", "outdoor", "outdoors", "street", "road", "footpath", "pavement",
+    "junction", "lane", "highway", "market", "park", "roadside",
+    "सार्वजनिक", "पब्लिक", "बाहर", "सड़क", "गली", "फुटपाथ", "चौराहा", "बाज़ार", "पार्क",
+    "ಸಾರ್ವಜನಿಕ", "ಹೊರಗೆ", "ಹೊರಗಡೆ", "ರಸ್ತೆ", "ಬೀದಿ", "ಗಲ್ಲಿ", "ಫುಟ್‌ಪಾತ್", "ಮಾರುಕಟ್ಟೆ", "ಪಾರ್ಕ್",
+}
+_NEGATIONS = {"not", "no", "isnt", "isn", "nahi", "नहीं", "नही", "ಅಲ್ಲ", "ಇಲ್ಲ"}
+
+
+def classify_privacy_answer(text: str) -> Optional[Literal["private", "public"]]:
+    """The user's answer to "public place or private property?": "private", "public" or None.
+
+    None when it is unclear or mixes both, so the question is asked again. A negation flips the
+    meaning ("not private" is public).
+    """
+    words = _words(text)
+    private = any(w in _PRIVATE_ANSWER for w in words)
+    public = any(w in _PUBLIC_ANSWER for w in words)
+    negated = any(w in _NEGATIONS for w in words)
+    if private and public:
+        return None
+    if private:
+        return "public" if negated else "private"
+    if public:
+        return "private" if negated else "public"
+    return None

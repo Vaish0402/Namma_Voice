@@ -8,7 +8,7 @@ Data (both supplied by the team):
 - ``data/gba_wards.csv``: Corporation > Zone > Division > Sub-division > Ward names, parent cells
   blank on following rows.
 - ``data/ward_boundaries.json``: a boundary polygon for each of the 369 wards, converted from
-  ``wards_bengaluru_gba.bbox.parquet`` by ``scripts/build_ward_boundaries.py``.
+  ``data-source/wards_bengaluru_gba.bbox.parquet`` by ``scripts/build_ward_boundaries.py``.
 Both agree on the wards checked (Shivajinagar, Indiranagar, ...). **[VERIFY] neither has been
 checked against an official source beyond those spot checks.**
 

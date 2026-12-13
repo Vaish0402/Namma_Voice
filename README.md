@@ -53,7 +53,7 @@ Open **http://localhost:3000**.
 3. Open the **History** tab to see your complaint and the three sample complaints with their
    status timelines.
 
-The header badge shows **Basic mode** with no key, or **AI mode** when a Gemini key is set.
+Whether AI mode is on is shown on each complaint card ("Understood with AI" or "Basic matching") and at `/api/config`.
 
 ---
 
@@ -72,6 +72,7 @@ The header badge shows **Basic mode** with no key, or **AI mode** when a Gemini 
 - **Voice for History.** Saying "read my complaints" reads out this device's complaints (newest
   first, up to three, with their status) and opens the History tab.
 - **Optional photo.** Before the final read-back the app asks "Do you want to attach a picture?". On yes it opens the camera (by voice: "take photo", "yes", "retake", "skip", or the buttons), shows a preview, and attaches the picture. The browser shrinks it to a JPEG and drops EXIF data (such as GPS tags). Photos are stored as files on disk, not in the database, and are not sent to any AI service.
+- **Resolution details (demo).** For a resolved report, My reports shows a View details button next to Resolved: when it was fixed, how long it took against the service target, who fixed it and how to reach them, who checked it, what was done, and the reported photo next to the after-repair photo. Only the sample pothole report has these details, and they are fictional; real ones would come from the department.
 - **Duplicate detection.** Before asking for approval, the app says how many other open complaints
   of the same kind were reported at the same place (GPS within 150 m, or the same landmark),
   for example "2 others have reported this nearby". The count is also shown on the complaint card.
@@ -181,6 +182,7 @@ Dockerfile, docker-compose.yml, .env.example, requirements.txt
 | POST | `/api/analyze` | add a spoken turn to a complaint draft; returns the next question or the summary |
 | POST | `/api/complaints/confirm` | file a complete draft (optional `photo`: base64 JPEG, max about 1.5 MB); returns the reference ID |
 | GET | `/api/complaints/{id}/photo` | the attached photo, if any |
+| GET | `/api/complaints/{id}/resolution/photo` | the after-repair photo of a resolved complaint, if any |
 | GET | `/api/complaints` | list complaints with status timelines; `?sort=priority` gives the open work queue, most urgent first |
 | GET | `/api/complaints/{id}` | one complaint |
 | GET | `/api/departments` | the (placeholder) routing table |
@@ -194,6 +196,7 @@ Dockerfile, docker-compose.yml, .env.example, requirements.txt
 ## Tests
 
 ```bash
+python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 

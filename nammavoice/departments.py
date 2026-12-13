@@ -11,7 +11,6 @@ class DepartmentInfo(BaseModel):
     agency_name: str
     department: str
     helpline: str
-    portal: str
     sla_hours: int
     # Set for city-corporation work once the place is known (see zones.py).
     zone: Optional[str] = None
@@ -26,7 +25,6 @@ BENGALURU_DEPARTMENTS: dict[str, DepartmentInfo] = {
         agency_name="Bangalore Water Supply and Sewerage Board (BWSSB)",
         department="Water Supply & Pipeline Maintenance",
         helpline="1916",
-        portal="bwssb.karnataka.gov.in",
         sla_hours=24,
     ),
     "sewage": DepartmentInfo(
@@ -35,7 +33,6 @@ BENGALURU_DEPARTMENTS: dict[str, DepartmentInfo] = {
         agency_name="Bangalore Water Supply and Sewerage Board (BWSSB)",
         department="Underground Drainage (UGD) & Sewerage",
         helpline="1916",
-        portal="bwssb.karnataka.gov.in",
         sla_hours=24,
     ),
     "pothole": DepartmentInfo(
@@ -44,7 +41,6 @@ BENGALURU_DEPARTMENTS: dict[str, DepartmentInfo] = {
         agency_name="Greater Bengaluru Authority (GBA) / City Corporation",
         department="Road Infrastructure & Engineering",
         helpline="1533",
-        portal="nammabengaluru.org.in",
         sla_hours=72,
     ),
     "garbage": DepartmentInfo(
@@ -53,7 +49,6 @@ BENGALURU_DEPARTMENTS: dict[str, DepartmentInfo] = {
         agency_name="Bengaluru Solid Waste Management Ltd (BSWML) / GBA",
         department="Solid Waste Management",
         helpline="1533",
-        portal="nammabengaluru.org.in",
         sla_hours=24,
     ),
     "streetlight": DepartmentInfo(
@@ -62,7 +57,6 @@ BENGALURU_DEPARTMENTS: dict[str, DepartmentInfo] = {
         agency_name="Greater Bengaluru Authority (GBA) / City Corporation",
         department="Electrical & Street Lighting",
         helpline="1533",
-        portal="nammabengaluru.org.in",
         sla_hours=48,
     ),
     "power_outage": DepartmentInfo(
@@ -71,7 +65,6 @@ BENGALURU_DEPARTMENTS: dict[str, DepartmentInfo] = {
         agency_name="Bangalore Electricity Supply Company (BESCOM)",
         department="Power Distribution & Fault Repair",
         helpline="1912",
-        portal="bescom.karnataka.gov.in",
         sla_hours=6,
     ),
     "drainage": DepartmentInfo(
@@ -80,7 +73,6 @@ BENGALURU_DEPARTMENTS: dict[str, DepartmentInfo] = {
         agency_name="Greater Bengaluru Authority (GBA) / City Corporation",
         department="Storm Water Drains (SWD)",
         helpline="1533",
-        portal="nammabengaluru.org.in",
         sla_hours=48,
     ),
     "traffic_signal": DepartmentInfo(
@@ -89,7 +81,6 @@ BENGALURU_DEPARTMENTS: dict[str, DepartmentInfo] = {
         agency_name="Bengaluru Traffic Police (BTP)",
         department="Traffic Management Centre",
         helpline="112",
-        portal="btp.gov.in",
         sla_hours=12,
     ),
 }
@@ -100,7 +91,6 @@ DEFAULT_DEPARTMENT = DepartmentInfo(
     agency_name="Greater Bengaluru Authority (GBA) Sahaaya",
     department="Central Civic Grievance Cell",
     helpline="1533",
-    portal="nammabengaluru.org.in",
     sla_hours=72,
 )
 

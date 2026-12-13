@@ -58,6 +58,25 @@ const T = {
     camSkip: "Skip",
     camApp: "Open camera app",
     photoRejected: "The photo could not be saved, so I removed it. Shall I submit without it?",
+    moreDetails: "More details",
+    reportDescription: "Report description",
+    viewDetails: "View details",
+    resTitle: "Issue resolved",
+    resolvedOn: "Resolved on",
+    timeTaken: "Time taken",
+    serviceTarget: "Service target",
+    resFixedBy: "Fixed by",
+    resContact: "Technician contact",
+    resTeam: "Team",
+    resOffice: "Responsible office",
+    resHelpline: "Helpline",
+    resVerifiedBy: "Checked by",
+    resWorkDone: "Work done",
+    resBefore: "As reported",
+    resAfter: "After repair",
+    resSampleNote: "Sample data for demonstration. The names and phone number are fictional.",
+    resDays: (n) => `${n} ${n === 1 ? "day" : "days"}`,
+    resHours: (n) => `${n} ${n === 1 ? "hour" : "hours"}`,
     yesNo: "Please say yes or no.",
     tapButton: "Please tap the green button to submit.",
     restart: "Okay, let us start again. What is the problem?",
@@ -70,7 +89,6 @@ const T = {
     urgency: { low: "Low", medium: "Medium", high: "High" },
     prioLabel: "Priority",
     prioLevels: { critical: "Critical", high: "High", medium: "Medium", low: "Low", closed: "Closed" },
-    prioReasons: { hazard: "hazardous problem", high_urgency: "marked urgent", danger: "safety risk mentioned", duplicates: "reported by others", overdue: "past its target time" },
     heard: "You said:",
     cardTitle: "Complaint card",
     said: "You said",
@@ -80,11 +98,8 @@ const T = {
     typeApply: "Apply correction",
     askCategory: "What is the correct problem?",
     askLocation: "What is the correct location?",
-    hello: "Namaskara 👋",
     demo: "Demo mode",
     tagline: "Speak. Report. Resolve.",
-    badgeBasic: "Basic mode",
-    badgeAi: "AI mode",
     lblProblem: "Problem",
     lblUrgency: "Urgency",
     lblLocation: "Location",
@@ -95,7 +110,6 @@ const T = {
     editProblem: "Problem",
     editLocation: "Location / landmark",
     gpsPlace: "GPS location",
-    placeholderTag: "",
     categories: { water_leak: "Water leak", pothole: "Pothole", garbage: "Garbage", sewage: "Sewage", streetlight: "Streetlight", power_outage: "Power cut", drainage: "Drain", traffic_signal: "Traffic signal" },
     statuses: { REGISTERED: "Registered", ACKNOWLEDGED: "Acknowledged", IN_PROGRESS: "In progress", RESOLVED: "Resolved" },
     pageHeading: "What's the problem near you?",
@@ -108,7 +122,6 @@ const T = {
       water: { label: "Water", say: "Water is leaking" },
       lights: { label: "Lights", say: "Streetlight not working" },
       drains: { label: "Drains", say: "Drain is overflowing" },
-      other: { label: "Something else", say: null },
     },
     footer: "Made for Bengaluru",
     reportFirst: "Report your first issue",
@@ -134,7 +147,6 @@ const T = {
     heroTitle: "Tell us what happened.",
     heroExample: "Try saying “There’s a water leak near the Jayanagar bus stand.”",
     tapSpeak: "Tap to speak",
-    typeInstead: "Type instead",
     howFoot: "Already reported an issue?",
     howReports: "My reports",
     vpStep: "NEW REPORT / STEP 01 OF 03",
@@ -147,12 +159,6 @@ const T = {
     vpThinking: "Understanding…",
     vpPaused: "Paused",
     popupClose: "Close",
-    tpStep: "NEW REPORT / STEP 01 OF 03",
-    tpTitle: "Type your report",
-    tpSub: "Say what happened and where.",
-    tpPlaceholder: "For example: There’s a water leak near the Jayanagar bus stand.",
-    tpVoice: "Use voice instead",
-    tpSend: "Review",
     pageHeading: "What needs fixing near you?",
     subtitle: "Report a civic issue in Kannada, Hindi or English.",
     howTitle: "How it works",
@@ -168,7 +174,6 @@ const T = {
     noHistory: "No reports yet. Report an issue to see it here.",
     latestUpdate: "Latest update",
     lblDept: "Responsible department",
-    backToReports: "Back to my reports",
     reportFirst: "Report an issue",
     statusHelp: {"REGISTERED": "Report received · Awaiting department acknowledgment", "ACKNOWLEDGED": "Acknowledged · The department has seen your report", "IN_PROGRESS": "In progress · The department is working on it", "RESOLVED": "Resolved · The department marked this as done"},
     close: "Back to my reports",
@@ -204,6 +209,25 @@ const T = {
     camSkip: "ಬೇಡ",
     camApp: "ಕ್ಯಾಮೆರಾ ಆಪ್ ತೆರೆಯಿರಿ",
     photoRejected: "ಫೋಟೋ ಉಳಿಸಲಾಗಲಿಲ್ಲ, ತೆಗೆದಿದ್ದೇನೆ. ಫೋಟೋ ಇಲ್ಲದೆ ಸಲ್ಲಿಸಲೇ?",
+    moreDetails: "ಹೆಚ್ಚಿನ ವಿವರ",
+    reportDescription: "ದೂರಿನ ವಿವರಣೆ",
+    viewDetails: "ವಿವರ ನೋಡಿ",
+    resTitle: "ಸಮಸ್ಯೆ ಪರಿಹಾರವಾಗಿದೆ",
+    resolvedOn: "ಪರಿಹಾರ ದಿನಾಂಕ",
+    timeTaken: "ತೆಗೆದುಕೊಂಡ ಸಮಯ",
+    serviceTarget: "ಗುರಿ ಸಮಯ",
+    resFixedBy: "ಸರಿಪಡಿಸಿದವರು",
+    resContact: "ತಂತ್ರಜ್ಞರ ಸಂಪರ್ಕ",
+    resTeam: "ತಂಡ",
+    resOffice: "ಜವಾಬ್ದಾರಿ ಕಚೇರಿ",
+    resHelpline: "ಸಹಾಯವಾಣಿ",
+    resVerifiedBy: "ಪರಿಶೀಲಿಸಿದವರು",
+    resWorkDone: "ಮಾಡಿದ ಕೆಲಸ",
+    resBefore: "ವರದಿ ಮಾಡಿದಾಗ",
+    resAfter: "ದುರಸ್ತಿ ನಂತರ",
+    resSampleNote: "ಪ್ರದರ್ಶನಕ್ಕಾಗಿ ಮಾದರಿ ಮಾಹಿತಿ. ಹೆಸರುಗಳು ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆ ಕಾಲ್ಪನಿಕ.",
+    resDays: (n) => `${n} ${n === 1 ? "ದಿನ" : "ದಿನಗಳು"}`,
+    resHours: (n) => `${n} ಗಂಟೆ`,
     yesNo: "ದಯವಿಟ್ಟು ಹೌದು ಅಥವಾ ಇಲ್ಲ ಎಂದು ಹೇಳಿ.",
     tapButton: "ಸಲ್ಲಿಸಲು ಹಸಿರು ಬಟನ್ ಒತ್ತಿ.",
     restart: "ಸರಿ, ಮತ್ತೆ ಶುರು ಮಾಡೋಣ. ಏನು ಸಮಸ್ಯೆ?",
@@ -216,7 +240,6 @@ const T = {
     urgency: { low: "ಕಡಿಮೆ", medium: "ಮಧ್ಯಮ", high: "ಹೆಚ್ಚು" },
     prioLabel: "ಆದ್ಯತೆ",
     prioLevels: { critical: "ಅತಿ ತುರ್ತು", high: "ಹೆಚ್ಚು", medium: "ಮಧ್ಯಮ", low: "ಕಡಿಮೆ", closed: "ಮುಕ್ತಾಯ" },
-    prioReasons: { hazard: "ಅಪಾಯಕಾರಿ ಸಮಸ್ಯೆ", high_urgency: "ತುರ್ತು ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ", danger: "ಸುರಕ್ಷತಾ ಅಪಾಯ", duplicates: "ಇತರರೂ ವರದಿ ಮಾಡಿದ್ದಾರೆ", overdue: "ಗುರಿ ಸಮಯ ಮೀರಿದೆ" },
     heard: "ನೀವು ಹೇಳಿದ್ದು:",
     cardTitle: "ದೂರು ಕಾರ್ಡ್",
     said: "ನೀವು ಹೇಳಿದ್ದು",
@@ -226,11 +249,8 @@ const T = {
     typeApply: "ಸರಿಪಡಿಸಿ",
     askCategory: "ಸರಿಯಾದ ಸಮಸ್ಯೆ ಏನು?",
     askLocation: "ಸರಿಯಾದ ಸ್ಥಳ ಯಾವುದು?",
-    hello: "ನಮಸ್ಕಾರ 👋",
     demo: "ಡೆಮೊ ಮೋಡ್",
     tagline: "ಮಾತನಾಡಿ. ದೂರು ನೀಡಿ. ಪರಿಹರಿಸಿ.",
-    badgeBasic: "ಮೂಲ ಮೋಡ್",
-    badgeAi: "AI ಮೋಡ್",
     lblProblem: "ಸಮಸ್ಯೆ",
     lblUrgency: "ತುರ್ತು",
     lblLocation: "ಸ್ಥಳ",
@@ -241,7 +261,6 @@ const T = {
     editProblem: "ಸಮಸ್ಯೆ",
     editLocation: "ಸ್ಥಳ / ಗುರುತು",
     gpsPlace: "GPS ಸ್ಥಳ",
-    placeholderTag: "",
     categories: { water_leak: "ನೀರಿನ ಸೋರಿಕೆ", pothole: "ರಸ್ತೆ ಗುಂಡಿ", garbage: "ಕಸದ ಸಮಸ್ಯೆ", sewage: "ಚರಂಡಿ ಸಮಸ್ಯೆ", streetlight: "ಬೀದಿ ದೀಪ", power_outage: "ವಿದ್ಯುತ್ ಕಡಿತ", drainage: "ಚರಂಡಿ", traffic_signal: "ಸಿಗ್ನಲ್" },
     statuses: { REGISTERED: "ನೋಂದಾಯಿಸಲಾಗಿದೆ", ACKNOWLEDGED: "ಸ್ವೀಕರಿಸಲಾಗಿದೆ", IN_PROGRESS: "ಪ್ರಗತಿಯಲ್ಲಿದೆ", RESOLVED: "ಪರಿಹರಿಸಲಾಗಿದೆ" },
     pageHeading: "ನಿಮ್ಮ ಹತ್ತಿರ ಏನು ಸಮಸ್ಯೆ?",
@@ -254,7 +273,6 @@ const T = {
       water: { label: "ನೀರು", say: "ನೀರು ಸೋರುತ್ತಿದೆ" },
       lights: { label: "ದೀಪ", say: "ಬೀದಿ ದೀಪ ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ" },
       drains: { label: "ಚರಂಡಿ", say: "ಚರಂಡಿ ತುಂಬಿ ಹರಿಯುತ್ತಿದೆ" },
-      other: { label: "ಬೇರೆ", say: null },
     },
     footer: "ಬೆಂಗಳೂರಿಗಾಗಿ ತಯಾರಿಸಲಾಗಿದೆ",
     reportFirst: "ನಿಮ್ಮ ಮೊದಲ ದೂರು ನೀಡಿ",
@@ -280,7 +298,6 @@ const T = {
     heroTitle: "ಏನಾಯಿತು ಎಂದು ಹೇಳಿ.",
     heroExample: "ಹೀಗೆ ಹೇಳಿ: “ಜಯನಗರ ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ ನೀರು ಸೋರುತ್ತಿದೆ.”",
     tapSpeak: "ಮಾತನಾಡಲು ಒತ್ತಿ",
-    typeInstead: "ಟೈಪ್ ಮಾಡಿ",
     howFoot: "ಈಗಾಗಲೇ ದೂರು ನೀಡಿದ್ದೀರಾ?",
     howReports: "ನನ್ನ ದೂರುಗಳು",
     vpStep: "ಹೊಸ ದೂರು / ಹಂತ 01 / 03",
@@ -293,12 +310,6 @@ const T = {
     vpThinking: "ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ…",
     vpPaused: "ನಿಲ್ಲಿಸಲಾಗಿದೆ",
     popupClose: "ಮುಚ್ಚಿ",
-    tpStep: "ಹೊಸ ದೂರು / ಹಂತ 01 / 03",
-    tpTitle: "ನಿಮ್ಮ ದೂರು ಟೈಪ್ ಮಾಡಿ",
-    tpSub: "ಏನಾಯಿತು, ಎಲ್ಲಿ ಎಂದು ಬರೆಯಿರಿ.",
-    tpPlaceholder: "ಉದಾಹರಣೆ: ಜಯನಗರ ಬಸ್ ನಿಲ್ದಾಣದ ಹತ್ತಿರ ನೀರು ಸೋರುತ್ತಿದೆ.",
-    tpVoice: "ಧ್ವನಿ ಬಳಸಿ",
-    tpSend: "ಪರಿಶೀಲಿಸಿ",
     pageHeading: "ನಿಮ್ಮ ಹತ್ತಿರ ಏನು ಸರಿಪಡಿಸಬೇಕು?",
     subtitle: "ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ದೂರು ನೀಡಿ.",
     howTitle: "ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
@@ -314,7 +325,6 @@ const T = {
     noHistory: "ಇನ್ನೂ ದೂರುಗಳಿಲ್ಲ. ದೂರು ನೀಡಿದರೆ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.",
     latestUpdate: "ಇತ್ತೀಚಿನ ಅಪ್‌ಡೇಟ್",
     lblDept: "ಜವಾಬ್ದಾರಿ ಇಲಾಖೆ",
-    backToReports: "ನನ್ನ ದೂರುಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
     reportFirst: "ದೂರು ನೀಡಿ",
     statusHelp: {"REGISTERED": "ದೂರು ಸ್ವೀಕರಿಸಲಾಗಿದೆ · ಇಲಾಖೆಯ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತಿದೆ", "ACKNOWLEDGED": "ಇಲಾಖೆ ನಿಮ್ಮ ದೂರನ್ನು ನೋಡಿದೆ", "IN_PROGRESS": "ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ", "RESOLVED": "ಇಲಾಖೆ ಇದನ್ನು ಪರಿಹರಿಸಿದೆ"},
     close: "ನನ್ನ ದೂರುಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
@@ -350,6 +360,25 @@ const T = {
     camSkip: "छोड़ें",
     camApp: "कैमरा ऐप खोलें",
     photoRejected: "फोटो सेव नहीं हो सकी, इसलिए हटा दी। बिना फोटो के जमा करूँ?",
+    moreDetails: "और विवरण",
+    reportDescription: "शिकायत का विवरण",
+    viewDetails: "विवरण देखें",
+    resTitle: "समस्या ठीक हो गई",
+    resolvedOn: "ठीक होने की तारीख",
+    timeTaken: "लगा समय",
+    serviceTarget: "लक्ष्य समय",
+    resFixedBy: "ठीक करने वाले",
+    resContact: "तकनीशियन का संपर्क",
+    resTeam: "टीम",
+    resOffice: "ज़िम्मेदार कार्यालय",
+    resHelpline: "हेल्पलाइन",
+    resVerifiedBy: "जाँच करने वाले",
+    resWorkDone: "किया गया काम",
+    resBefore: "शिकायत के समय",
+    resAfter: "मरम्मत के बाद",
+    resSampleNote: "प्रदर्शन के लिए नमूना डेटा। नाम और फ़ोन नंबर काल्पनिक हैं।",
+    resDays: (n) => `${n} ${n === 1 ? "दिन" : "दिन"}`,
+    resHours: (n) => `${n} घंटे`,
     yesNo: "कृपया हाँ या नहीं बोलिए।",
     tapButton: "जमा करने के लिए हरा बटन दबाइए।",
     restart: "ठीक है, फिर से शुरू करते हैं। क्या समस्या है?",
@@ -362,7 +391,6 @@ const T = {
     urgency: { low: "कम", medium: "मध्यम", high: "ज़्यादा" },
     prioLabel: "प्राथमिकता",
     prioLevels: { critical: "अत्यावश्यक", high: "ऊँची", medium: "मध्यम", low: "कम", closed: "बंद" },
-    prioReasons: { hazard: "ख़तरनाक समस्या", high_urgency: "अत्यावश्यक चिह्नित", danger: "सुरक्षा जोखिम", duplicates: "दूसरों ने भी शिकायत की", overdue: "लक्ष्य समय से देर" },
     heard: "आपने कहा:",
     cardTitle: "शिकायत कार्ड",
     said: "आपने कहा",
@@ -372,11 +400,8 @@ const T = {
     typeApply: "सुधार लागू करें",
     askCategory: "सही समस्या क्या है?",
     askLocation: "सही जगह कौन-सी है?",
-    hello: "नमस्ते 👋",
     demo: "डेमो मोड",
     tagline: "बोलिए. शिकायत कीजिए. समाधान पाइए.",
-    badgeBasic: "बेसिक मोड",
-    badgeAi: "AI मोड",
     lblProblem: "समस्या",
     lblUrgency: "गंभीरता",
     lblLocation: "जगह",
@@ -387,7 +412,6 @@ const T = {
     editProblem: "समस्या",
     editLocation: "जगह / लैंडमार्क",
     gpsPlace: "GPS लोकेशन",
-    placeholderTag: "",
     categories: { water_leak: "पानी का रिसाव", pothole: "सड़क का गड्ढा", garbage: "कचरे की समस्या", sewage: "सीवर की समस्या", streetlight: "स्ट्रीट लाइट", power_outage: "बिजली कटौती", drainage: "नाली", traffic_signal: "सिग्नल" },
     statuses: { REGISTERED: "दर्ज", ACKNOWLEDGED: "स्वीकार किया", IN_PROGRESS: "प्रगति में", RESOLVED: "हल हुआ" },
     pageHeading: "आपके पास क्या समस्या है?",
@@ -400,7 +424,6 @@ const T = {
       water: { label: "पानी", say: "पानी लीक हो रहा है" },
       lights: { label: "बत्ती", say: "स्ट्रीट लाइट खराब है" },
       drains: { label: "नाली", say: "नाली भर गई है" },
-      other: { label: "कुछ और", say: null },
     },
     footer: "बेंगलुरु के लिए बनाया गया",
     reportFirst: "अपनी पहली शिकायत दर्ज करें",
@@ -426,7 +449,6 @@ const T = {
     heroTitle: "बताइए क्या हुआ।",
     heroExample: "ऐसे बोलिए: “जयनगर बस स्टैंड के पास पानी लीक हो रहा है।”",
     tapSpeak: "बोलने के लिए दबाएं",
-    typeInstead: "टाइप करें",
     howFoot: "पहले ही शिकायत कर चुके हैं?",
     howReports: "मेरी शिकायतें",
     vpStep: "नई शिकायत / चरण 01 / 03",
@@ -439,12 +461,6 @@ const T = {
     vpThinking: "समझ रहा हूँ…",
     vpPaused: "रुका हुआ",
     popupClose: "बंद करें",
-    tpStep: "नई शिकायत / चरण 01 / 03",
-    tpTitle: "अपनी शिकायत टाइप करें",
-    tpSub: "बताइए क्या हुआ और कहाँ।",
-    tpPlaceholder: "उदाहरण: जयनगर बस स्टैंड के पास पानी लीक हो रहा है।",
-    tpVoice: "आवाज़ से बोलें",
-    tpSend: "जाँचें",
     pageHeading: "आपके पास क्या ठीक होना चाहिए?",
     subtitle: "कन्नड़, हिन्दी या अंग्रेज़ी में शिकायत करें।",
     howTitle: "यह कैसे काम करता है",
@@ -460,7 +476,6 @@ const T = {
     noHistory: "अभी कोई शिकायत नहीं। शिकायत करने पर यहाँ दिखेगी।",
     latestUpdate: "ताज़ा अपडेट",
     lblDept: "ज़िम्मेदार विभाग",
-    backToReports: "मेरी शिकायतों पर वापस",
     reportFirst: "शिकायत करें",
     statusHelp: {"REGISTERED": "शिकायत मिल गई · विभाग की स्वीकृति का इंतज़ार", "ACKNOWLEDGED": "विभाग ने आपकी शिकायत देख ली है", "IN_PROGRESS": "काम चल रहा है", "RESOLVED": "विभाग ने इसे हल हुआ बताया है"},
     close: "मेरी शिकायतों पर वापस",
@@ -475,8 +490,11 @@ const state = {
   gps: { latitude: null, longitude: null },
   questions: 0,
   locationMisses: 0,
+  privacyMisses: 0,
   photo: null,
   photoDecided: false,
+  detailsItem: null,
+  resolutionItem: null,
   cam: null,
   retries: 0,
   pending: null,
@@ -521,12 +539,13 @@ function setAssistant(text) {
   // No empty box: the bubble only appears once the assistant has something to say.
   $("prompt-bubble")?.classList.toggle("hidden", !state.assistantText);
   $("prompt-bubble")?.classList.toggle("active", !!state.assistantText);
-  if (typeof refreshVoicePopup === "function") { refreshVoicePopup(); $("tp-line") && ($("tp-line").textContent = state.assistantText); maybeCloseForReview(); }
+  refreshVoicePopup();
+  maybeCloseForReview();
 }
 
 function setHeard(text) {
   $("heard-line").textContent = text ? `${t().heard} “${text}”` : "";
-  if (typeof refreshVoicePopup === "function") refreshVoicePopup();
+  refreshVoicePopup();
 }
 
 function setMic(listening) {
@@ -542,7 +561,7 @@ function setMic(listening) {
   $("mic-wrap").classList.toggle("listening", listening);
   $("mic-wrap").classList.toggle("processing", !listening && state.processing);
   $("wave").classList.toggle("hidden", !listening);
-  if (typeof refreshVoicePopup === "function") refreshVoicePopup();
+  refreshVoicePopup();
 }
 
 function setProcessing(on) {
@@ -556,7 +575,6 @@ const TILE_ICONS = {
   water: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
   lights: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
   drains: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
-  other: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
 };
 
 function renderTiles() {
@@ -604,11 +622,9 @@ function applyLanguage(lang) {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
-  $("subtitle-text").textContent = t().subtitle;
   $("gps-label").textContent = t().gps;
   $("reset-label").textContent = t().reset;
   $("demo-label").textContent = t().demo;
-  $("hero-greeting").textContent = t().hello;
   $("yes-label").textContent = t().yes;
   $("no-label").textContent = t().no;
   $("card-title").textContent = t().cardTitle;
@@ -633,8 +649,9 @@ function applyLanguage(lang) {
   renderRedesignCopy();
   renderHow();
   renderTiles();
-  $("mode-badge").textContent = $("mode-badge").dataset.ai === "1" ? t().badgeAi : t().badgeBasic;
   $("lbl-problem").textContent = t().lblProblem;
+  if (state.detailsItem) renderDetailsPopup(state.detailsItem);
+  if (state.resolutionItem) renderResolutionPopup(state.resolutionItem);
   $("lbl-photo").textContent = t().photoLabel;
   $("btn-photo-yes").textContent = t().photoTake;
   $("btn-photo-skip").textContent = t().photoSkip;
@@ -663,11 +680,14 @@ function wardText(dept) {
   return dept && dept.ward_name ? `${t().wardWord} ${dept.ward_no} ${dept.ward_name}` : "";
 }
 
-function priorityText(p, withReasons) {
-  if (!p || !p.level) return "";
-  const base = `${t().prioLabel}: ${t().prioLevels[p.level] || p.level} (${p.score}/100)`;
-  const why = (p.reasons || []).map((r) => t().prioReasons[r]).filter(Boolean);
-  return withReasons && why.length ? `${base} — ${why.join(", ")}` : base;
+// Just the level ("Low", "High"), without the 0-100 score.
+function priorityLevel(p) {
+  return p && p.level ? t().prioLevels[p.level] || p.level : "";
+}
+
+function priorityText(p) {
+  const level = priorityLevel(p);
+  return level ? `${t().prioLabel}: ${level}` : "";
 }
 
 function renderDraft(draft) {
@@ -695,7 +715,7 @@ function renderDraft(draft) {
   $("field-severity").textContent = draft.severity
     ? t().urgency[draft.severity] || draft.severity
     : "—";
-  if ($("field-priority")) $("field-priority").textContent = priorityText(draft.priority, true);
+  if ($("field-priority")) $("field-priority").textContent = priorityText(draft.priority);
   const similar = $("field-similar");
   if (similar) {
     similar.textContent = draft.similar_count > 0 ? t().similar(draft.similar_count) : "";
@@ -1260,6 +1280,18 @@ function stopConversation() {
 async function respond(draft, session) {
   if (session !== state.session) return "stop";
 
+  // Confirmed private property: say so, end the conversation and go back to the home page.
+  if (draft.privacy_check === "private") {
+    state.draft = null;
+    state.phase = "idle";
+    await say(draft.followup_question || t().tooMany);
+    if (session !== state.session) return "stop";
+    stopConversation();
+    closePopup();
+    resetUi();
+    return "stop";
+  }
+
   if (draft.unsupported) {
     state.draft = null;
     state.retries += 1;
@@ -1331,9 +1363,20 @@ async function respond(draft, session) {
     await say(draft.location_hint ? draft.followup_question : t().locationRetry);
     return "continue";
   }
-  // The ward and location questions have their own limits, so they never count toward the
-  // general question limit (which would otherwise end a nearly complete complaint).
-  const ownLimit = next === "ward" || next === "location";
+  // "Public or private?" that is still unanswered: ask it again, a few times.
+  if (next === "privacy" && state.pending === "privacy") {
+    state.privacyMisses += 1;
+    if (state.privacyMisses > MAX_RETRIES) {
+      state.phase = "idle";
+      await say(t().tooMany);
+      return "stop";
+    }
+    await say(draft.followup_question);
+    return "continue";
+  }
+  // The ward, location and privacy questions have their own limits, so they never count toward
+  // the general question limit (which would otherwise end a nearly complete complaint).
+  const ownLimit = next === "ward" || next === "location" || next === "privacy";
   if (!ownLimit && state.questions >= MAX_QUESTIONS) {
     state.phase = "idle";
     await say(t().tooMany);
@@ -1464,49 +1507,6 @@ async function runLoop(session) {
   }
 }
 
-async function submitTextTurn(text) {
-  const cleaned = (text || "").trim();
-  if (!cleaned) return;
-  stopConversation();
-  if (state.phase === "idle") beginFresh();
-  const session = state.session;
-  setHeard(cleaned);
-
-  if (state.phase === "verifying") {
-    const answer = parseYesNo(cleaned);
-    if (answer !== "unclear") {
-      if ((await handleVerifyAnswer(answer === "yes", session)) === "continue") runLoop(session);
-      return;
-    }
-  }
-  if (state.phase === "confirming") {
-    const answer = parseYesNo(cleaned);
-    if (answer === "yes") { await submitComplaint(); return; }
-    if (answer === "no") { beginFresh(); await say(t().restart); runLoop(session); return; }
-  }
-
-  const command = await handleCommand(cleaned, session);
-  if (command === "cancel") return;
-  if (command === "restart") {
-    if (session === state.session) runLoop(session);
-    return;
-  }
-
-  const answered = (await answerEscalation(cleaned)) || (await answerStatusQuery(cleaned));
-  if (answered) {
-    if (answered === "listen" && session === state.session) runLoop(session);
-    else state.phase = "idle";
-    return;
-  }
-
-  try {
-    const draft = await analyze(cleaned, state.pending);
-    if ((await respond(draft, session)) === "continue") runLoop(session);
-  } catch {
-    await say(t().retry);
-  }
-}
-
 function beginFresh() {
   state.photoDecided = false;
   setPhoto(null);
@@ -1515,6 +1515,7 @@ function beginFresh() {
   state.draft = null;
   state.questions = 0;
   state.locationMisses = 0;
+  state.privacyMisses = 0;
   state.retries = 0;
   state.pending = null;
   state.confirmMisses = 0;
@@ -1540,6 +1541,7 @@ async function correctByVoice(field) {
   const session = state.session;
   state.questions = 0;
   state.locationMisses = 0;
+  state.privacyMisses = 0;
   state.retries = 0;
   state.demoQueue = null;
   await say(field === "location" ? t().askLocation : t().askCategory);
@@ -1572,6 +1574,7 @@ async function applyTypedCorrection() {
   const session = state.session;
   state.questions = 0;
   state.locationMisses = 0;
+  state.privacyMisses = 0;
   state.retries = 0;
   const extra = {};
   if (category) extra.manual_category = category;
@@ -1624,15 +1627,6 @@ const isDesktop = () => window.matchMedia("(min-width: 960px)").matches;
 
 const STATUS_FLOW = ["REGISTERED", "ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED"];
 
-function progressBar(item) {
-  const reached = Math.max(0, STATUS_FLOW.indexOf(item.status));
-  const bar = el("div", "prog mt-3");
-  bar.setAttribute("role", "img");
-  bar.setAttribute("aria-label", t().statuses[item.status] || item.status);
-  STATUS_FLOW.forEach((_, i) => bar.appendChild(el("span", `seg${i <= reached ? " done" : ""}`)));
-  return bar;
-}
-
 function timelineEl(item) {
   const wrap = el("div", "mb-5");
   wrap.appendChild(el("p", "text-xs font-extrabold muted mb-3 uppercase tracking-wider", t().timelineTitle));
@@ -1647,7 +1641,15 @@ function timelineEl(item) {
     if (stepState === "done") dot.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
     li.appendChild(dot);
     const text = el("div", "");
-    text.appendChild(el("p", "tl-label", t().statuses[status] || status));
+    const labelRow = el("div", "tl-label-row");
+    labelRow.appendChild(el("p", "tl-label", t().statuses[status] || status));
+    if (status === "RESOLVED" && item.status === "RESOLVED" && item.resolution) {
+      const more = el("button", "tl-details-btn", t().viewDetails);
+      more.type = "button";
+      more.addEventListener("click", () => openResolution(item));
+      labelRow.appendChild(more);
+    }
+    text.appendChild(labelRow);
     text.appendChild(el("p", "tl-date", when[status] ? formatDate(when[status]) : "—"));
     li.appendChild(text);
     list.appendChild(li);
@@ -1675,13 +1677,19 @@ function statusSummary(item) {
   const events = item.timeline || [];
   const last = events[events.length - 1];
   const rows = el("dl", "status-rows");
-  const row = (label, value) => {
+  const row = (label, value, cls = "") => {
     rows.appendChild(el("dt", "", label));
-    rows.appendChild(el("dd", "", value));
+    rows.appendChild(el("dd", cls, value));
   };
+  // What the user said is the report's description, so it lives here instead of in its own box.
+  row(t().reportDescription, item.transcript ? `“${item.transcript}”` : "—", "status-desc");
   if (last) row(t().latestUpdate, `${t().statuses[last.status] || last.status} · ${formatDate(last.at)}`);
   row(t().lblDept, item.department.agency_name);
   box.appendChild(rows);
+  const more = el("button", "more-details-btn", t().moreDetails);
+  more.type = "button";
+  more.addEventListener("click", () => openDetails(item));
+  box.appendChild(more);
   return box;
 }
 
@@ -1707,7 +1715,7 @@ function historyCard(item) {
   const top = el("div", "flex items-start justify-between gap-3");
   const left = el("div", "flex items-center gap-3 min-w-0");
   left.appendChild(
-    el("div", "hist-icon w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-xl",
+    el("div", `hist-icon cat-${item.category} w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-xl`,
       CATEGORY_ICON[item.category] || "📋")
   );
   const titles = el("div", "min-w-0");
@@ -1722,6 +1730,7 @@ function historyCard(item) {
   meta.appendChild(el("p", "text-sm muted", formatDate(item.created_at)));
   if (item.is_sample) meta.appendChild(sampleTag());
   card.appendChild(meta);
+  card.appendChild(el("p", "hist-ref", item.reference_id));
   return card;
 }
 
@@ -1738,6 +1747,166 @@ function detailRow(label, value) {
   return row;
 }
 
+// How long a fix took, in whole days (or hours when under two days).
+function formatDuration(hours) {
+  if (hours < 48) return t().resHours(Math.max(1, Math.round(hours)));
+  const days = Math.round((hours / 24) * 10) / 10;
+  return t().resDays(days);
+}
+
+// What the department reports after fixing a problem: when, how long, who and how to reach them,
+// with the reported photo next to the after-repair photo.
+function renderResolutionPopup(item) {
+  const res = item.resolution;
+  $("rp-eyebrow").textContent = item.reference_id;
+  $("rp-title").textContent = t().resTitle;
+  $("rp-sub").textContent = `${categoryName(item.category)} · ${formatDate(res.resolved_at)}`;
+  $("rp-close").setAttribute("aria-label", t().popupClose);
+  $("rp-close-btn").textContent = t().popupClose;
+  const body = $("rp-body");
+  body.replaceChildren();
+
+  const stats = el("div", "res-stats");
+  const stat = (label, value, note) => {
+    const box = el("div", "res-stat");
+    box.appendChild(el("p", "res-stat-label", label));
+    box.appendChild(el("p", "res-stat-value", value));
+    if (note) box.appendChild(el("p", "res-stat-note", note));
+    return box;
+  };
+  stats.appendChild(stat(t().timeTaken, formatDuration(res.hours_taken), `${t().serviceTarget}: ${formatDuration(res.target_hours)}`));
+  stats.appendChild(stat(t().resolvedOn, formatDate(res.resolved_at)));
+  body.appendChild(stats);
+
+  const grid = el("div", "grid gap-3.5");
+  const fixed = detailRow(t().resFixedBy, res.fixed_by_name);
+  fixed.appendChild(el("p", "text-sm res-sub", res.fixed_by_role));
+  grid.appendChild(fixed);
+  grid.appendChild(detailRow(t().resContact, res.fixed_by_phone));
+  grid.appendChild(detailRow(t().resTeam, res.team));
+  grid.appendChild(detailRow(t().resOffice, res.office_name));
+  const help = el("div", "");
+  help.appendChild(el("p", "text-xs font-bold uppercase tracking-wide muted", t().resHelpline));
+  const call = el("a", "res-call", res.office_helpline);
+  call.href = `tel:${res.office_helpline}`;
+  help.appendChild(call);
+  grid.appendChild(help);
+  grid.appendChild(detailRow(t().resVerifiedBy, res.verified_by));
+  grid.appendChild(detailRow(t().resWorkDone, res.work_done));
+  body.appendChild(grid);
+
+  const photos = el("div", "res-photos");
+  const photo = (url, caption) => {
+    const fig = el("figure", "res-photo");
+    const img = el("img", "");
+    img.loading = "lazy";
+    img.alt = caption;
+    img.src = url;
+    fig.appendChild(img);
+    fig.appendChild(el("figcaption", "", caption));
+    return fig;
+  };
+  const ref = encodeURIComponent(item.reference_id);
+  if (item.has_photo) photos.appendChild(photo(`/api/complaints/${ref}/photo`, t().resBefore));
+  if (res.has_photo) photos.appendChild(photo(`/api/complaints/${ref}/resolution/photo`, t().resAfter));
+  if (photos.children.length) {
+    photos.classList.toggle("single", photos.children.length === 1);
+    body.appendChild(photos);
+  }
+  if (item.is_sample) body.appendChild(el("p", "res-note", t().resSampleNote));
+}
+
+function openResolution(item) {
+  closeDetails();
+  state.resolutionItem = item;
+  renderResolutionPopup(item);
+  $("popup-layer").classList.remove("hidden");
+  $("voice-popup").classList.add("hidden");
+  $("details-popup").classList.add("hidden");
+  $("resolution-popup").classList.remove("hidden");
+  document.body.classList.add("popup-open");
+  $("rp-close").focus();
+}
+
+function closeResolution() {
+  if (!state.resolutionItem) return;
+  state.resolutionItem = null;
+  $("resolution-popup").classList.add("hidden");
+  $("popup-layer").classList.add("hidden");
+  document.body.classList.remove("popup-open");
+}
+
+// The full details of a report open in a popup: the facts, the photo and the map.
+function renderDetailsPopup(item) {
+  $("dp-eyebrow").textContent = item.reference_id;
+  $("dp-title").textContent = categoryName(item.category);
+  $("dp-sub").textContent = formatDate(item.created_at);
+  $("dp-close").setAttribute("aria-label", t().popupClose);
+  $("dp-close-btn").textContent = t().popupClose;
+  const body = $("dp-body");
+  body.replaceChildren();
+
+  const grid = el("div", "grid gap-3.5");
+  grid.appendChild(detailRow(t().lblLocation, placeText(item)));
+  grid.appendChild(detailRow(t().lblGoesTo, [item.department.agency_name, wardText(item.department)].filter(Boolean).join(" • ")));
+  if (item.department.helpline) {
+    const help = el("div", "");
+    help.appendChild(el("p", "text-xs font-bold uppercase tracking-wide muted", t().resHelpline));
+    const call = el("a", "res-call", item.department.helpline);
+    call.href = `tel:${item.department.helpline}`;
+    help.appendChild(call);
+    grid.appendChild(help);
+  }
+  grid.appendChild(detailRow(t().lblUrgency, t().urgency[item.severity] || item.severity));
+  const prio = priorityLevel(item.priority);
+  if (prio) grid.appendChild(detailRow(t().prioLabel, prio));
+  body.appendChild(grid);
+
+  if (item.has_photo) {
+    const img = el("img", "rounded-2xl border w-full object-cover");
+    img.style.maxHeight = "18rem";
+    img.style.borderColor = "var(--line)";
+    img.loading = "lazy";
+    img.alt = t().photoLabel;
+    img.src = `/api/complaints/${encodeURIComponent(item.reference_id)}/photo`;
+    body.appendChild(img);
+  }
+
+  const loc = item.location || {};
+  if (loc.latitude !== null && loc.latitude !== undefined && loc.longitude !== null && loc.longitude !== undefined) {
+    const lat = loc.latitude, lon = loc.longitude;
+    const frame = document.createElement("iframe");
+    frame.className = "map-frame";
+    frame.loading = "lazy";
+    frame.title = t().lblLocation;
+    frame.src =
+      "https://www.openstreetmap.org/export/embed.html?bbox=" +
+      `${lon - 0.004}%2C${lat - 0.003}%2C${lon + 0.004}%2C${lat + 0.003}` +
+      `&layer=mapnik&marker=${lat}%2C${lon}`;
+    body.appendChild(frame);
+  }
+}
+
+function openDetails(item) {
+  closeResolution();
+  state.detailsItem = item;
+  renderDetailsPopup(item);
+  $("popup-layer").classList.remove("hidden");
+  $("voice-popup").classList.add("hidden");
+  $("resolution-popup").classList.add("hidden");
+  $("details-popup").classList.remove("hidden");
+  document.body.classList.add("popup-open");
+  $("dp-close").focus();
+}
+
+function closeDetails() {
+  if (!state.detailsItem) return;
+  state.detailsItem = null;
+  $("details-popup").classList.add("hidden");
+  $("popup-layer").classList.add("hidden");
+  document.body.classList.remove("popup-open");
+}
+
 function renderDetail(item) {
   const pane = $("detail-pane");
   pane.replaceChildren();
@@ -1749,8 +1918,9 @@ function renderDetail(item) {
 
   const head = el("div", "flex items-start justify-between gap-3 mb-4");
   const left = el("div", "flex items-center gap-3 min-w-0");
-  left.appendChild(el("div", "hist-icon w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center text-2xl", CATEGORY_ICON[item.category] || "📋"));
+  left.appendChild(el("div", `hist-icon cat-${item.category} w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center text-2xl`, CATEGORY_ICON[item.category] || "📋"));
   const titles = el("div", "min-w-0");
+  titles.appendChild(el("p", "detail-ref", item.reference_id));
   titles.appendChild(el("p", "text-xl font-extrabold truncate", categoryName(item.category)));
   const dateRow = el("div", "flex items-center gap-2");
   dateRow.appendChild(el("p", "text-sm muted", formatDate(item.created_at)));
@@ -1764,45 +1934,6 @@ function renderDetail(item) {
   pane.appendChild(timelineEl(item));
   const reminder = escalationEl(item);
   if (reminder) pane.appendChild(reminder);
-
-  const grid = el("div", "grid gap-3.5");
-  const said = el("div", "p-3 rounded-2xl border");
-  said.style.background = "var(--bg)";
-  said.style.borderColor = "var(--line)";
-  said.appendChild(el("p", "text-xs font-bold uppercase tracking-wide muted", t().said));
-  said.appendChild(el("p", "text-base italic mt-0.5", item.transcript ? `“${item.transcript}”` : "—"));
-  grid.appendChild(said);
-  grid.appendChild(detailRow(t().lblLocation, placeText(item)));
-  grid.appendChild(detailRow(t().lblGoesTo, [`${item.department.agency_name} (${item.department.helpline})`, wardText(item.department)].filter(Boolean).join(" • ")));
-  grid.appendChild(detailRow(t().lblUrgency, t().urgency[item.severity] || item.severity));
-  const prio = priorityText(item.priority, true);
-  if (prio) grid.appendChild(detailRow(t().prioLabel, prio));
-  grid.appendChild(el("p", "text-xs font-mono muted break-all", item.reference_id));
-  pane.appendChild(grid);
-
-  if (item.has_photo) {
-    const img = el("img", "mt-4 rounded-2xl border w-full object-cover");
-    img.style.maxHeight = "18rem";
-    img.style.borderColor = "var(--line)";
-    img.loading = "lazy";
-    img.alt = t().photoLabel;
-    img.src = `/api/complaints/${encodeURIComponent(item.reference_id)}/photo`;
-    pane.appendChild(img);
-  }
-
-  const loc = item.location || {};
-  if (loc.latitude !== null && loc.latitude !== undefined && loc.longitude !== null && loc.longitude !== undefined) {
-    const lat = loc.latitude, lon = loc.longitude;
-    const frame = document.createElement("iframe");
-    frame.className = "map-frame mt-4";
-    frame.loading = "lazy";
-    frame.title = t().lblLocation;
-    frame.src =
-      "https://www.openstreetmap.org/export/embed.html?bbox=" +
-      `${lon - 0.004}%2C${lat - 0.003}%2C${lon + 0.004}%2C${lat + 0.003}` +
-      `&layer=mapnik&marker=${lat}%2C${lon}`;
-    pane.appendChild(frame);
-  }
 
   const close = el("button", "close-mobile mt-4 btn-outline !h-11 w-full", t().close);
   close.type = "button";
@@ -1858,19 +1989,11 @@ function renderRedesignCopy() {
   set("hero-title", t().heroTitle);
   set("hero-example", t().heroExample);
   set("tap-speak-label", t().tapSpeak);
-  set("type-instead-label", t().typeInstead);
   set("how-foot-text", t().howFoot);
   set("how-reports-label", t().howReports);
   set("vp-step", t().vpStep);
   set("vp-sub", t().vpSub);
-  set("tp-step", t().tpStep);
-  set("tp-title", t().tpTitle);
-  set("tp-sub", t().tpSub);
-  set("tp-voice-label", t().tpVoice);
-  set("tp-send-label", t().tpSend);
-  $("tp-input")?.setAttribute("placeholder", t().tpPlaceholder);
   $("vp-close")?.setAttribute("aria-label", t().popupClose);
-  $("tp-close")?.setAttribute("aria-label", t().popupClose);
   refreshVoicePopup();
 }
 
@@ -1896,33 +2019,24 @@ function refreshVoicePopup() {
   pop.classList.toggle("is-listening", !!state.listening);
 }
 
-function openPopup(which) {
+function openPopup() {
   const layer = $("popup-layer");
-  const other = which === "voice" ? "type-popup" : "voice-popup";
-  const target = which === "voice" ? "voice-popup" : "type-popup";
   if (!popup.open) popup.opener = document.activeElement;
   layer.classList.remove("hidden");
-  $(other).classList.add("hidden");
-  const el_ = $(target);
-  el_.classList.remove("hidden", "rise");
-  void el_.offsetWidth;
-  el_.classList.add("rise");
+  const pop = $("voice-popup");
+  pop.classList.remove("hidden", "rise");
+  void pop.offsetWidth;
+  pop.classList.add("rise");
   document.body.classList.add("popup-open");
-  popup.open = which;
-  renderRedesignCopyForPopup();
-  (which === "voice" ? $("vp-close") : $("tp-input")).focus();
-}
-
-function renderRedesignCopyForPopup() {
+  popup.open = "voice";
   refreshVoicePopup();
-  $("tp-line").textContent = state.assistantText || "";
+  $("vp-close").focus();
 }
 
 function closePopup(restoreFocus = true) {
   if (!popup.open) return;
   $("popup-layer").classList.add("hidden");
   $("voice-popup").classList.add("hidden");
-  $("type-popup").classList.add("hidden");
   document.body.classList.remove("popup-open");
   popup.open = null;
   if (restoreFocus && popup.opener && document.contains(popup.opener)) popup.opener.focus();
@@ -1931,7 +2045,7 @@ function closePopup(restoreFocus = true) {
 
 function startVoiceFromPopup() {
   state.demoQueue = null;
-  openPopup("voice");
+  openPopup();
   startConversation();
 }
 
@@ -1943,20 +2057,16 @@ function maybeCloseForReview() {
 }
 
 $("btn-tap-speak")?.addEventListener("click", startVoiceFromPopup);
-$("btn-type-instead")?.addEventListener("click", () => { stopConversation(); openPopup("type"); });
-$("vp-close")?.addEventListener("click", () => { stopConversation(); state.phase = "idle"; closePopup(); });
-$("tp-close")?.addEventListener("click", () => closePopup());
-$("tp-voice")?.addEventListener("click", startVoiceFromPopup);
-$("tp-send")?.addEventListener("click", async () => {
-  const text = $("tp-input").value.trim();
-  if (!text) { $("tp-input").focus(); return; }
-  $("tp-input").value = "";
-  closePopup(false);
-  await submitTextTurn(text);
-});
-$("tp-input")?.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("tp-send").click();
-});
+// Closing the listening popup abandons the conversation, so the page goes back to normal.
+function abandonVoiceConversation() {
+  stopConversation();
+  state.phase = "idle";
+  state.draft = null;
+  closePopup();
+  resetUi();
+}
+
+$("vp-close")?.addEventListener("click", abandonVoiceConversation);
 $("btn-how-reports")?.addEventListener("click", () => showTab("history"));
 const goHome = () => showTab("home");
 $("brand-home")?.addEventListener("click", goHome);
@@ -1968,13 +2078,11 @@ $("brand-home")?.addEventListener("keydown", (e) => {
 document.addEventListener("keydown", (e) => {
   if (!popup.open) return;
   if (e.key === "Escape") {
-    if (popup.open === "voice") { stopConversation(); state.phase = "idle"; }
-    closePopup();
+    abandonVoiceConversation();
     return;
   }
   if (e.key !== "Tab") return;
-  const root = $(popup.open === "voice" ? "voice-popup" : "type-popup");
-  const items = [...root.querySelectorAll("button, textarea")].filter((n) => !n.disabled);
+  const items = [...$("voice-popup").querySelectorAll("button")].filter((n) => !n.disabled);
   if (!items.length) return;
   const first = items[0], last = items[items.length - 1];
   if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -2036,13 +2144,13 @@ $("btn-mic").addEventListener("click", () => {
     return;
   }
   state.demoQueue = null;
-  openPopup("voice");
+  openPopup();
   startConversation();
 });
 
 $("btn-demo").addEventListener("click", () => {
   state.demoQueue = [...DEMO_SCRIPTS[state.lang]];
-  openPopup("voice");
+  openPopup();
   startConversation();
 });
 
@@ -2136,6 +2244,15 @@ $("btn-report-first").addEventListener("click", () => showTab("home"));
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => showTab(btn.dataset.tab));
 });
+
+$("dp-close")?.addEventListener("click", closeDetails);
+$("dp-close-btn")?.addEventListener("click", closeDetails);
+$("rp-close")?.addEventListener("click", closeResolution);
+$("rp-close-btn")?.addEventListener("click", closeResolution);
+$("popup-layer")?.addEventListener("click", (e) => {
+  if (e.target === $("popup-layer")) { closeDetails(); closeResolution(); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDetails(); closeResolution(); } });
 
 // Camera screen buttons (the same actions the voice commands trigger).
 $("btn-cam-take").addEventListener("click", () => state.cam?.take());

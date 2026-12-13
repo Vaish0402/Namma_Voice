@@ -85,3 +85,49 @@ def test_decode_photo_unit():
     assert decode_photo(b64(JPEG)) == JPEG
     with pytest.raises(PhotoError):
         decode_photo("")
+
+
+# ---- the demo photo on the sample pothole report ----
+
+SAMPLE_REF_SUFFIX = "-SMP1"
+
+
+def _samples(monkeypatch):
+    monkeypatch.delenv("NAMMAVOICE_SEED", raising=False)
+    items = client.get("/api/complaints?limit=20").json()
+    return {i["reference_id"].rsplit("-", 1)[-1]: i for i in items if i["is_sample"]}
+
+
+def test_sample_pothole_report_has_its_photo_and_the_others_do_not(monkeypatch):
+    samples = _samples(monkeypatch)
+    pothole = samples["SMP1"]
+    assert pothole["category"] == "pothole" and pothole["status"] == "RESOLVED"
+    assert pothole["has_photo"] is True
+    assert samples["SMP2"]["has_photo"] is False and samples["SMP3"]["has_photo"] is False
+    got = client.get(f"/api/complaints/{pothole['reference_id']}/photo")
+    assert got.status_code == 200 and got.headers["content-type"] == "image/jpeg"
+    from nammavoice.storage import SAMPLE_PHOTO_DIR
+
+    assert got.content == (SAMPLE_PHOTO_DIR / "pothole.jpg").read_bytes()
+    assert got.content.startswith(b"\xff\xd8\xff") and got.content.endswith(b"\xff\xd9")
+
+
+def test_an_older_database_without_the_photo_gets_it_added(monkeypatch):
+    import sqlite3
+
+    from nammavoice.storage import get_db_path, init_db
+
+    ref = _samples(monkeypatch)["SMP1"]["reference_id"]
+    # Simulate a database made before photos existed: no photo recorded, no file on disk.
+    with sqlite3.connect(get_db_path()) as conn:
+        conn.execute("UPDATE complaints SET photo_file = NULL WHERE reference_id = ?", (ref,))
+    (get_photo_dir() / f"{ref}.jpg").unlink()
+    init_db()  # every start-up (and every storage call) runs this
+    assert client.get(f"/api/complaints/{ref}").json()["has_photo"] is True
+    assert client.get(f"/api/complaints/{ref}/photo").status_code == 200
+
+
+def test_no_sample_photo_when_samples_are_switched_off():
+    # The autouse fixture sets NAMMAVOICE_SEED=0: no samples at all, so no photos either.
+    assert client.get("/api/complaints").json() == []
+    assert not get_photo_dir().exists() or not list(get_photo_dir().iterdir())

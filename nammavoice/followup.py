@@ -56,8 +56,11 @@ class ComplaintDraft(BaseModel):
     # Optional ward question: asked at most once, and only for city-corporation work whose place
     # is a wide area (a division) rather than one ward. Never asked when GPS is known.
     ward_asked: bool = False
-    # Why the place was not accepted: "private" (inside a home or office) or "vague" ("here").
-    location_hint: Optional[Literal["private", "vague"]] = None
+    # Set when the place given was too vague to route on ("here", "I don't know").
+    location_hint: Optional[Literal["vague"]] = None
+    # "Is it in a public place or private property?": "pending" until answered, then "public"
+    # (carry on) or "private" (we cannot take it, and the conversation ends).
+    privacy_check: Optional[Literal["pending", "public", "private"]] = None
     ward_options: list[str] = Field(default_factory=list)
 
 FOLLOWUP_PROMPTS: dict[str, dict[LanguageCode, str]] = {
@@ -73,16 +76,24 @@ FOLLOWUP_PROMPTS: dict[str, dict[LanguageCode, str]] = {
     },
 }
 
+PRIVACY_QUESTION: dict[LanguageCode, str] = {
+    "en": "Is this in a public place, like a street, or inside private property, like your home "
+          "or office? Say public or private.",
+    "kn": "ಇದು ರಸ್ತೆಯಂತಹ ಸಾರ್ವಜನಿಕ ಸ್ಥಳದಲ್ಲಿದೆಯೇ, ಅಥವಾ ನಿಮ್ಮ ಮನೆ ಅಥವಾ ಆಫೀಸ್‌ನಂತಹ ಖಾಸಗಿ ಜಾಗದ "
+          "ಒಳಗಿದೆಯೇ? ಸಾರ್ವಜನಿಕ ಅಥವಾ ಖಾಸಗಿ ಎಂದು ಹೇಳಿ.",
+    "hi": "क्या यह सड़क जैसी सार्वजनिक जगह पर है, या आपके घर या ऑफिस जैसी निजी जगह के अंदर? "
+          "सार्वजनिक या निजी बोलिए।",
+}
+PRIVATE_REJECTED: dict[LanguageCode, str] = {
+    "en": "That is private property, so I can't take it as a city complaint. Please contact your "
+          "building or office management.",
+    "kn": "ಇದು ಖಾಸಗಿ ಜಾಗ, ಆದ್ದರಿಂದ ಇದನ್ನು ನಗರ ದೂರಾಗಿ ತೆಗೆದುಕೊಳ್ಳಲು ಸಾಧ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಕಟ್ಟಡ "
+          "ಅಥವಾ ಆಫೀಸ್ ನಿರ್ವಹಣೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    "hi": "यह निजी जगह है, इसलिए मैं इसे शहर की शिकायत के रूप में नहीं ले सकता। कृपया अपनी बिल्डिंग या "
+          "ऑफिस के प्रबंधन से संपर्क करें।",
+}
+
 LOCATION_HINT_PROMPTS: dict[str, dict[LanguageCode, str]] = {
-    "private": {
-        "en": "That sounds like private property, and city complaints work best for public places. "
-              "Is there a public spot nearby, like the street outside or a landmark? "
-              "Say it, or tap Use My Location.",
-        "kn": "ಇದು ಖಾಸಗಿ ಜಾಗದಂತೆ ಕಾಣುತ್ತದೆ. ನಗರ ದೂರುಗಳು ಸಾರ್ವಜನಿಕ ಸ್ಥಳಗಳಿಗೆ ಉತ್ತಮ. "
-              "ಹತ್ತಿರದ ರಸ್ತೆ ಅಥವಾ ಗುರುತು ಹೇಳಿ, ಅಥವಾ 'ನನ್ನ ಸ್ಥಳ' ಒತ್ತಿ.",
-        "hi": "यह निजी जगह लगती है, और शहर की शिकायतें सार्वजनिक जगहों के लिए ठीक रहती हैं। "
-              "पास की सड़क या कोई लैंडमार्क बताइए, या 'मेरी लोकेशन' दबाइए।",
-    },
     "vague": {
         "en": "I need a street name or a landmark, like a bus stop or a temple. "
               "Say it, or tap Use My Location.",
@@ -234,6 +245,9 @@ def evaluate_draft(draft: ComplaintDraft) -> ComplaintDraft:
         inferred = infer_severity(draft.transcript)
         draft.severity = inferred or "medium"
 
+    # A confirmed private place ends the report; an unanswered question is asked before anything else.
+    if draft.privacy_check == "pending":
+        missing.insert(0, "privacy")
     loc = draft.location
     draft.department = lookup_department(
         draft.category, resolve_zone(loc.landmark, loc.area, loc.latitude, loc.longitude)
@@ -261,10 +275,20 @@ def evaluate_draft(draft: ComplaintDraft) -> ComplaintDraft:
         sla_hours=draft.department.sla_hours,
     )
 
+    if draft.privacy_check == "private":
+        lang = draft.language if draft.language in ("en", "kn", "hi") else "en"
+        draft.missing_fields = []
+        draft.is_complete = False
+        draft.followup_question = PRIVATE_REJECTED[lang]
+        draft.spoken_summary = None
+        return draft
+
     if missing:
         first_missing = missing[0]
         lang = draft.language if draft.language in ("en", "kn", "hi") else "en"
-        if first_missing == "category" and draft.clarify in CLARIFY_PROMPTS:
+        if first_missing == "privacy":
+            draft.followup_question = PRIVACY_QUESTION[lang]
+        elif first_missing == "category" and draft.clarify in CLARIFY_PROMPTS:
             draft.followup_question = CLARIFY_PROMPTS[draft.clarify][lang]
         elif first_missing == "ward":
             draft.followup_question = build_ward_question(draft.ward_options, lang)

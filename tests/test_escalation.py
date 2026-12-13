@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import app
-from nammavoice.storage import get_complaint_by_id, get_db_path, get_escalation, list_complaints
+from nammavoice.storage import get_db_path, get_escalation, list_complaints
 from nammavoice.status import days_without_update, is_overdue
 
 client = TestClient(app)

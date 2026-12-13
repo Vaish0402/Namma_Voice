@@ -111,13 +111,11 @@ def extract_complaint_fields(text: str, lang: str = "en-IN") -> dict:
         "sewage": 0,
         "streetlight": 0,
     }
-    matched_hits = 0
 
     for cat, keywords in CATEGORY_KEYWORDS.items():
         for kw in keywords:
             if _keyword_in(kw, lowered):
                 scores[cat] += WEAK_KEYWORDS.get(kw, 1.0)
-                matched_hits += 1
 
     best_cat: Category = "unknown"
     best_score = max(scores.values())

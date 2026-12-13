@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from nammavoice.departments import BENGALURU_DEPARTMENTS
 from nammavoice.duplicates import count_similar
 from nammavoice.extractor import looks_unsupported
-from nammavoice.places import is_inside_private, place_kind
+from nammavoice.places import classify_privacy_answer, is_inside_private, place_kind
 from nammavoice.llm import LOW_CONFIDENCE, extract_best, llm_enabled
 from nammavoice.followup import (
     SPOKEN_CATEGORY,
@@ -25,6 +25,7 @@ from nammavoice.storage import (
     ConfirmedComplaint,
     get_complaint_by_id,
     get_photo_path,
+    get_resolution_photo_path,
     get_escalation,
     init_db,
     list_complaints,
@@ -135,9 +136,10 @@ async def analyze_complaint(payload: AnalyzeRequest):
     # An answer to the ward question is only a place name: it must not change the problem type
     # or location, so it skips extraction (and the AI call) entirely.
     answering_ward = payload.answer_for == "ward"
+    answering_privacy = payload.answer_for == "privacy"
     extracted = (
         await extract_best(cleaned, lang=locale, focus=payload.answer_for)
-        if cleaned and not answering_ward
+        if cleaned and not answering_ward and not answering_privacy
         else {}
     )
 
@@ -152,6 +154,9 @@ async def analyze_complaint(payload: AnalyzeRequest):
             language=payload.language,
         )
 
+    if answering_privacy and draft.privacy_check == "pending":
+        # "Public or private?": a clear answer settles it, anything else is asked again.
+        draft.privacy_check = classify_privacy_answer(cleaned) or "pending"
     if answering_ward:
         # Asked once, whatever the answer: if it names a ward the route is exact, otherwise the
         # complaint goes to the corporation and the ward stays unknown.
@@ -164,6 +169,7 @@ async def analyze_complaint(payload: AnalyzeRequest):
     if payload.correcting == "location":
         draft.location = LocationData()
         draft.ward_asked = False  # a new place may need the ward question again
+        draft.privacy_check = None  # and the public-or-private question
     elif payload.correcting == "category":
         draft.category = None
 
@@ -206,9 +212,14 @@ async def analyze_complaint(payload: AnalyzeRequest):
         draft.category = payload.manual_category
 
     # A place that is not something an authority can act on is not saved: the user is asked again.
-    if cleaned and not answering_ward and not draft.location.has_valid_location():
-        if is_inside_private(cleaned):
-            draft.location_hint = "private"  # "garbage in my office"
+    if (
+        cleaned
+        and not answering_ward
+        and not answering_privacy
+        and draft.privacy_check is None
+        and is_inside_private(cleaned)
+    ):
+        draft.privacy_check = "pending"  # "garbage in my office": ask whether it is public
     if extracted.get("landmark") and not draft.location.landmark and not draft.location_hint:
         kind = place_kind(extracted["landmark"], from_answer=False)  # "near my house"
         if kind:
@@ -225,8 +236,11 @@ async def analyze_complaint(payload: AnalyzeRequest):
         and not draft.location.has_valid_location()
     ):
         kind = place_kind(cleaned) or ("private" if is_inside_private(cleaned) else None)
-        if kind:
-            draft.location_hint = kind  # "my office", "here", "I don't know"
+        if kind == "private" and draft.privacy_check is None:
+            draft.privacy_check = "pending"  # the answer was "my office": ask whether it is public
+        elif kind:
+            # "here", "I don't know", or "my office" after they said it is a public place
+            draft.location_hint = "vague"
         else:
             draft.location.landmark = cleaned.strip(" ,.-")
             draft.location.source = "voice"
@@ -352,6 +366,18 @@ async def complaint_photo(reference_id: str):
     path = get_photo_path(reference_id)
     if not path:
         raise HTTPException(status_code=404, detail="No photo for this complaint.")
+    return FileResponse(
+        path,
+        media_type="image/jpeg",
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600"},
+    )
+
+
+@app.get("/api/complaints/{reference_id}/resolution/photo")
+async def resolution_photo(reference_id: str):
+    path = get_resolution_photo_path(reference_id)
+    if not path:
+        raise HTTPException(status_code=404, detail="No after-repair photo for this complaint.")
     return FileResponse(
         path,
         media_type="image/jpeg",
